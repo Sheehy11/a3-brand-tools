@@ -2,6 +2,7 @@ const enc = new TextEncoder();
 
 const COLLAB_ACTORS = Object.freeze({
   yangyang: {id:'yangyang', name:'阳阳', role:'writer'},
+  xiwen: {id:'xiwen', name:'熙雯', role:'writer'},
   april: {id:'april', name:'APRIL', role:'writer'},
   yixi: {id:'yixi', name:'一西', role:'reviewer'},
   siyu: {id:'siyu', name:'思雨', role:'admin'}
