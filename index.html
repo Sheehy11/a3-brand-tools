@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="a3-service-url" content="https://a3-brand-tools.pages.dev">
-<meta name="a3-build" content="20261204-public-34">
+<meta name="a3-build" content="20261204-public-35">
 <script>
 (()=>{
-  const BUILD='20261204-public-34',VERSION_PARAM='__a3v';
+  const BUILD='20261204-public-35',VERSION_PARAM='__a3v';
   window.A3_BUILD_ID=BUILD;
   const current=new URL(location.href),requestedBuild=current.searchParams.get(VERSION_PARAM)||'';
   let cleanUrl=false;
@@ -2420,11 +2420,11 @@ const HQ_DEC_FAMILY='全家福', HQ_DEC_FOREST='小森林相关内容';
 const HQ_DEC_LINES=[
   {name:'小黑洞',full:'速干小黑洞', points:[
     {key:'absorb_leak',label:'能吸＋双层加高防漏侧边',checks:[['能吸','吸量','吸得多','吸得快','吸进去','尿得多也能接住','吸下去','吸纳','吸水量','承接更多尿液','接尿量','接得住尿','接得住量','兜得住量','多尿也能接','承接尿量','容得下更多'],['防漏','不漏','没漏','侧边','侧漏','漏尿','漏便','漏屎','裤腿还是干']]},
-    {key:'absorb_leak_value',label:'能吸不漏＋性价比',checks:[['能吸','吸量','吸得多','吸得快','吸进去','尿得多也能接住','吸下去','吸纳','吸水量','承接更多尿液','接尿量','接得住尿','接得住量','兜得住量','多尿也能接','承接尿量','容得下更多'],['防漏','不漏','没漏','侧边','侧漏','漏尿','漏便','漏屎','裤腿还是干'],['性价比','划算','预算','单片','日常花销','花销','价格','省钱']]},
+    {key:'absorb_leak_value',label:'能吸不漏＋性价比',checks:[['能吸','吸量','吸得多','吸得快','吸进去','尿得多也能接住','吸下去','吸纳','吸水量','承接更多尿液','接尿量','接得住尿','接得住量','兜得住量','多尿也能接','承接尿量','容得下更多'],['防漏','不漏','没漏','侧边','侧漏','漏尿','漏便','漏屎','裤腿还是干'],['性价比','划算','预算','单片','日常花销','花销','价格','省钱','不心疼']]},
     {key:'leak_edge',label:'双层加高防漏侧边',checks:[['双层','加高','挡边','护围','侧边'],['防漏','不漏','没漏','侧漏','漏尿','漏便','漏屎','裤腿还是干']]}
   ], facts:['能吸，吸得快','双层加高防漏侧边，重点写漏尿或漏便这一类真实情境','可结合用量或预算表达个人性价比，不编造价格'], bans:['物理隔菌','不滋生细菌','尿便分区','7次嘘嘘','30倍自重']},
   {name:'小桃裤',full:'小桃裤',points:[
-    {key:'air_value',label:'透气不闷汗＋性价比',checks:[['透气','不闷','没那么闷','少了汗','不闷得','没闷得','少闷汗','不捂汗','没那么捂','不捂着'],['性价比','划算','预算','单片','日常花销','花销','价格','省钱']]},
+    {key:'air_value',label:'透气不闷汗＋性价比',checks:[['透气','不闷','没那么闷','少了汗','不闷得','没闷得','少闷汗','不捂汗','没那么捂','不捂着','没什么黏糊的汗意'],['性价比','划算','预算','单片','日常花销','花销','价格','省钱']]},
     {key:'air',label:'透气不闷汗',checks:[['透气','不闷','没那么闷','少了汗','不闷得','没闷得','少闷汗','不捂汗','没那么捂','不捂着']]}
   ],facts:['透气，主场景为冬天暖气房、出汗多、衣服穿得多','可结合用量或预算表达个人性价比'],bans:['大吸量','睡整觉']},
   {name:'X系列',full:'X系列隔菌裤',points:[
@@ -2514,6 +2514,14 @@ function hfDecemberReferenceGuide(ref,config){
     '【对应参考稿原文】\n'+spec.raw
   ].filter(Boolean).join('\n');
 }
+function hfAoPublishedStyle(){
+  return [
+    '先写一个能看见的细节、当下反应或自己的判断，单品在第一小段就顺着它带到产品。可以短句停一下，像家长顺手记录。',
+    '有趣来自预期和实际的落差、对自己判断的一点调侃，或把一个小麻烦讲具体。不强行加笑话、网络腔、拟声词、emoji 或夸张动作。',
+    '一个动作或观察就够。避免教育读者、分点讲攻略、反复说“先看”“要是就选”“最在意的点”，以及发呆几秒、拍沙发、对灯看透气孔、反复按计算器等人为编排的桥段。',
+    '只借用已发布稿的表达方法。人物关系、亲历、价格、对照结果、用量和效果不得从旧稿挪到新稿。没有亲历资料就写真实顾虑或选择判断。'
+  ].join('\n');
+}
 function hfDecemberSystem(config){
   const {product,point,rule}=config,item=HQ_DEC_PRODUCTS[product],type=hfDecemberProductType(product),forest=HQ_DEC_FOREST_PRODUCTS.includes(product);
   const facts=forest?'主打低敏面层，面向皮肤敏感的宝宝。可参照所选卖点写柔软及仅兜软便的便便兜。0痕设计腰围只用于拉拉裤。小森林禁止写性价比。':(HQ_PRODUCT_FACTS[product]?.facts||[]).join('；');
@@ -2533,6 +2541,7 @@ function hfDecemberSystem(config){
     (rule?.task==='横测 / 全家福'?'按同一场景选用的各款卖点范围：':'必须写清的卖点：')+points+'。每项用动作、观察或选择表达，不复制以上术语组合。',
     ...(rule?.brief?[rule.brief]:[]),
     ...(required.length?['每篇话题必带：'+required.join(' ')]:['小森林话题必带 #好奇 #好奇小森林 #'+type]),
+    hfAoPublishedStyle(),
     HQ_DEC_ORIGINALITY
   ].join('\n');
 }
@@ -8449,6 +8458,70 @@ async function hfReview(){
     }else{out.innerHTML=`<div class="hf-risk">${esc(e.message)}</div>`;status.textContent='内容服务未返回完整修改稿，原稿已保留';if(rwStatus)rwStatus.textContent='原稿已保留，可直接重试';if(rwOut)rwOut.innerHTML=hfHtml(draft);}
   }finally{btn.disabled=false;}
 }
+function hfAoRewriteOpening(draft,feedback){
+  if(/标题|话题|标签|评论|留言/.test(feedback))return null;
+  const marker=/(?:^|\n)[ \t]*正文[：:][ \t]*/.exec(draft);
+  const inferred=marker?'':hfParseReference(draft).body.split(/\n/).find(Boolean)||'';
+  const start=marker?marker.index+marker[0].length:inferred?draft.indexOf(inferred):-1;
+  if(start<0)return null;
+  const remainder=draft.slice(start);
+  const footer=/\n\s*(?:#|评论[：:]|留言[：:])/.exec(remainder);
+  const body=footer?remainder.slice(0,footer.index):remainder;
+  const candidates=[...body.matchAll(/[^。！？!?\n]+[。！？!?]?/g)].filter(match=>match[0].trim());
+  const raw=hqHistoryNormalize(feedback.replace(/^(?:请|原句|这句|原文|开头)[：:\s]*/,''));
+  const direct=candidates.find(match=>{
+    const sentence=hqHistoryNormalize(match[0]);
+    const anchor=sentence.slice(0,Math.min(sentence.length,14));
+    return anchor.length>=8&&(raw.startsWith(anchor)||raw.includes(anchor));
+  });
+  const match=direct||(/开头|起笔|第一句|首句|切入点/.test(feedback)?candidates[0]:null);
+  if(!match)return null;
+  const leading=match[0].length-match[0].trimStart().length;
+  const text=match[0].trim();
+  return {text,start:start+match.index+leading,anchored:Boolean(direct)};
+}
+async function hfAoRewriteLocal(sys,draft,feedback){
+  const scope=hfAoRewriteOpening(draft,feedback);
+  if(!scope)return null;
+  let issue='';
+  for(let attempt=0;attempt<2;attempt++){
+    const data=await hfCallJson(sys,[
+      '只重写已定位的正文一句。网页会把新句放回原位，其他正文、标题、话题和评论由网页逐字保留。返回 {"replacement":"新句"}，不返回任何其他内容。',
+      '如果反馈说 AI 感重、太说教、换切入，换掉这句的人为编排或指令口吻，用另一个措辞与动作关系落地。沿用用户给出的事实和产品方向，不必保留原来的戏剧动作。',
+      '【本轮意见】\n'+feedback,
+      '【只替换这一句】\n'+scope.text,
+      '【上下文】\n'+hfDraftBody(draft),
+      issue?'【上次问题】\n'+issue:''
+    ].filter(Boolean).join('\n\n'),{maxTokens:550,timeoutMs:70000,skipSharedExamples:true});
+    const replacement=String(data?.replacement||'').trim();
+    if(!replacement||/[\n#]|^(?:标题|正文|评论)[：:]|资料不足/.test(replacement)){
+      issue='请返回一句能够直接放进正文的新句。';continue;
+    }
+    if(hqHistoryNormalize(replacement)===hqHistoryNormalize(scope.text)||hfGramScore(scope.text,replacement,3)>.55){
+      issue='新句仍接近原句，需要重新组织。';continue;
+    }
+    return draft.slice(0,scope.start)+replacement+draft.slice(scope.start+scope.text.length);
+  }
+  throw new Error(issue||'未得到可用的局部改写');
+}
+function hfAoStyleRewriteIssues(copy,original){
+  const opening=value=>hfDraftBody(value).replace(/^正文[：:]\s*/,'').split(/[。！？\n]/).find(Boolean)||'';
+  const first=opening(copy),old=opening(original);
+  const oldClauses=hfDraftBody(original).split(/[，。！？；\n]/).map(clause=>clause.trim()).filter(clause=>clause.length>=16);
+  const situations=[/母婴店|货架|导购|样品架/,/计算器|算账|打开购物车/,/整理(?:换片|尿裤|囤货)|囤货筐|收纳篮/,/拍沙发|笑到|笑得/,/闺蜜|宝妈群|刷到|收藏夹/];
+  const reused=situations.some(pattern=>pattern.test(first)&&pattern.test(old));
+  const issues=[];
+  if(reused||hfHasSharedRun(first,old,12)||hfGramScore(first,old,3)>.5)issues.push('开头仍在复用原稿的场景或动作。改用正文已有的另一处生活细节起笔');
+  if(oldClauses.some(clause=>hfDraftBody(copy).includes(clause)))issues.push('正文仍有原稿长分句，保留事实并换掉整句写法');
+  if(/对(?:着)?[^。！？\n]{0,12}灯[^。！？\n]{0,15}(?:透气孔|看孔)|货架发呆|拍沙发|计算器按了(?:三|几)遍/.test(hfDraftBody(copy)))issues.push('存在人为编排的动作，改成可信的观察或判断');
+  return issues;
+}
+function hfAoDefaultRewriteLengthIssue(issue,config,reference){
+  if(!/^正文需为\d+—\d+字，当前\d+字$/.test(issue))return false;
+  const range=hfDecemberRange(config,reference);
+  if(!range)return false;
+  return !hfExplicitLength(config.writerFeedback||'')&&!hfExplicitLength(config.requirementText||'')&&!config.explicitLength&&!/(?:按|跟|照|沿用|保持|参照).{0,6}(?:参考|范文).{0,10}(?:篇幅|字数|长度)/.test([config.requirementText,config.writerFeedback].filter(Boolean).join('\n'));
+}
 function hfAoRewriteSource(value,withoutMechanism){
   const clean=hfAoMaterialText(value).split(/\n/).filter(line=>!/(?:必须落地的具体机制|资料与小红书检索结果不能新增|缺字段.{0,30}待确认|必须逐字遵循资料|可用于写作的具体机制|近期写作边界|^\s*(?:其他)?已确认可用|^\s*待确认[：:])/.test(line));
   return clean.filter(line=>!withoutMechanism||!/(?:促销|抽奖|优惠券|领券|领取流程|活动资格|活动机制|赠品|购物链路)/.test(line)).join('\n');
@@ -8484,6 +8557,7 @@ function hfAoRewriteAuditResults(data,copy,requirements){
 async function hfAoVerifyRewrite(copy,latest,reference,system){
   const body=hfDraftBody(copy);
   const checklist=hfAoRewriteChecklist(latest).filter(instruction=>{
+    if(/^(?:请)?(?:让|把)?(?:语言|文字|内容|正文)?(?:表达|写法|口吻)?(?:更|再)?(?:生动|自然|口语|有趣|生活化|不说教)(?:生动|有趣|自然|点|一点|一些|些|，|\s)*(?:全文重写)?$/.test(instruction))return false;
     if(/^(?:请)?(?:不要|别|不用|禁止|不写|不提|去掉|删除)(?:再写|写|提)?(?:任何)?(?:活动|促销|机制|活动机制)(?:信息|内容|说明)?$/.test(instruction))return hfAoLatestRewriteIssues(copy,instruction).length>0;
     if(/^(?:请)?(?:加上|加入|加一点|补上|补充|体现|突出|写出)(?:比较有|一点|一下)?(?:性价比|划算|实惠)(?:这一特点|的特点|这个特点|这点)?$/.test(instruction)){
       return !/有性价比|性价比(?:高|好|不错|挺|也|比较|可以|符合)|划算|实惠|预算内|预算(?:可控|能覆盖|够用)|花销.{0,12}(?:合适|可控|接受)|用量.{0,20}(?:不心疼|开销|省钱)/.test(body);
@@ -8502,6 +8576,7 @@ async function hfAoVerifyRewrite(copy,latest,reference,system){
   return hfAoRewriteAuditResults(result,copy,checklist);
 }
 async function hfRewrite(mode){
+  if(document.getElementById('hf-review-btn')?.disabled){toast('请等当前审核结束再改稿');return;}
   const draft=hfVal('hf-review-input');if(!draft){toast('暂无待修改稿件');return;}if(!S.key&&!PROXY_URL){openModal();toast('请先配置 API Key',3000);return;}
   if(!hfDraftContext(draft)&&HQ_CONTENT_MODE==='ao'&&!HF.customDirection&&!hfAoSelectionValid(hfRules()[HF.direction],HF.product,HF.sellingPoint,HF.angle)){toast('当前重写配置不属于执行表分配，请先重新选择',3600);return;}
   const has=document.getElementById('hf-feedback-enabled').checked,writerFeedback=hfVal(mode==='local'?'hf-rewrite-local-feedback':'hf-rewrite-full-feedback');if(has){toast('有客户反馈时由AI自动定位并修改，无需选择重写路径');return;}
@@ -8514,8 +8589,22 @@ async function hfRewrite(mode){
   try{
     const sys=config?.december?[hfDecemberSystem(config),backgroundContext,humanPriority,ref?'【参考资料】\n'+ref:''].filter(Boolean).join('\n\n'):`${HQ_WRITE_SYS}\n\n${hfReviewKnowledgeContext(product)}\n\n${hfCompactProductContext(product,point,noPoint)}${context?.writingBrief??hfAoPrompt(rule,context?.angle??HF.angle,point,product)}${hfReferencePrompt(ref,rule)}${backgroundContext}${humanPriority}\n\n活动、促销、赠品、价格、数量、日期与抽奖主体必须逐字服从背景资料。品牌级活动不得因所选产品品线而缩窄或改名。`;
     if(mode==='local'){
-      const result=await hfFeedbackAuditAndPatch(sys,draft,writerFeedback,pointRule,historyInstruction);buf=result.rewrite;
-      const preservation=hfFeedbackPreservationAudit(buf,draft,writerFeedback);if(preservation.length)throw new Error(preservation.join('；'));
+      if(config?.december)buf=await hfAoRewriteLocal(sys,draft,writerFeedback);
+      if(!buf){
+        const maxAttempts=config?.december?2:1;
+        let correction='';
+        for(let attempt=0;attempt<maxAttempts;attempt++){
+          try{
+            const result=await hfFeedbackAuditAndPatch(sys+correction,draft,writerFeedback,pointRule,historyInstruction);
+            const preservation=hfFeedbackPreservationAudit(result.rewrite,draft,writerFeedback);
+            if(preservation.length||hqHistoryNormalize(result.rewrite)===hqHistoryNormalize(draft))throw new Error(preservation.join('；')||'没有返回实际改动');
+            buf=result.rewrite;break;
+          }catch(error){
+            if(attempt+1===maxAttempts)throw error;
+            correction='\n上一次没能应用：'+error.message+'。重新定位到本次涉及的原句，其他内容逐字保留。';
+          }
+        }
+      }
     }else if(config?.december){
       const ledger=hfContentFindings(HF.reviewedDraft===draft?HF.reviewIssues:[]);
       const withoutMechanism=/(?:不要|不必|不需要|别|删掉|去掉|省略|禁止|不写|不提).{0,10}(?:机制|活动|促销|优惠)/.test(writerFeedback);
@@ -8529,10 +8618,16 @@ async function hfRewrite(mode){
         '不要把资料说明、审核提示或未确认信息写进文案。删掉的内容直接省略，正文不要解释为什么删。',
         withoutMechanism?'整篇省略活动机制、参与规则、领取步骤、优惠和价格信息。产品防漏结构及已确认性价比仍可自然表达。':''
       ].filter(Boolean).join('\n');
+      const localFeedback=hfVal('hf-rewrite-local-feedback');
+      const previousLocal=hfAoRewriteOpening(draft,localFeedback)?.anchored?localFeedback:'';
+      const styleFeedback=/生动|有趣|AI感|太说教|换.{0,3}切入|不重复/i.test([writerFeedback,previousLocal].join(' '));
       let problems=[];
       const request=[
         '重新写一篇完整稿件。先识别该保留的事实，再独立组织正文措辞。参考稿存在时，原有段落作用和叙事顺序仍可保留，人工明确要求重排时优先重排。',
+        styleFeedback?'换掉原稿开头里人物正在做的事与说教式判断，用原正文里另一条可观察的生活细节起笔；例如原稿以逛店选购开头，就不得再从摸货架或挑样品开头。可以从正文里已经交代的使用环境或宝宝的动作开始。避免故作夸张，也不要新增未确认的亲历结果。':'',
+        previousLocal?'【同一稿件中已定位的局部意见，全文一并落实】\n'+previousLocal:'',
         '【必须执行的最新意见】\n'+(writerFeedback||'用新的叙述完成全文重写'),
+        '产品卖点要落到产品身上。例如透气是这款面层的卖点，单写暖气房出汗或觉得热不算说明这一点。',
         /(?:加|补|写|突出|强化|体现).{0,14}(?:性价比|划算|实惠)/.test(writerFeedback)?'在正文中写一条与实际用量、日常开销或预算取舍相连的经济判断，并说明用着划算的理由。不要捏造价格、折扣、比价结果或具体节省金额。':'',
         range?`正文${range.min}—${range.max}字，标题、话题和评论另计。`:'',
         standingSource?'【此前要求中与最新意见相容的部分】\n'+standingSource:'',
@@ -8543,22 +8638,42 @@ async function hfRewrite(mode){
         '【原稿，仅供确认原有事实】\n'+draft,
         '只返回严格JSON对象 {"title":"新标题","paragraphs":["新正文段落"],"tags":["话题"],"comments":["留言一","留言二","留言三"]}。'
       ].filter(Boolean).join('\n\n');
-      for(let attempt=0;attempt<2;attempt++){
-        const result=await hfCallJson(rewriteSystem,request+(problems.length?'\n逐条修正上一次未达成的要求：'+problems.join('；'):''),{maxTokens:1500,timeoutMs:90000,skipSharedExamples:true});
-        buf=hfBatchCopy(result);
+      let usable='';
+      for(let attempt=0;attempt<3;attempt++){
+        const retry=usable
+          ?'\n请只压缩下面的已重写稿，保留新的开头、口吻和全部必要卖点，正文目标约150字。优先删重复铺垫或解释，勿重新沿用旧稿。\n'+usable
+          :problems.length?[
+            '\n逐条修正上一次未达成的要求：'+problems.join('；'),
+            '对未明确体现的卖点，允许在正文里直接说出所缺的常用词，例如“透气”，自然接在观察或选择后。不要照抄整组产品卖点。'
+          ].join('\n'):'';
+        try{
+          const result=await hfCallJson(rewriteSystem,request+retry,{maxTokens:1400,timeoutMs:90000,skipSharedExamples:true});
+          buf=hfBatchCopy(result);
+        }catch(error){
+          if(usable){buf=usable;break;}
+          throw error;
+        }
         problems=buf?[...hfRewriteChangeAudit(buf,draft,'full'),...hfDecemberDraftIssues(buf,revisedConfig,ref),...hfAoLatestRewriteIssues(buf,writerFeedback)]:['模型未返回完整标题、正文、话题及三条评论'];
-        if(!problems.length){
-          problems=await hfAoVerifyRewrite(buf,writerFeedback,ref,productSystem);
-          if(!problems.length)break;
+        if(styleFeedback&&buf)problems.push(...hfAoStyleRewriteIssues(buf,draft));
+        const substantive=problems.filter(issue=>!hfAoDefaultRewriteLengthIssue(issue,revisedConfig,ref));
+        if(!substantive.length){
+          const feedbackIssues=await hfAoVerifyRewrite(buf,writerFeedback,ref,productSystem);
+          problems.push(...feedbackIssues);
+          if(!problems.length){usable='';break;}
+          if(!feedbackIssues.length)usable=buf;
         }
       }
-      if(problems.length)throw new Error(problems.join('；'));
+      if(problems.length){
+        if(!usable)throw new Error(problems.join('；'));
+        buf=usable;
+        rewriteOpenIssues=[`正文${hfParseReference(buf).bodyChars}字，建议约150字`];
+      }
     }else{
       const ledger=hfContentFindings(HF.reviewIssues),fullSys=sys,fullPrompt=`【全文重写的验收标准】重新组织整篇正文的表达与节奏，落实适合本篇人工状态的搜索写法，逐条解决核错清单和写手修改意见，同时继续执行初次生成时的背景资料、本次需求和对应参考稿。不得新增字数、评论长度、Tag数量、标题格式或历史相似度方面的修改任务；核错清单未提及的产品事实、活动主体、机制、人物关系和内容重点必须保留。活动主体以背景资料为准，不能把品牌活动缩窄成所选品线活动。\n\n【写手修改意见】\n${writerFeedback||'无额外意见'}\n\n【结构化核错清单】\n${JSON.stringify(ledger)}\n\n【原稿】\n${draft}\n\n只输出重写后的完整稿件，不解释修改过程。`;
       let issues=[],closure={unresolved:ledger};for(let attempt=0;attempt<2;attempt++){const remaining=closure.unresolved.length?closure.unresolved:ledger;buf=await hfCallText(fullSys,attempt?`${fullPrompt}\n\n上一版仍未关闭以下问题：${JSON.stringify(remaining)}\n上一版：\n${buf}\n请保留已正确内容，彻底修正未关闭项和以下要求后输出完整稿。\n${issues.join("；")}`:fullPrompt,{maxTokens:1200,timeoutMs:90000});issues=hfKnowledgeRewriteAudit(buf,product,draft,humanRequirements,specialRequirementOnly);issues.push(...await hfRewriteEvidence(buf,draft,{...context,requirement:humanRequirements}),...hfReferenceAudit(buf,ref,Boolean(hfExplicitLength(humanRequirements))));try{const taskIssues=await hfTaskReview(buf,{...context,requirement:humanRequirements,reference:ref,config:config||{product}});issues.push(...taskIssues.map(row=>row.problem));}catch{}try{closure=await hfIssueClosure(fullSys,buf,ledger,humanRequirements);}catch{closure={resolvedIds:[],unresolved:ledger};}if(!issues.length&&!closure.unresolved.length)break;}rewriteOpenIssues=[...issues,...closure.unresolved.map(x=>x.problem||x.requiredChange||x.id)];if(!buf.trim())throw new Error('内容服务没有返回完整重写稿');
     }
     if(mode==='full'&&!config?.december)buf=await hfUniqueComments(buf,context||{system:sys,requirement:humanRequirements});
-    HF.reviewRewrite=buf.trim();if(context)HF.reviewDraftContext={...HF.reviewDraftContext,draft:HF.reviewRewrite,context:hfRememberReviewRequirements(context,writerFeedback)};HF.latest=HF.reviewRewrite;hfSet('hf-review-input',HF.reviewRewrite);HF.reference=ref;hfRememberDraft(HF.reviewRewrite);out.innerHTML=hfHtml(HF.reviewRewrite);status.textContent=rewriteOpenIssues.length?'已返回完整重写稿，仍有未关闭问题，可继续修改':mode==='local'?'已结合知识库与上下文完成修改':humanRequirements?'已按人工输入和审核清单完成重写':'已按审核清单完成重写';hfSaveState();
+    HF.reviewRewrite=buf.trim();if(context)HF.reviewDraftContext={...HF.reviewDraftContext,draft:HF.reviewRewrite,context:hfRememberReviewRequirements(context,writerFeedback)};HF.latest=HF.reviewRewrite;hfSet('hf-review-input',HF.reviewRewrite);HF.reference=ref;hfRememberDraft(HF.reviewRewrite);out.innerHTML=hfHtml(HF.reviewRewrite);status.textContent=rewriteOpenIssues.length?(config?.december?'已完成重写。'+rewriteOpenIssues.join('；')+'。':'已返回完整重写稿，仍有未关闭问题，可继续修改'):mode==='local'?'已结合知识库与上下文完成修改':humanRequirements?'已按人工输入和审核清单完成重写':'已按审核清单完成重写';hfSaveState();
   }
   catch(e){HF.reviewRewrite=draft;HF.latest=draft;out.innerHTML=hfHtml(draft);status.textContent=config?.december&&e.message?'本次重写未通过：'+e.message+'。原稿已保留。':'本次重写未完成，已保留完整原稿，可直接再次点击';hfSaveState();}
   finally{buttons.forEach(x=>x.disabled=false);}
