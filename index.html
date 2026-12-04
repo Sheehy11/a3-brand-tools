@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="a3-service-url" content="https://a3-brand-tools.pages.dev">
-<meta name="a3-build" content="20261204-public-37">
+<meta name="a3-build" content="20261204-public-38">
 <script>
 (()=>{
-  const BUILD='20261204-public-37',VERSION_PARAM='__a3v';
+  const BUILD='20261204-public-38',VERSION_PARAM='__a3v';
   window.A3_BUILD_ID=BUILD;
   const current=new URL(location.href),requestedBuild=current.searchParams.get(VERSION_PARAM)||'';
   let cleanUrl=false;
@@ -2443,7 +2443,7 @@ const HQ_DEC_GROUPS=Object.keys(HQ_DEC_PRODUCTS).filter(product=>HQ_DEC_PRODUCTS
 const HQ_DEC_SINGLE=Object.keys(HQ_DEC_PRODUCTS).filter(product=>!HQ_DEC_PRODUCTS[product].family);
 const HQ_DEC_FOREST_PRODUCTS=['小森林纸尿裤','小森林拉拉裤'];
 const HQ_DEC_FOREST_POINTS=[
-  {key:'gentle_surface',label:'低敏面层',checks:[['低敏面层','低敏的面层','面层低敏','敏肌','面层够温和','面层温和','低敏属性','贴肤层的低敏','敏感肌','皮肤敏感','肌肤敏感'],['面层','贴肤层','贴肤','贴身','接触皮肤','触感','蹭腿','闷红']]},
+  {key:'gentle_surface',label:'低敏面层',checks:[['低敏面层','低敏的面层','面层低敏','敏肌','面层够温和','面层温和','低敏属性','贴肤层的低敏','低敏设计','低敏指的是','低敏指的','低敏说的','敏感肌','皮肤敏感','肌肤敏感'],['面层','贴肤层','贴肤','贴身','贴皮肤','挨皮肤','接触皮肤','触感','蹭腿','闷红']]},
   {key:'soft_surface',label:'面层柔软细腻',checks:[['柔软','细腻','摸起来软','手感软','软乎','软软']]},
   {key:'poo_pocket',label:'便便兜（仅软便）',checks:[['便便兜','兜住软便','软便留在','挡住软便']]}
 ];
@@ -2524,7 +2524,7 @@ function hfAoPublishedStyle(){
 }
 function hfDecemberSystem(config){
   const {product,point,rule}=config,item=HQ_DEC_PRODUCTS[product],type=hfDecemberProductType(product),forest=HQ_DEC_FOREST_PRODUCTS.includes(product);
-  const facts=forest?'小森林禁止写性价比。所选卖点之外的面层、便便兜、腰围、吸收或防漏均不得作为产品优点评价。单写换下来的尿包外观不算吸收卖点。':(HQ_PRODUCT_FACTS[product]?.facts||[]).join('；');
+  const facts=forest?'小森林禁止写性价比。所选卖点之外的面层、便便兜、腰围、吸收或防漏均不得作为产品优点评价。单写换下来的尿包外观不算吸收卖点。只保留所选卖点对应的观察。不要写使用后还像新的一样、没碎屑、不黏、洗护功效或保证不刺激。低敏稿不以摸到柔软或不闷作证。':(HQ_PRODUCT_FACTS[product]?.facts||[]).join('；');
   const required=hfDecemberTags(product,config.background,config.requirementText);
   const points=point?.perProduct?point.perProduct.map(row=>row.name+'：'+(row.meaning||row.checks.map(terms=>terms[0]).join('、'))).join('；'):point?.label||'以本次明确选择为准';
   return [
@@ -2575,13 +2575,18 @@ function hfAoApplyRequiredTags(copy,config){
   return copy.replace(/\n+(?=评论[：:])/, '\n\n'+missing.join(' ')+'\n\n');
 }
 const HF_AO_FOREST_CLAIMS={
-  gentle_surface:/低敏|敏感肌适用|不(?:过敏|泛红|红屁屁)/,
-  soft_surface:/(?:面层|贴肤层|触感|手感|摸着|摸起来)[^，。！？\n]{0,8}(?:柔软|细腻|软乎|软糯|软软|亲肤)|柔软|细腻|软乎|软糯|软软/,
+  gentle_surface:/低敏|敏感(?:肌|皮肤).{0,6}(?:适用|能用|合适)|不(?:过敏|泛红|红屁屁)|预防.{0,4}(?:过敏|红屁屁)/,
+  soft_surface:/柔软|细腻|软乎|软糯|软软|亲肤|顺滑|细软|滑溜|不磨|没摩擦|不硌|不刮|摸着软|触感很软|手感不错/,
   poo_pocket:/便便兜|软便兜|(?:兜|挡|拦|接)住软便|兜软便/,
   zero_mark_waist:/腰围|腰口|勒痕|0痕|不勒/,
   urine_absorption:/能吸|吸得住|吸得多|吸得快|吸收|吸尿|吸量|兜得住尿|把尿[^，。！？\n]{0,5}(?:收|吸|兜)住/,
+  surface_condition:/与新拆.{0,8}(?:一样|没区别)|和新拆.{0,8}(?:一样|没什么两样)|没(?:有|沾着|沾)?(?:细碎的)?(?:浮渣|浮絮)|没(?:有|觉得).{0,5}黏糊|不黏(?:皮肤|腿|腻)/,
+  breathability:/透气|不闷汗|没那么闷|不捂汗|少闷汗|不容易闷|闷汗少/,
   leak_prevention:/防漏|不漏|没漏|漏不出|有没有渗|看有没有漏|侧漏|没(?:乱|侧|外)?渗|不(?:外渗|渗漏)|干爽|表层[^，。！？\n]{0,8}(?:没沾湿|不湿|摸着干)/
 };
+function hfAoPointLeak(issues){
+  return issues.some(issue=>/未选卖点|未选择的品线|性价比表述|混入其他内容方向/.test(issue));
+}
 function hfAoRewriteConfiguration(config,feedback){
   if(!HQ_DEC_FOREST_PRODUCTS.includes(config.product))return config;
   const focus=String(feedback||'').replace(/\s+/g,'');
@@ -2686,9 +2691,10 @@ function hfDecemberDraftIssues(copy,config,reference=''){
     const comparison=hfDecemberComparison(rule,config.angle);
     if(point&&!comparison){
       const text=[title,body,...hfCommentLines(copy)].join('\n');
-      const labels={gentle_surface:'低敏面层',soft_surface:'柔软细腻',poo_pocket:'便便兜',zero_mark_waist:'腰围或不勒',urine_absorption:'吸收',leak_prevention:'防漏'};
+      if(/绝不刺激|保证不刺激|温和不刺激|完全不刺激|用着不刺激|绝不过敏/.test(text))issues.push('出现未选卖点或保证：不刺激');
+      const labels={surface_condition:'使用后材质或黏腻表现',breathability:'透气不闷',gentle_surface:'低敏面层',soft_surface:'柔软细腻',poo_pocket:'便便兜',zero_mark_waist:'腰围或不勒',urine_absorption:'吸收',leak_prevention:'防漏'};
       for(const [key,pattern] of Object.entries(HF_AO_FOREST_CLAIMS)){
-        if(key!==point.key&&pattern.test(text))issues.push('出现未选卖点：'+labels[key]);
+        if(key!==point.key&&!(key==='surface_condition'&&point.key==='soft_surface')&&pattern.test(text))issues.push('出现未选卖点：'+labels[key]);
       }
     }
   }
@@ -7157,7 +7163,7 @@ async function hfExtractPdf(file){const lib=await hfLoadPdfJs(),pdf=await lib.ge
 async function hfExtractMaterialFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();if(file.type.startsWith('image/'))return{kind:'图片',text:`[图片说明：${file.name}]\nOCR文字：\n${await hfOcr(file)}`};if(['txt','md','csv','json'].includes(ext))return{kind:ext.toUpperCase(),text:await file.text()};if(ext==='docx')return{kind:'DOCX',text:await hfExtractDocx(file)};if(ext==='pptx')return{kind:'PPTX',text:await hfExtractPptx(file)};if(ext==='ppt')return{kind:'PPT',text:hfExtractLegacyPpt(await file.arrayBuffer())};if(ext==='pdf')return{kind:'PDF',text:await hfExtractPdf(file)};throw new Error('暂不支持该格式');}
 const HF_SEARCH_PENDING=new Map();
 function hfSearchCacheKey(keyword){
-  return hfStoreKey().replace(/_(ao|opinion)$/, '_search_cache')+'_'+String(keyword).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  return hfStoreKey().replace(/_(ao|opinion)$/, '_search_cache')+'_v2_'+String(keyword).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 }
 function hfXhsNoteUrl(value){
   try{
@@ -7198,12 +7204,24 @@ function hfExtensionSearch(keyword){
     };
     const timer=setTimeout(()=>finish(new Error('小红书扩展读取超过150秒，请查看小红书页面是否出现验证提示')),150000);
     window.addEventListener('message',receive);
-    window.postMessage({type:'A3_XHS_SEARCH_REQUEST',id,keyword,limit:4},'*');
+    window.postMessage({type:'A3_XHS_SEARCH_REQUEST',id,keyword,limit:hfXhsTrendQuery(keyword)?8:4},'*');
   });
 }
 async function hfSearchXhsRecent(keyword){
   if(window.xhsSearchDirect)return hfExtensionSearch(keyword);
   throw new Error('未连接小红书读取助手，请在装有读取助手的 Chrome 或 Edge 中打开本页并刷新。');
+}
+function hfXhsTrendQuery(value){return /热梗|热词|流行梗|网络梗|后会友期/.test(value);}
+function hfXhsTrendRows(rows,keyword){
+  const months=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+  const month=keyword.match(/(1[0-2]|[1-9]|十二|十一|十|[一二三四五六七八九])\s*月/);
+  const number=month?(Number(month[1])||months.indexOf(month[1])+1):0;
+  return rows.filter(row=>{
+    const text=[row.title,row.content].join(' ').normalize('NFKC');
+    if(keyword.includes('后会友期'))return /后会友期/.test(text);
+    const topic=/热梗|流行梗|爆梗|网络梗|热词|梗盘点|梗合集|梗更新|新梗/.test(text);
+    return topic&&(!number||new RegExp('(?:^|[^0-9])'+number+'\\s*月|'+'(?:^|[^一二三四五六七八九十])'+months[number-1]+'\\s*月').test(text));
+  });
 }
 function hfXhsQueryVariants(keyword){const raw=String(keyword||'').replace(/\s+/g,' ').trim(),broad=raw.replace(/(?:具体)?(?:优惠)?机制|写作方向|近期内容|相关讨论/g,' ').replace(/\s+/g,' ').trim();return[...new Set([raw,broad])].filter(Boolean).slice(0,2);}
 function hfDigestMechanisms(digest=HF.materialDigest){const rows=Array.isArray(digest?.mechanisms)?digest.mechanisms:[];return rows.map(x=>typeof x==='string'?{text:x,sources:[]}:{text:String(x?.text||'').trim(),sources:Array.isArray(x?.sources)?x.sources.filter(Boolean):[]}).filter(x=>x.text);}
@@ -7367,7 +7385,7 @@ function loadHqFullModule(){
       <div id="hf-live-panel" class="hf-card wide"><h3>本次需求</h3><label for="hf-live-raw">内容要求与写作偏好</label><textarea id="hf-live-raw" style="min-height:120px" placeholder="在这里填写内容方向、背景说明、字数、段落、语气、必写或禁用项。"></textarea><div class="hf-actions"><button class="hf-btn primary" onclick="hfSaveCurrentRequirement()">保存为我的需求</button><button class="hf-btn ghost" onclick="hfLiveExportWeekly()">导出最近一周需求痕迹</button></div><div class="hf-hint" style="margin-top:8px">输入会自动保留，下次可继续修改。点击「保存为我的需求」可另外设为固定要求。</div><div id="hf-live-role" class="hf-hidden"></div><div id="hf-live-draft" class="hf-hidden"></div><div id="hf-live-status" class="hf-hidden"></div><div id="hf-live-active"></div><div style="margin-top:16px"><h3>当前生成会执行</h3><div id="hf-live-temporary"></div></div><div id="hf-live-weekly" class="hf-hidden"></div></div>
       <div class="hf-card"><h3>1｜确定内容方向</h3><label for="hf-copy-type">文案类型</label><select id="hf-copy-type" onchange="chooseHqContentMode(this.value)"><option value="ao" ${HQ_CONTENT_MODE==='ao'?'selected':''}>素人 AO 文</option><option value="opinion" ${HQ_CONTENT_MODE==='opinion'?'selected':''}>舆情文</option></select><label class="hf-toggle"><input id="hf-custom-direction" type="checkbox" onchange="hfToggleCustomDirection(this.checked)">使用本次需求</label><div class="hf-hint">取消勾选后可选择内容模板。产品事实与合规边界始终不变。</div>${HQ_CONTENT_MODE==='ao'?'<label>内容分类</label><div id="hf-stages" class="hf-chips"></div><label>内容方向</label>':''}<div id="hf-directions" class="hf-chips"></div><div id="hf-direction-rule" class="hf-selected">本次需求</div><label>2｜选择产品</label><select id="hf-product" onchange="hfProductChanged()" disabled><option value="">请选择产品</option></select><label>3｜${HQ_CONTENT_MODE==='opinion'?'设置本篇卖点':'选择卖点'}</label><div id="hf-selling-points" class="hf-chips"><span class="hf-hint">选择产品后显示可写卖点</span></div>${HQ_CONTENT_MODE==='ao'?'':`<label>4｜选择内容切角</label><div id="hf-angles" class="hf-chips"><span class="hf-hint">使用内容模板时选择；本次需求无需选择</span></div>`}<div id="hf-gen-selection" class="hf-selected">当前选择：—</div></div>
       <div class="hf-card"><h3>${HQ_CONTENT_MODE==='ao'?'4':'5'}｜参考与生成</h3><label>参考稿（选填，可加入多篇）</label><textarea id="hf-reference" style="min-height:110px" placeholder="每次粘贴一篇完整参考稿，再点击“加入参考稿”。参考稿用于了解内容和口吻。成稿独立表达。"></textarea><div class="hf-actions"><button class="hf-btn ghost" onclick="hfAddReference()">加入参考稿</button></div><div id="hf-reference-list" style="margin-top:8px"></div><label>一次生成篇数</label><select id="hf-generate-count"><option value="1">1篇</option><option value="2">2篇</option><option value="3">3篇</option><option value="4">4篇</option><option value="5">5篇</option></select><div class="hf-hint">每篇独立创作，标题、开头和叙事节奏应有明显差异。</div><div class="hf-actions"><button id="hf-gen-btn" class="hf-btn primary" onclick="hfGenerateBatch()" disabled>生成稿件 ▶</button><button id="hf-cancel-btn" class="hf-btn ghost hf-hidden" onclick="hfCancelGeneration()">取消生成</button></div><div id="hf-gen-status" class="hf-status">等待完成选择</div></div>
-      <div class="hf-card wide"><h3>${HQ_CONTENT_MODE==='ao'?'5':'6'}｜生成结果</h3><div id="hf-batch-versions" class="hf-actions hf-hidden"><button id="hf-first-version" class="hf-btn ghost" onclick="hfChooseBatchVersion('initial')">查看并使用初稿</button><button id="hf-search-version" class="hf-btn ghost" onclick="hfChooseBatchVersion('search')">查看并使用二次稿</button><span id="hf-selected-version"></span></div><div id="hf-gen-output" class="hf-result">生成后显示标题、正文、Tag及三条评论。</div><div class="hf-actions"><button class="hf-btn ghost" onclick="hfCopy('hf-gen-output')">复制稿件</button><button class="hf-btn primary" onclick="hfSendReview()">直接进入AI审核</button></div><div id="hf-generation-search" class="hf-hidden"><label for="hf-search-keyword">小红书搜索关键词（选填）</label><input type="search" id="hf-search-keyword" placeholder="输入与本批稿件相关的关键词" oninput="hfRefreshGenerationSearch()"><div class="hf-actions"><button id="hf-search-btn" class="hf-btn ghost" onclick="hfSearchRewriteBatch()" disabled>${HQ_CONTENT_MODE==='ao'?'搜索小红书并生成次稿':'搜索近期小红书并重新生成整批'}</button></div><button id="hf-search-refresh" class="hf-btn ghost" onclick="hfSearchRewriteBatch(true)">重新搜索并生成</button><div id="hf-search-status" role="status" aria-live="polite"></div><button type="button" class="hf-btn ghost" onclick="document.getElementById('hf-material-files').click()">添加小红书资料</button><div class="hf-hint">读取不到近期原文时，可在自己的智能体整理笔记链接、梗义和适用场景，保存为文档后添加到背景资料。</div><details id="hf-search-learning" class="hf-hidden" open><summary>查看搜索与学习结果</summary><div id="hf-search-evidence"></div></details></div></div>
+      <div class="hf-card wide"><h3>${HQ_CONTENT_MODE==='ao'?'5':'6'}｜生成结果</h3><div id="hf-batch-versions" class="hf-actions hf-hidden"><button id="hf-first-version" class="hf-btn ghost" onclick="hfChooseBatchVersion('initial')">查看并使用初稿</button><button id="hf-search-version" class="hf-btn ghost" onclick="hfChooseBatchVersion('search')">查看并使用二次稿</button><span id="hf-selected-version"></span></div><div id="hf-gen-output" class="hf-result">生成后显示标题、正文、Tag及三条评论。</div><div class="hf-actions"><button class="hf-btn ghost" onclick="hfCopy('hf-gen-output')">复制稿件</button><button class="hf-btn primary" onclick="hfSendReview()">直接进入AI审核</button></div><div id="hf-generation-search" class="hf-hidden"><label for="hf-search-keyword">小红书搜索关键词（选填）</label><input type="search" id="hf-search-keyword" name="a3_note_topic_query" autocomplete="off" spellcheck="false" placeholder="输入小红书搜索关键词" oninput="hfRefreshGenerationSearch()"><div class="hf-actions"><button id="hf-search-btn" class="hf-btn ghost" onclick="hfSearchRewriteBatch()" disabled>${HQ_CONTENT_MODE==='ao'?'搜索小红书并生成次稿':'搜索近期小红书并重新生成整批'}</button></div><button id="hf-search-refresh" class="hf-btn ghost" onclick="hfSearchRewriteBatch(true)">重新搜索并生成</button><div id="hf-search-status" role="status" aria-live="polite"></div><button type="button" class="hf-btn ghost" onclick="document.getElementById('hf-material-files').click()">添加小红书资料</button><div class="hf-hint">读取不到近期原文时，可在自己的智能体整理笔记链接、梗义和适用场景，保存为文档后添加到背景资料。</div><details id="hf-search-learning" class="hf-hidden" open><summary>查看小红书结果</summary><div id="hf-search-evidence"></div></details></div></div>
     </div>
   </section>
 
@@ -7946,10 +7964,10 @@ function hfRefreshGenerationSearch(){
   }
   const label=document.getElementById('hf-selected-version');
   if(label)label.textContent=versions?.active==='search'?'当前使用二次稿':'当前使用初稿';
-  const evidence=HF.generationSearchEvidence;
+  const evidence=HF.generationSearchEvidence?.query?HF.generationSearchEvidence:null;
   document.getElementById('hf-search-learning')?.classList.toggle('hf-hidden',!evidence);
   const display=document.getElementById('hf-search-evidence');
-  if(display)display.innerHTML=evidence?`<h4>写作学习结果</h4><div><div style="white-space:pre-wrap">${esc(evidence.learning||'正在整理学习结果…')}</div></div><h4>小红书原文来源</h4>${evidence.rows.map(row=>{
+  if(display)display.innerHTML=evidence?`<p class="hf-hint">关键词 ${esc(evidence.query||'')} · 相关笔记 ${evidence.rows.length} 条</p>${evidence.rows.map(row=>{
     let href='';
     try{const url=new URL(row.url);if(url.protocol==='https:'&&/(^|\.)(xiaohongshu\.com|xhslink\.com)$/.test(url.hostname))href=url.href;}catch{}
     const title=esc(row.title||'小红书笔记');
@@ -8042,32 +8060,25 @@ async function hfSearchRewriteBatch(refresh=false){
     let material={rows:[],learning:''},searchNotice='';
     const config=contexts[0].config;
     const query=keyword;
-    const trend=/(?:热梗|热词|流行梗|网络梗|后会友期)/.test(query);
+    const trend=hfXhsTrendQuery(query);
     const urine=!trend&&/尿包/.test(query)&&config.december&&config.rule?.task==='尿包种草';
     try{material=await hfSearchMaterials(query,refresh);}
     catch(error){searchNotice=String(error?.message||'小红书搜索请求未完成')+'。';}
     if(controller.signal.aborted||HF.latestBatch!==current)return;
-    const rows=urine?hfAoUrineSearchRows(material.rows,config):material.rows;
+    const rows=trend?hfXhsTrendRows(material.rows,query):urine?hfAoUrineSearchRows(material.rows,config):material.rows;
     let search='';
     if(rows.length){
       const evidence=rows.map(({title,content,url},index)=>`笔记 ${index+1} ${title}\n${url}\n${content}`).join('\n\n');
-      HF.generationSearchEvidence={rows,learning:''};
-      hfRefreshGenerationSearch();
-      status.textContent='正在整理搜索学习结果…';
-      let learning=urine||trend?'':material.learning||'';
-      try{
-        if(!learning)learning=(await hfCallText('你是小红书写作研究员。总结笔记的表达角度、结构和措辞特点，标明对应笔记编号。区分笔记提到的活动机制和待核实信息。不要复制文案、猜测或把用户笔记当作官方事实。用简短纯文本呈现。', (trend?'本轮检索词：'+query+'。只整理实际出现的梗、梗义、语境和适用方式，并标注笔记编号；未找到直接对应的梗就明确说明。\n':urine?'只总结小森林尿包与换片观察的内容。其他信息略去。\n':'')+evidence,{maxTokens:600,timeoutMs:90000,signal:controller.signal})).trim();
-      }catch{}
-      if(controller.signal.aborted||HF.latestBatch!==current)return;
-      if(learning){try{localStorage.setItem(hfSearchCacheKey(query),JSON.stringify({rows,learning}));}catch{}}
-      HF.generationSearchEvidence={rows,learning:learning||'摘要暂缺，本轮生成直接参考下方笔记。'};
+      HF.generationSearchEvidence={rows,query};
+      const panel=document.getElementById('hf-search-learning');
+      if(panel)panel.open=true;
       hfRefreshGenerationSearch();
       hfSaveState();
-      search='\n\n【小红书近期写作学习】搜索结果只辅助理解讨论角度与表达，不能覆盖人工要求、背景事实或对应参考稿。\n'+[learning,evidence].filter(Boolean).join('\n\n');
+      search='\n\n【小红书相关笔记】仅学习笔记里与本次需求有关的表达方式，不复制原句，不借用产品事实。\n'+evidence;
     }else{
       HF.generationSearchEvidence=null;
       hfRefreshGenerationSearch();
-      if(contexts.some(context=>context.config.december)){HF.generationSearchNotice=(searchNotice||(urine?'未找到同时包含小森林与尿包或换片观察的真实笔记。':'未读取到「'+query+'」的小红书笔记正文。'))+' 初稿已保留。';status.textContent=HF.generationSearchNotice;return;}
+      if(contexts.some(context=>context.config.december)){HF.generationSearchNotice=(searchNotice||(trend&&material.rows.length?'读取到的笔记没有匹配「'+query+'」，未用于写作。':urine?'未找到同时包含小森林与尿包或换片观察的真实笔记。':'未读取到「'+query+'」的小红书笔记正文。'))+' 初稿已保留。';status.textContent=HF.generationSearchNotice;return;}
       searchNotice=(searchNotice||'小红书搜索未返回正文。')+'本轮按原要求补写。';
     }
     status.textContent=`正在重新生成 ${drafts.length} 篇…`;
@@ -8077,7 +8088,7 @@ async function hfSearchRewriteBatch(refresh=false){
       const instruction='\n\n【本轮重写】重新组织正文的句式、情绪节奏和表达角度。从真实笔记吸收与当前任务相关的表达，保持参考稿主线和段落作用。用词自然贴合人物，避免机械复制热词。内容事实、所选卖点和人工要求必须保留。\n\n在产品事实与合规边界内，人工明确需求优先。保留所选品线、卖点、内容方向、背景事实和对应参考稿未被人工需求覆盖的写法。结合已提供的学习结果独立生成新的完整初稿，保留标题、正文、标签和三条评论。';
       const sys=context.system+(context.writingBrief||'')+ (cfg.december?('\n\n【本篇人工要求】\n'+context.requirement+'\n\n'+hfDecemberReferenceGuide(ref,cfg)):hfReferencePrompt(ref,context.rule))+search+instruction;
       let correction='';
-      for(let attempt=0;attempt<(cfg.december?3:2);attempt++){
+      for(let attempt=0;attempt<(cfg.december?4:2);attempt++){
         if(controller.signal.aborted)break;
         let result;
         try{
@@ -8085,12 +8096,14 @@ async function hfSearchRewriteBatch(refresh=false){
             const fresh={...cfg,point:cfg.point?.key==='urine_absorption'?cfg.point:hfDecemberPoint(cfg.product,cfg.point?.key)||cfg.point,search,requirementText:context.requirement};
             const range=hfDecemberRange(fresh,ref);
             const aoSystem=[hfDecemberSystem(fresh),hfAoRewriteSource(context.background,false),
-              context.requirement?'【人工要求】\n'+context.requirement:'',hfDecemberReferenceGuide(ref,fresh),search].filter(Boolean).join('\n\n');
+              context.requirement?'【人工要求】\n'+context.requirement:'',hfDecemberReferenceGuide(ref,fresh),attempt<2?search:search.slice(0,1800)].filter(Boolean).join('\n\n');
             const request=[
               '生成可以独立发布的次稿。结合本次真实笔记中适合当前任务的表达角度，保留初稿已确认事实和本次人工要求。避免使用来源里与本稿无关的节目剧情、活动和卖点。',
               trend?'从搜索到的梗里只借有语境依据、能自然带出当前方向的表达手法。若搜到的梗与稿件不相容，可只参考表达的节奏，不能硬写进正文。原产品、卖点和内容方向继续生效。禁止复用初稿正文。':'',
               range?`正文${range.min}—${range.max}字，标题、话题、评论另计。`:'',
-              '【初稿，仅用于确认主题与事实】\n'+draft,correction,
+              attempt<2?'【初稿，仅用于确认主题和方向】\n'+draft:'从所选产品、方向和卖点重新起稿。旧稿中的其他卖点、未经提供的体验或评论均不继承。',
+              correction,
+              '同批第'+(index+1)+'篇，独立设计切入及段落推进。评论只说本篇所选卖点或自然回应情境，不带任何其他产品优势。',
               '只返回严格JSON对象 {"title":"新标题","paragraphs":["新正文段落"],"tags":["话题"],"comments":["留言一","留言二","留言三"]}。'
             ].filter(Boolean).join('\n\n');
             const data=await hfCallJson(aoSystem,request,{maxTokens:1600,timeoutMs:95000,signal:controller.signal,skipSharedExamples:true});
@@ -8098,7 +8111,8 @@ async function hfSearchRewriteBatch(refresh=false){
             const checks=result?[...hfDecemberDraftIssues(result,fresh,ref),...hfRewriteChangeAudit(result,draft,'full')]:['没有返回完整次稿'];
             const blocking=checks.filter(issue=>!hfAoDefaultRewriteLengthIssue(issue,fresh,ref));
             if(result&&result.trim()&&!blocking.length)return {draft:result,issues:checks};
-            correction='\n\n【需修正】'+checks.join('；');
+            if(result&&hfAoPointLeak(blocking))correction='\n只准体现 '+fresh.point?.label+'。'+blocking.join('；');
+            else correction='\n\n【需修正】'+checks.join('；');
             continue;
           }
           result=(await hfCallText(sys,`生成本批第 ${index+1} 篇。\n【初稿】\n${draft}${correction}`,{maxTokens:2600,timeoutMs:120000,signal:controller.signal})).trim();
@@ -8124,7 +8138,8 @@ async function hfSearchRewriteBatch(refresh=false){
     if(controller.signal.aborted||HF.latestBatch!==current)return;
     const retained=results.map(result=>result.status==='rejected');
     if(contexts.some(context=>context.config.december)&&retained.every(Boolean)){
-      HF.generationSearchNotice='已读取 '+rows.length+' 条真实笔记。次稿未通过核对，当前稿件已保留。';
+      const reasons=[...new Set(results.flatMap(result=>String(result.reason?.message||'').replace(/^\s*【需修正】/,'').split('；').filter(Boolean)))].slice(0,2);
+      HF.generationSearchNotice='已读取 '+rows.length+' 条相关笔记。未生成可用次稿'+(reasons.length?'，'+reasons.join('；'):'')+'。初稿仍可查看。';
       status.textContent=HF.generationSearchNotice;
       return;
     }
@@ -8136,11 +8151,10 @@ async function hfSearchRewriteBatch(refresh=false){
     };
     if(contexts.some(context=>context.config.december)){
       const repeated=hfBatchDifferenceIssues(searchVersion.drafts,[],true);
-      if(repeated.some(rows=>rows.length)){
-        HF.generationSearchNotice='次稿有重复表达，已保留初稿。可重新搜索并生成。';
-        status.textContent=HF.generationSearchNotice;
-        return;
-      }
+      repeated.forEach((issues,index)=>{
+        if(!issues.length||retained[index])return;
+        searchVersion.warnings[index]=[...searchVersion.warnings[index],...issues];
+      });
     }
     for(let index=0;index<searchVersion.drafts.length;index++){if(!retained[index]&&!contexts[index].config.december)searchVersion.drafts[index]=await hfUniqueComments(searchVersion.drafts[index],searchVersion.contexts[index],searchVersion.drafts.filter((_,other)=>other!==index));}
     searchVersion.drafts.forEach((draft,index)=>{if(!retained[index])hfRememberDraft(draft);});
@@ -8152,7 +8166,7 @@ async function hfSearchRewriteBatch(refresh=false){
     hfRenderBatch(searchVersion.drafts,searchVersion.warnings);
     const updated=retained.filter(value=>!value).length;
     HF.generationSearchNotice=searchNotice;
-    status.textContent=`${searchNotice}本批共 ${drafts.length} 篇，可直接送审。已生成 ${updated} 篇次稿${updated<drafts.length?`，其余 ${drafts.length-updated} 篇沿用上次稿件`:''}。`;
+    status.textContent=`${searchNotice}已读取 ${rows.length} 条相关笔记。已生成 ${updated} 篇次稿${updated<drafts.length?`，其余 ${drafts.length-updated} 篇沿用上次稿件`:''}。`;
   }catch(error){
     if(!controller.signal.aborted)status.textContent='当前批次已保留，可查看稿件并继续送审。';
   }finally{
@@ -8169,7 +8183,7 @@ function hfRenderBatch(drafts,warnings=[]){
   const retained=HF.generationVersions?.active==='search'?HF.generationVersions.search.retained:[];
   hfRefreshGenerationSearch();
   const out=document.getElementById('hf-gen-output');
-  out.innerHTML=drafts.map((copy,i)=>`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇</h3>${retained?.[i]?'<div class="hf-hint">本篇沿用上次稿件</div>':''}${HQ_CONTENT_MODE==='ao'&&warnings[i]?.length?'<div class="hf-hint">'+esc(hfCompactIssueNotice(warnings[i]))+'</div>':''}<div>${hfHtml(copy)}</div><div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview(${i})">审核第${i+1}篇</button></div></article>`).join('');
+  out.innerHTML=drafts.map((copy,i)=>`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇</h3>${retained?.[i]?'<div class="hf-hint">本篇沿用上次稿件</div>':''}${HQ_CONTENT_MODE==='ao'&&warnings[i]?.length?'<div class="hf-hint">'+esc(hfCompactIssueNotice(warnings[i]))+'</div>':''}${HF.batchDraftContexts?.[i]?.config?.december&&hfAoPointLeak(warnings[i]||[])?'<p class="hf-hint">这篇含未选内容，可重新生成或使用小红书搜索生成次稿。</p>':`<div>${hfHtml(copy)}</div><div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview(${i})">审核第${i+1}篇</button></div>`}</article>`).join('');
 }
 function hfBatchPlans(count){
   const plans=[],keys=new Set();let guard=0;
@@ -8323,7 +8337,7 @@ async function hfGenerateBatch(){
   const fingerprint=JSON.stringify({format:december?"structured-ao-december-2":"structured-batch-v2",count,mode:HQ_CONTENT_MODE,product:HF.product,point:HF.sellingPoint,angle:HF.angle,direction:HF.direction,custom:HF.customDirection,requirements:requirementText,background,references});
   const btn=document.getElementById('hf-gen-btn'),cancelBtn=document.getElementById('hf-cancel-btn'),out=document.getElementById('hf-gen-output'),status=document.getElementById('hf-gen-status'),drafts=HF.pendingBatch?.fingerprint===fingerprint&&HF.pendingBatch.drafts?.length===count?HF.pendingBatch.drafts.slice():Array(count).fill('');HF.pendingBatch={fingerprint,drafts};hfSaveState();btn.disabled=true;cancelBtn?.classList.remove('hf-hidden');HF.generationController?.abort();HF.generationController=new AbortController();HF.reference=assignedReferences[0]||'';status.textContent=`正在生成 ${count} 篇…`;out.insertAdjacentHTML('afterbegin','<div class="hf-hint" data-generation-progress>正在生成新稿，返回后逐篇显示。</div>');
   const generationController=HF.generationController;const auditCfg={...cfg,signal:generationController.signal,auditTimeoutMs:25000};hfRefreshGenerationSearch();
-  const showProgress=()=>{out.innerHTML=drafts.map((copy,i)=>`<article><h3>第${i+1}篇</h3>${copy?hfHtml(copy):'<div class="hf-hint">正在生成…</div>'}</article>`).join('');};
+  const showProgress=()=>{out.innerHTML=drafts.map((copy,i)=>`<article><h3>第${i+1}篇</h3>${copy&&(!december||!hfAoPointLeak(hfDecemberDraftIssues(copy,cfg,assignedReferences[i])))?hfHtml(copy):'<div class="hf-hint">正在生成并核对…</div>'}</article>`).join('');};
   try{
     const perDraftMaxTokens=2600;let completed=drafts.filter(Boolean).length;
     const requestDrafts=async(indices,repairIssues=null)=>{
@@ -8376,6 +8390,7 @@ async function hfGenerateBatch(){
           const candidates=drafts.map((draft,i)=>i===index?result.value:draft);
           const localIssues=hfBatchLocalAudit(candidates,cfg,assignedReferences)[index];
           const newDifference=hfBatchDifferenceIssues(candidates,assignedReferences,true);
+          if((hfAoPointLeak(localIssues)?1:0)<(hfAoPointLeak(repairIssues[index])?1:0)){drafts[index]=result.value;changed=true;return;}
           if(localIssues.length+newDifference[index].length>repairIssues[index].length||newDifference.some((rows,i)=>i!==index&&rows.length>difference[i].length))return;
         }
         drafts[index]=result.value;changed=true;});
@@ -8399,6 +8414,7 @@ async function hfGenerateBatch(){
   finally{HF.generationController=null;btn.disabled=false;cancelBtn?.classList.add('hf-hidden');hfRefreshGenerationSearch();}
 }
 function hfSendReview(index=0){
+  if(HF.batchDraftContexts?.[index]?.config?.december&&hfAoPointLeak(HF.batchWarnings?.[index]||[])){toast('稿件含未选内容，请重新生成');return;}
   if(!HF.latestBatch?.[index]){toast('暂无生成稿件');return;}
   hfSelectReviewDraft(index);
   hfNavigate('review');
@@ -8869,7 +8885,7 @@ function hfSaveLoop(){if(!HF.loopAnalysis){toast('暂无回流结论');return;}H
 function hfPromoteLoop(){if(!HF.loopAnalysis){toast('暂无可沉淀结论');return;}HF.assets.unshift({time:new Date().toLocaleString('zh-CN'),title:'人工确认回流｜'+(hfVal('hf-pub-title')||'未命名'),kind:'待验证经验',content:HF.loopAnalysis,url:hfVal('hf-pub-url')});hfSaveState();hfRenderAssets();document.getElementById('hf-loop-status').textContent='已人工确认并沉淀到用户素材；不影响产品事实';}
 function hfCopy(id){
   if(id==='hf-rewrite-output'&&!HF.reviewRewrite?.trim()){toast('暂无重写稿');return;}
-  if(id==='hf-gen-output'&&HQ_CONTENT_MODE==='ao'&&HF.batchDraftContexts?.some(context=>context.config?.december)&&HF.batchWarnings?.some(rows=>rows.some(issue=>/没有明确体现|缺少|出现未选择|范围外竞品|过于相近|连续原句|性价比表述|1v1范围|未提供的实测/.test(issue)))){
+  if(id==='hf-gen-output'&&HQ_CONTENT_MODE==='ao'&&HF.batchDraftContexts?.some(context=>context.config?.december)&&HF.batchWarnings?.some(rows=>rows.some(issue=>/没有明确体现|缺少|未选卖点|混入其他内容方向|出现未选择|范围外竞品|过于相近|连续原句|性价比表述|1v1范围|未提供的实测/.test(issue)))){
     toast('请先审核有待核对项的稿件');return;
   }
   const text=id==='hf-gen-output'&&HF.latestBatch?.length?HF.latestBatch.join('\n\n'):document.getElementById(id)?.innerText||'';if(!text){toast('暂无内容');return;}navigator.clipboard.writeText(text).then(()=>toast('已复制 ✓')).catch(()=>toast('请手动选择文字'));}
