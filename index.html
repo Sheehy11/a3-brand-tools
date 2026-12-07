@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="a3-service-url" content="https://a3-brand-tools.pages.dev">
-<meta name="a3-build" content="20261206-ao-83">
+<meta name="a3-build" content="20261207-ao-85">
 <script>
 (()=>{
-  const BUILD='20261206-ao-83',VERSION_PARAM='__a3v';
+  const BUILD='20261207-ao-85',VERSION_PARAM='__a3v';
   window.A3_BUILD_ID=BUILD;
   const current=new URL(location.href),requestedBuild=current.searchParams.get(VERSION_PARAM)||'';
   let cleanUrl=false;
@@ -2411,7 +2411,11 @@ function hfAoAllowedPointKeys(rule,product=''){
   return [...new Set((hfAoNaturalBrief(rule)?.angles||[]).flatMap(angle=>hfAoAnglePointKeys(rule,angle,product)))];
 }
 function hfAoPointMatches(rule,angle,key,product=HF.product){return hfAoAnglePointKeys(rule,angle,product).includes(key);}
+function hfAoShowAllowsNoPoint(rule,product){
+  return rule?.task==='后会友期热梗'&&Boolean(rule.products?.includes(product));
+}
 function hfAoSelectionValid(rule,product,key,angleLabel){
+  if(key==='__none__'&&hfAoShowAllowsNoPoint(rule,product))return true;
   if(rule?.brief)return Boolean(rule.products.includes(product)&&hfDecemberPoint(product,key));
   return !!(rule?.products?.includes(product)&&hfAoPointMatches(rule,hfAoAngle(rule,angleLabel),key,product));
 }
@@ -2518,11 +2522,26 @@ function hfDecemberReferenceGuide(ref,config){
   ].filter(Boolean).join('\n');
 }
 const HF_AO_SHOW_CONTINUITY='让节目和纸尿裤出现在同一件日常小事里。节目或笔记要解释为什么这次会约见、聊天、临时改安排或中断原来的动作；这样的安排才会自然涉及备片、使用或交接。读者能复述谁在什么时候做了什么、为什么这么做。单独插入一条节目观感再继续原动作、用两件不相干的事作比喻，均须换整个场景。不要为了连接而编产品图案、款式、活动或官方承诺。';
+const HF_AO_SHOW_REFERENCES=[
+  '官方节目设定：多年未见的朋友重新碰面，一起出门旅行。只借组局或重逢设定，不替任何人补写和好结果。',
+  '芒果TV花絮：马天宇主动加回张萌的好友。只可用加回好友这一动作，不推测删好友原因或当事人态度。',
+  '芒果TV花絮：青稚、白小纯在雪山聊天。可写自己看见他们聊天，不能杜撰聊了什么或把观众解读当对白。',
+  '芒果TV花絮：厉娜、许飞有同台合唱画面。可用当时正在看合唱的时刻，不套用厉娜体和称呼后缀。',
+  '芒果TV花絮：许飞问厉娜能否重新做朋友。仍是一个问句，不能写成两人已复合或已承诺和好。'
+];
+const HF_AO_SHOW_SOURCE_GUIDE='可核对出处：芒果TV《后会友期》节目页 https://www.mgtv.com/h/914227.html 及许飞问能否重新做朋友的官方片段 https://w.mgtv.com/b/914227/24787198.html 。这些是官方节目线索，不等同于流行梗。只有本次给了实际原帖和上下文时，才使用原帖里的网友梗，并写清谁在什么语境下这么说；官方线索可作为当前要做的那件育儿小事的时间或约见背景。不编台词、热度、投票结果或网友共识。';
+const HF_AO_INTERACTION_STYLE='写三句真实读者可能随手打出来的评论参考。像历史稿里那样，一条说一个念头，可从自己关心的相邻育儿问题、看到某个取舍时的反应、顺口接一句里自由选。至少有一条可从同一个话题旁边接开，不需要正文提到同一个物件或动作。可以短问短答、半句感叹、普通带娃习惯，长短和起手不同，不排演三种固定角色。不要转述剧情、过度对齐场景、模拟实际用过某款产品、重复卖点或替品牌推荐。无明确篇幅要求时自然长短，通常6—25字，最多30字。';
+const HF_AO_REALITY_GUIDE='只写在同一次场景里本人能知道、能做的事。换好的是新片，卷起丢的是换下来的旧片。可写孩子怎么动、我为什么先停节目或如何备片。普通生活无需给出没有依据的垃圾分类、故障原因、母婴室位置、到场时长或旁人的心理。不能单凭宝宝哭闹判断原因，不能把某次换片写成治疗或保证。删去表演式动作、无来源的巧合、故意延迟照护和凑字的琐事。';
+const HF_AO_PUBLISHED_TITLE='已发布稿的标题常是一句直接反应、意料与结果的短反差、或者当下的选择。通常用十来个字说清这篇真正想讲的事，像作者自己顺口说的。标题的中心落在全文主要困惑、关键动作或选择结果，不能摘取扔垃圾、收尾摆放、过路物件等附带步骤。允许自然停顿，少用分类标签、流水式动作清单和感想标题。可以在标题里轻提节目，前提是主要信息仍是正文那次育儿安排。只学说话方式，严禁照抄历史标题。';
+const HF_AO_HISTORY_COMMENT_EXACT=new Set([331516182,350588207,365507483,366637896,396611913,402059678,419139795,542958022,566282465,583708671,604998260,654094978,712907145,739401358,764974248,897639884,915226636,941861017,974567988,1085957735,1184904741,1202329057,1239418189,1273483815,1410740116,1514918149,1585253469,1647804822,1855933250,1873095585,1966368043,1990977634,2024079967,2062171244,2155872526,2196926454,2225305041,2302057544,2334691689,2423812924,2453178947,2524533675,2556520515,2559309710,2560935549,2588671801,2594919476,2681370054,2742114224,2750130599,2811832115,2862590876,2886998517,3008648929,3091108533,3182010945,3204073863,3367304846,3368225064,3377538393,3405211391,3421830273,3587529591,3602733230,3619473114,3688080107,3699769490,3971444305,4051760788,4070953091,4088334707,4145840201]);
+const HF_AO_HISTORY_COMMENT_PARTS=new Set([8876562,42158896,43434532,43535903,56799067,65187575,77541181,88807532,100899382,103328620,104075298,110958573,124955505,142649956,191359131,204427606,208162198,209979013,239037785,245900285,254761829,260436126,261666932,286689987,293992565,315577621,317027957,324784144,335396313,342552677,343359256,347640055,349141186,352375984,362655888,367854094,371433585,377623459,383005579,387882145,389603960,390853195,425292870,425802932,432749991,454504261,457208137,471670307,480313876,483229682,484733472,487136804,492117494,503379260,514480159,518838518,522203437,530580935,542331651,554406814,560740455,564116773,581496898,583889647,612504457,627385042,627556321,642559322,652174821,672318689,683092701,700806660,737587286,743867760,745056315,756784315,765814014,774037816,774692049,782033258,783653417,804516439,874660416,878606419,893270118,897223868,905113268,906804081,942140316,951051584,960635153,961100910,967652625,986326819,994678380,1000539738,1000597254,1002483630,1004736272,1018311462,1026235816,1046110560,1066037073,1078159282,1095746445,1106117781,1117978401,1136013702,1138650456,1141396509,1148229338,1151324036,1181174833,1189710898,1197680023,1203656881,1208474307,1225099622,1231266938,1234887872,1235852124,1240993053,1265585184,1265612008,1268608093,1269768764,1285260489,1296285559,1306045077,1310909483,1312796880,1331699822,1335261633,1336617551,1338429840,1341426978,1342272546,1350959415,1353191583,1355147633,1357571294,1362002315,1374056421,1377919214,1379953698,1381550750,1401209834,1404201262,1426198091,1430847872,1435246738,1437414785,1437452692,1440465358,1444733930,1464216258,1467131646,1467642666,1480756363,1484758367,1491576703,1501154908,1506066269,1552748586,1559895510,1566140260,1570845074,1573123223,1597813976,1611630477,1613905073,1620061311,1632510244,1654665282,1656019585,1664587988,1711311157,1723684130,1732280468,1746090237,1751222403,1752934684,1771360721,1774464809,1777191752,1778782165,1813827663,1833681209,1851831785,1862820536,1863852528,1866254293,1877282209,1885348894,1887982352,1893422528,1899692192,1903310435,1904709072,1911267235,1915465024,1930087252,1930834623,1933654941,1952892979,1955258933,1962095187,1968377522,1975458384,1977962383,2007343389,2007832743,2012867821,2027251551,2032111395,2043418048,2044059584,2052474738,2057789085,2058844993,2074028436,2077926432,2100099702,2103240407,2105210760,2109342492,2114429460,2130808755,2138187105,2150441384,2154771627,2156349874,2158202948,2171129405,2193596178,2195951107,2201717129,2204848698,2208166215,2213203772,2225608945,2230129905,2239050845,2260030705,2264108116,2268811050,2285336350,2285458408,2289608294,2299077466,2311451167,2315779863,2336178941,2342121158,2347241058,2357175910,2358221445,2370859360,2371560828,2381460237,2392188827,2400681211,2402861125,2406173778,2407614556,2408285259,2422072514,2439356479,2453925394,2465058426,2474224941,2475258669,2476447287,2503770012,2510692012,2513997197,2530847748,2531416342,2539935240,2545264392,2549479214,2553431516,2560397798,2561341821,2567536193,2567711530,2570527190,2581051469,2601563978,2601837818,2618028894,2631827548,2652134550,2660517733,2663219046,2663865488,2667279772,2674194067,2676128773,2685635638,2707478655,2719752012,2728365891,2809164896,2819905716,2844782165,2847360148,2847716909,2867111412,2869733063,2875545327,2882092637,2884100846,2898436798,2900432985,2903391701,2930833180,2940774710,2954911747,2990762528,2992769596,2992898632,2996834989,3021902485,3050114867,3072724573,3075160511,3102966210,3116705231,3116735168,3120282248,3126231717,3147778044,3157288576,3159907733,3167501525,3180833168,3194671985,3198683536,3213483284,3216449372,3217895135,3220861723,3220945663,3260376669,3268300540,3301334234,3305522516,3316387718,3330978847,3333445659,3349736378,3354915375,3361609487,3393281689,3394804291,3399861043,3400235585,3404168949,3406826524,3423889973,3443420627,3459983304,3462439314,3464827938,3469020956,3474419434,3476466900,3480760481,3496253231,3496578593,3500881942,3501518897,3512765284,3515127969,3531845953,3532784279,3533311277,3542339245,3544393193,3548252771,3553641002,3561769659,3565342580,3568892628,3574638294,3588527877,3592144552,3600241354,3601575038,3604023504,3611731355,3612499872,3613481133,3620179430,3633231004,3639665881,3663157694,3698944822,3699198402,3736618171,3742841351,3746775557,3755051603,3760794633,3773649804,3790244203,3801125850,3802708874,3803781657,3805188920,3806565457,3809077646,3809576336,3815382189,3820045186,3820343921,3823069511,3830860115,3841153952,3850054427,3851039371,3854963519,3857455504,3861293006,3878630643,3890063801,3892187905,3893488886,3897047362,3910530426,3934422687,3935232952,3935658142,3946461959,3954972068,3959118381,3968850367,3969525489,3972429685,3975091121,3975383905,3977476269,3977599803,3988538952,3992949209,4017780112,4021723823,4026624442,4035381336,4064538827,4086668237,4093749371,4110416824,4115180591,4119033945,4122667236,4130884608,4145893508,4168370790,4168539105,4169859304,4179177715,4182173418,4198183539,4211673267,4213694037,4226241562,4230672328,4233009968,4239147260,4258182724,4292850291]);
 const HF_AO_SHOW_WRITING_BRIEF=[
   HF_AO_SHOW_CONTINUITY,
   '先写好奇素人文：以我家眼下的换片、备货、换码、出门准备或产品交接为主线，从中选一件写具体。标题和结尾都落在这件事，品名在解决它时自然出现。没有卖点时写怎么处理、选没选、拿了几片或什么时候再买，符合已给材料，不补功能或虚构产品体验。',
   '节目在线下安排、聊天或个人反应中只出现一次。先想清楚节目怎么进入这件事：可以是一个本来就会提起节目的人、一条确实刷到的笔记，或者一个看完才做的决定。位置随本篇自然推进。禁止用相同字眼硬比两件事，例如删购物车不等于删好友，犹豫补货不等于猜旧友会不会再见。不要为了写梗临时添加手滑、差点删微信、无端感慨或自言自语。只用一两句让陌生读者知道节目线索是什么、为什么这会儿提到它。',
-  '可以用已核对线索：小红书的「再见友期／再见无期」预测是观众投票，不能当节目情节；马天宇在节目谈过删好友，不能编对白、删人的原因或后续；节目让旧友重新见面，可以借这个真实背景，但不能编嘉宾经历。禁用厉娜体、给日常句子加姐妹／家人们／友友等称呼后缀和其他变体。禁止把纸尿裤买卖、换片、囤货写成嘉宾做过的事。把节目关联写清楚，不拿道具或虚构桥段硬接。',
+  HF_AO_SHOW_SOURCE_GUIDE,
+  ...HF_AO_SHOW_REFERENCES,
+  '不用厉娜体、硬加称呼后缀、同名道具类比或跨节目梗。节目人物从未替品牌使用、推荐或购买纸尿裤。',
   '按正常说话交代前因后果：想再买一包，发现手上还有，后来决定等快用完。口吻用“还有”“先放着”“下次再买”这样的日常话，不堆“忽然想起、恍惚、好像、感慨”。这一例只示范信息顺序，不复用句子。'
 ].join('\n');
 const HF_AO_TITLE_HOOKS=['用一句当下的反应点题','用正文里的具体反差','用发自当下的真问题','用能代表这件事的一句对话','用事情最后的结果点题'];
@@ -2550,9 +2569,11 @@ function hfDecemberSystem(config){
     '若输入未交代亲测，写观察重点或选购判断。尿包吸尿方向可写第一人称的普通换片情境，不编试用结果、数字、时长或检测。例如“更关注哪条差异、会优先看哪款”。禁止以宝妈身份编造亲历、使用多少小时、试过几包、刚到家检查结果或孩子的实际反应。评论也不得冒用他人实测体验。',
     '不得由产品事实推导医疗功效、绝不漏、不红、不过敏、杀菌或睡整觉。'+(forest?'小森林全文只写当前所选卖点，禁止添加任何第二卖点。':'通用柔软、不勒、渗漏观察可轻带，不抢主线。'),
     hfDecemberRange(config)?.min>=180?'正文按已指定篇幅写，约八句，每句约二十五个正文汉字。用同一件事的原因、手头情况和实际安排写足，标题、话题和互动不计入。'+(rule?.task==='后会友期热梗'?'节目仍只作一句短点缀。':''):'',
-    '稿件含原创标题、正文、话题及三条20—30字的互动参考。标题在正文写完后再定，来自正文，18字以内，可使用对应类目词。',
+    '稿件含原创标题、正文、话题及三条互动参考。标题在正文写完后再定，18字以内，可使用自然类目词。',
+    HF_AO_PUBLISHED_TITLE,
+    HF_AO_REALITY_GUIDE,
     '全文第一人称，正文至少明确出现一次“我”，写自己如何换片、看到什么或如何选款。不要替亲友推荐或代别人选，不加作文式铺垫和总结。不固定段数，句子长短自然错开，允许一两处碎碎念。',
-    '三条互动参考分别写对正文具体细节的中性接话、一个读者可以回答的问题、一个可选的品牌回复。不要假装真实用户，不代写个人使用见证，不加未选卖点。',
+    HF_AO_INTERACTION_STYLE,
     urineFocus?'本篇强制：正文须从“我”开始叙述，出现好奇小森林和“尿包”。必须明确表达尿液能被吸进去并兜住，例如任选短语“能装能兜”“尿兜得住”“能把尿液接住”，不能只说尿包长什么样。标题也出现“尿包”或“换片”。具体写换下来的那片吸到鼓起来的样子，引出尿量多时为什么留意尿液能不能兜在里面。不要求提供图片，不写上传或实拍图。可以用第一人称写一段生活化的换片场景。不同稿件采用不同时间、地点或触发动作。其他功能一律不写，包括吸得均匀、有没有渗、裤子或皮肤湿不湿、吸湿后是否变形。尿包外观不能证明容量、时长、吸收速度或绝不漏。标题围绕尿包实物或换下来的鼓包，不写纯选购教程。':'',
     '成稿只呈现读者能看到的文案。不得出现资料不足、待确认、无活动无价格信息、审核或选题提示、提醒复核资料等工作备注。没有相应事实时直接省略。',
     ...(rule?.task==='横测 / 全家福'?['围绕给定的一种情境写三款。未明确给定时，以参考或背景中的主要情境为主。每款只写适合该情境的已确认卖点，不要求写全整套卖点。']:[]),
@@ -2630,9 +2651,10 @@ function hfAoManualPointMode(value){
 }
 function hfAoResolveHumanConfig(config,manual){
   const input=String(manual||'');
+  const selected=config.selectedPoint??config.point;
   const first=input.split('\n').find(line=>hfAoManualPointMode(line));
   if(hfAoManualPointMode(first)==='none')return {...config,noPoint:true,point:HF_AO_NO_POINT};
-  if(config.noPoint&&first)config={...config,noPoint:false,point:config.selectedPoint||null};
+  if(config.noPoint&&first)config={...config,noPoint:false,point:selected?.key!=='__none__'?selected:null};
   const line=HQ_DEC_PRODUCTS[config.product];
   const focus=String(first||'').match(/(?:只(?:写|提|讲)|重点(?:写|讲|突出)|主打|卖点(?:改成|改为))[：:\s]*(.*)/)?.[1];
   if(line&&!line.family&&focus&&config.point?.checks?.length){
@@ -2661,6 +2683,9 @@ function hfAoResolveHumanConfig(config,manual){
     if(absorb&&config.rule?.task==='尿包种草')return {...config,point:hfDecemberPoint(config.product,'urine_absorption')};
     if(explicitOther&&/(?:重点|主打|改为|改成|只写|只提|选择|卖点)/.test(positive))return {...config,point:hfDecemberPoint(config.product,explicitOther)||config.point};
     if(/后会友期/.test(positive))break;
+  }
+  if(hfAoShowAllowsNoPoint(config.rule,config.product)&&(!config.point||config.point.key==='__none__')){
+    return {...config,noPoint:true,point:HF_AO_NO_POINT};
   }
   return config;
 }
@@ -2742,15 +2767,31 @@ const HQ_DEC_ROUTES=[
   '把选购视角放在一个眼下的真实烦恼上，先写这个困扰，再说明三款在这个决策里分别管什么，不逐个介绍包装。用下次会怎么选收尾。',
   '开头直接给用途判断，把三款组织进顾虑到决定的顺序。结尾说清楚一个容易误选的具体条件，不重复开头观点。'
 ];
+function hfAoHistoricalCommentIssue(comment){
+  const text=hqHistoryNormalize(comment);
+  if(text.length<6)return false;
+  if(HF_AO_HISTORY_COMMENT_EXACT.has(hqHash32(text)))return true;
+  const total=text.length-9;
+  if(total<1)return false;
+  let matches=0;
+  for(let index=0;index<total;index++)if(HF_AO_HISTORY_COMMENT_PARTS.has(hqHash32(text.slice(index,index+10))))matches++;
+  return matches>=Math.max(1,Math.ceil(total*.65));
+}
 function hfAoCommentAngleIssues(copy){
   const comments=hfCommentLines(copy);
   if(comments.length!==3)return ['评论必须正好三条'];
   const topics=[/面层|贴肤|贴皮肤|内层|摸|手感|低敏/,/能兜|能装|能吸|吸收|兜尿|尿量|尿包鼓|鼓鼓|尿包.{0,8}(?:侧边|鼓度|兜住)|捏.{0,6}尿包/];
+  if(comments.filter(comment=>/多(?:备|带|塞|拿)|怕不够用|差点不够/.test(comment)).length>1)return ['互动参考两条都在说多带备用片，换一个相邻话题'];
   if(comments.filter(comment=>/囤|买错|补货/.test(comment)&&/浪费|闲置|放着|占地方|用不完/.test(comment)).length>1)return ['互动参考重复说囤货闲置，请换一个回应角度'];
-  const questions=comments.filter(comment=>/[？?]|(?:有人|想问|好奇|你们|大家).{0,35}(?:吗|怎么|啥|哪|是不是|多少|多久|几片|几次)|(?:备|带|换|放).{0,12}(?:几片|多久|几次)[^。！]{0,10}(?:吗|呀|啊)?$/.test(comment));
-  if(!questions.includes(comments[1])||topics.some(topic=>comments.every(comment=>topic.test(comment))))return ['互动参考角度雷同，请分别写具体接话、读者问题和品牌回复'];
-  if(comments.some(comment=>/感谢你的真实分享|期待大家分享更多/.test(comment)))return ['互动参考请回应本篇具体细节'];
-  if(comments.some(comment=>/我每次|找[^。！？\n]{0,12}(?:宝妈|邻居)[^。！？\n]{0,7}匀|之前带娃[^。！？\n]{0,14}(?:缺片|没带)/.test(comment)))return ['互动参考不要虚构读者亲历，请围绕正文里的细节留言'];
+  const questions=comments.filter(comment=>/[？?]|(?:吗|呢|嘛)(?:$|[，。！\s])|(?:有人|想问|好奇|你们|大家).{0,35}(?:吗|怎么|啥|哪|是不是|多少|多久|几片|几次)|(?:备|带|换|放).{0,12}(?:几片|多久|几次)[^。！]{0,10}(?:吗|呀|啊)?$/.test(comment));
+  if(questions.length===3||topics.some(topic=>comments.every(comment=>topic.test(comment))))return ['互动参考角度过近，请换一个读者会自然想到的话题'];
+  if(comments.some(comment=>/(?:我也|我上次|我当时|我也刚好|我看)[^。！？]{0,10}(?:雪山那段|那段雪山|那段合唱|那段删好友)[^。！？]{0,12}(?:也没看完|也停了|也暂停)|(?:雪山那段|那段合唱).{0,12}(?:被喊去|刚好赶上)/.test(comment)))return ['互动参考把读者写成刚好经历同一小段节目和同一次打断，请用普通生活感受接话'];
+  if(comments.some(hfAoHistoricalCommentIssue))return ['互动参考与历史评论用词相近，请换个说法和回应角度'];
+  const body=hqHistoryNormalize(hfDraftBody(copy));
+  if(comments.some(comment=>{const text=hqHistoryNormalize(comment);return text.length>=9&&body.includes(text)||hfHasSharedRun(text,body,Math.max(10,Math.ceil(text.length*.7)));}))return ['互动参考在复述正文，请写一条自己的反应或相邻的日常疑问'];
+  if(comments.some(comment=>/好奇|小森林|低敏(?:款|面层)|不起红印|不刺激|有没有香精|旗舰店|点击链接|认准|官方(?:旗舰|承诺|推荐)|值得(?:入手|囤|买)|闭眼(?:入|冲|买)|强烈(?:推荐|安利)|真的香|性价比|放心选|已经下单|求链接|蹲链接|直接(?:下单|买它)|感谢(?:您的|你的|关注|支持)|品质有保障|带娃神器/.test(comment)))return ['互动参考带品牌宣传、导购或客服口吻，请改成普通读者接话'];
+  if(comments.some(comment=>/感谢你的真实分享|期待大家分享更多/.test(comment)))return ['互动参考请用口语简短接话'];
+  if(comments.some(comment=>/^(?:同款|蹲蹲|加一|\+1|我家也是|我也有)[啦吧呀呢哦哈。！!~～\s]*$|找[^。！？\n]{0,12}(?:宝妈|邻居)[^。！？\n]{0,7}匀|之前带娃[^。！？\n]{0,14}(?:缺片|没带)/.test(comment)))return ['互动参考避免空洞附和或虚构亲历，换一句自然反应'];
   if(comments.some(comment=>/我(?:家|也|平时|之前|用了?).{0,14}(?:买过|回购|亲测|用过|在用|用了|换上|给娃用)/.test(comment)))return ['评论参考不能冒充真实用户或声称用过产品'];
   return [];
 }
@@ -2763,10 +2804,13 @@ function hfAoTitleContentIssue(copy,config={}){
   const core=hqHistoryNormalize(title).replace(/(?:大一|大)码/g,'下一码').replace(/(?:好奇小森林|纸尿裤|拉拉裤|尿不湿|尿包|小森林|给娃|给宝宝|带娃|宝宝|好奇|我家|我给|我就|换片|换了|换个|这次|今天|分享|日常|记录|之前|后来|之后|其实)+/g,'').replace(/^(?:把|换|拿|备|用|买|给|的|在|了)+/,'');
   if(!title)return '标题缺失，请从正文的具体结果拟题';
   if(Array.from(title).length>18||title.includes('好奇'))return '标题需18字以内，并使用自然类目词';
+  if(/^(?:理出门包|做纸尿裤安排|落实换片|处理纸尿裤安排)|(?:娃|宝宝)潮了|先顾娃(?:去)?换片/.test(title))return '标题有提纲式表达，请用作者平常会说的话点出这次决定';
+  if(/换好(?:了)?的.{0,5}(?:尿裤|尿不湿|尿布|纸尿裤).{0,5}(?:丢|扔)/.test(title))return '标题把换上的新片写成了要丢掉的旧片，请按正文校正';
   if(core.length<3||/^(?:给(?:娃|宝宝))?(?:换|买|备|囤|挑)(?:了)?(?:纸尿裤|拉拉裤|尿不湿)$/.test(title))return '标题太泛，请点出本篇独有的动作或结果';
+  if(/(?:丢|扔|倒)[^。！？]{0,10}(?:垃圾[桶筒]|湿垃圾|干垃圾)|(?:垃圾[桶筒]|湿垃圾|干垃圾)[^。！？]{0,5}(?:丢|扔)/.test(title)&&!/垃圾分类|怎么扔|垃圾桶满|垃圾桶不够/.test(body))return '标题只写了丢弃收尾，请提炼正文真正要讲的事情';
   const details=[...title.matchAll(/\d+(?:包|片|次|站|天|码)|(?:[一二两三四五六七八九十]+)(?:包|片|次|站|天|码)|挂袋|收纳格|床头柜|爬爬垫|隔尿垫|后备箱|玄关|阳台|退货|下单/g)].map(match=>hqHistoryNormalize(match[0]));
   if(/后会[友有]期|追(?:剧|综艺)|看节目|刷综艺|投票/.test(title)&&!/纸尿裤|拉拉裤|换(?:尿布|尿裤|片)|尿包|备片|存货|补货|换码|包外层|手边|床头柜/.test(title))return '标题把节目当成主线，请落回正文的育儿动作或产品安排';
-  if(config.rule?.task==='后会友期热梗'&&/旧友|老友|友情|嘉宾|剧情|综艺梗/.test(title))return '标题应写本篇的育儿动作或纸尿裤安排，别用节目人物和剧情作主语';
+  if(config.rule?.task==='后会友期热梗'&&/旧友|老友|友情|嘉宾|剧情|综艺梗|(?:看|追)雪山(?:聊天|谈心)/.test(title))return '标题应写本篇的育儿动作或纸尿裤安排，别用节目人物和剧情作主语';
   if(details.some(detail=>!body.includes(detail)))return '标题出现正文没有写到的数量、物件或结果';
   if(!Array.from({length:core.length-2},(_,index)=>core.slice(index,index+3)).some(part=>body.includes(part))&&new Set(Array.from({length:core.length-1},(_,index)=>core.slice(index,index+2)).filter(part=>body.includes(part))).size<2)return '标题缺少正文里的具体依据，请选用正文实际写到的细节';
   return '';
@@ -2779,6 +2823,8 @@ function hfDecemberDraftIssues(copy,config,reference=''){
   const issues=point&&!singleScene&&!noPoint?hfDecemberPointIssues(copy,product,point):[];
   const titleIssue=hfAoTitleContentIssue(copy,config);
   if(titleIssue)issues.push(titleIssue);
+  if(/(?:把|将)[^。！？\n]{0,8}换好(?:了)?的[^。！？\n]{0,6}(?:尿裤|尿不湿|尿布|纸尿裤)[^。！？\n]{0,8}(?:扔|丢)|(?:摸|看)了一下[^。！？\n]{0,14}(?:肯定|准是|就知道)[^。！？\n]{0,8}(?:泛红|过敏|哭闹原因)/.test(body))issues.push('正文的动作或判断不符合日常顺序，请分清换上和换下的用品，只描述当时看得见的情况');
+  if(/(?:娃|宝宝)(?:的)?身下潮了/.test(body))issues.push('正文的潮湿位置含糊，只写能确认的现象，避免猜测原因');
   if(/(?:凑着|借着|迎着|就着)[^。！？\n]{0,13}(?:晨光|光线|光亮|透进来的光)|窗帘[^。！？\n]{0,9}(?:晨光|透进.{0,3}光)|指尖(?:刚|先|轻轻|顺手)?(?:碰到|扫过|触到|掠过)[^。！？\n]{0,12}(?:那片|尿裤|纸尿裤|湿纸巾|腰贴)/.test(body))issues.push('正文开头有镜头式描写，删掉无关光线和指尖动作，直接写本次换片、使用观察或决定');
   if(/(?:时的|里的|拆包|换片|选购|日常).{0,4}(?:小发现|小细节|小疑问|小留意|小决定)$|^(?:回消息|聊天|换片|囤货|带娃)(?:时|的时候|才)?(?:顺嘴|随口)?(?:用|接|玩)(?:起|了|到)?(?:个|这个|那个)?梗$|^(?:朋友|旧友|闺蜜)突然发来消息$/.test(title))issues.push('标题太泛，请从正文里选一件具体的事或一句实际说过的话');
   if(/(?:把|将)[^。！？\n]{0,10}(?:空包装|空袋|空盒)[^。！？\n]{0,10}(?:丢|扔|加|塞|放)[^。！？\n]{0,5}购物车[^。！？\n]{0,6}(?:凑单|凑满减|付款)|合上书单/.test(body))issues.push('正文把实体包装写成可以在网络购物车凑单，或把页面写成书单，请核对动作和对象');
@@ -2864,7 +2910,8 @@ function hfDecemberDraftIssues(copy,config,reference=''){
     if(/楼下[^。！？\n]{0,15}(?:碰面|见面|餐厅|商场|咖啡|茶餐厅)/.test(body)&&/(?:离我家|从我家过去)[^。！？\n]{0,12}(?:[两二三四五六七八九\d]站|坐地铁|坐公交)/.test(body))issues.push('正文一处说约在楼下，一处说从家里要坐车到，核对地点和路程');
     const showSentences=body.split(/[。！？\n]/).filter(sentence=>sentence.includes('《后会友期》'));
     const acceptedShowDetail=/(?:投[^。！？\n]{0,18}票|投了|押了|再见友期|再见无期|删(?:掉|除|了)?[^。！？\n]{0,6}(?:好友|微信)|(?:旧友|老友|同桌|朋友)[^。！？\n]{0,12}(?:重聚|重逢|见面|再见|重新联系|聊开|说开)|把[^。！？\n]{1,12}(?:误会|别扭|心结)[^。！？\n]{0,7}(?:说开|聊开|讲开))/;
-    if(showSentences.length&&!showSentences.some(sentence=>acceptedShowDetail.test(sentence))&&!config.search)issues.push('正文只有片名或泛泛接梗，请写清投票、删好友或旧友见面的具体关联');
+    if(!config.search&&showSentences.some(sentence=>/再见无期|再见友期|投票|票选/.test(sentence)))issues.push('未提供可核对的原帖，正文请改用官方节目片段，不补写网传投票');
+    if(showSentences.length&&!showSentences.some(sentence=>acceptedShowDetail.test(sentence)||/加回.{0,10}(?:好友|微信)|雪山.{0,12}(?:聊天|谈心)|(?:同台|一起).{0,8}合唱|(?:能否|能不能|可不可以).{0,5}重新做朋友/.test(sentence))&&!config.search)issues.push('正文只有片名或泛泛接梗，请从可核对的节目线索里选一条，交代它怎样进入这件日常');
     if(!/(?:详细|展开|专门|重点)(?:写|介绍|复盘|讲)[^。！？\n]{0,12}(?:综艺|剧情|节目)/.test(config.requirementText||'')){
       const sentences=body.split(/[。！？\n]/).map(line=>line.trim()).filter(Boolean);
       const programLines=sentences.filter(line=>/后会友期|厉娜体|再见友期|再见无期|有期无期|马天宇|节目里|节目中的|综艺里/.test(line));
@@ -7671,8 +7718,9 @@ function hfRenderSellingPoints(){
   const sourcePoints=HQ_CONTENT_MODE==='ao'&&!HF.customDirection?allPoints.filter(x=>allowed.includes(x.key)):allPoints,seen=new Set();
   const points=sourcePoints.filter(point=>{const signature=`${point.key}|${hqHistoryNormalize(point.label)}`;if(seen.has(signature))return false;seen.add(signature);return true;});
   if(HQ_CONTENT_MODE==='ao'&&HQ_DEC_PRODUCTS[HF.product]&&HF.sellingPoint)HF.sellingPoint=hfDecemberPoint(HF.product,HF.sellingPoint)?.key||'';
-  if(!points.some(x=>x.key===HF.sellingPoint)&&!(HQ_CONTENT_MODE==='opinion'&&HF.sellingPoint==='__none__'))HF.sellingPoint='';
-  const none=HQ_CONTENT_MODE==='opinion'?`<button class="hf-chip${HF.sellingPoint==='__none__'?' on':''}" onclick="hfSetSellingPoint('__none__')">不带产品卖点</button>`:'';
+  const optional=HQ_CONTENT_MODE==='ao'&&hfAoShowAllowsNoPoint(hfCurrentRule(),HF.product);
+  if(!points.some(x=>x.key===HF.sellingPoint)&&!((HQ_CONTENT_MODE==='opinion'||optional)&&HF.sellingPoint==='__none__'))HF.sellingPoint='';
+  const none=HQ_CONTENT_MODE==='opinion'||optional?`<button class="hf-chip${(HF.sellingPoint==='__none__'||optional&&!HF.sellingPoint)?' on':''}" onclick="hfSetSellingPoint('__none__')">不带产品卖点</button>`:'';
   if(HQ_CONTENT_MODE==='ao'&&HQ_DEC_PRODUCTS[HF.product]?.family){
     HF.sellingPoint=points[0]?.key||'';
     const scene=HF.direction==='横测 / 全家福';
@@ -7681,7 +7729,7 @@ function hfRenderSellingPoints(){
   el.innerHTML=none+points.map(x=>`<button class="hf-chip${HF.sellingPoint===x.key?' on':''}" onclick="hfSetSellingPoint('${x.key}')">${x.label}</button>`).join('');
 }
 function hfSetSellingPoint(key){
-  if(key==='__none__'&&HQ_CONTENT_MODE==='opinion'){HF.sellingPoint=key;HF.angle='';hfRenderSellingPoints();hfRenderAngles();hfUpdateSelection();return;}
+  if(key==='__none__'&&(HQ_CONTENT_MODE==='opinion'||HQ_CONTENT_MODE==='ao'&&hfAoShowAllowsNoPoint(hfCurrentRule(),HF.product))){HF.sellingPoint=key;HF.angle='';hfRenderSellingPoints();hfRenderAngles();hfUpdateSelection();return;}
   const allowed=HQ_CONTENT_MODE==='ao'&&!HF.customDirection?hfAoAllowedPointKeys(hfRules()[HF.direction],HF.product):null;
   if(!hfAvailablePoints(HF.product).some(x=>x.key===key)||allowed&&!allowed.includes(key))return;
   HF.sellingPoint=key;HF.angle='';hfRenderSellingPoints();hfRenderAngles();hfUpdateSelection();
@@ -7699,7 +7747,7 @@ function hfRenderAngles(){
 function hfSetAngle(angle){HF.angle=angle;hfRenderAngles();hfUpdateSelection();}
 function hfUpdateSelection(){
   const box=document.getElementById('hf-gen-selection'),btn=document.getElementById('hf-gen-btn');if(!box||!btn)return;
-  const selected=hfAvailablePoints(HF.product).find(x=>x.key===HF.sellingPoint),point=HQ_CONTENT_MODE==='ao'?hfAoResolveHumanConfig({product:HF.product,point:selected,rule:hfCurrentRule()},hfLiveRequirementText()).point:selected,noPoint=HQ_CONTENT_MODE==='opinion'&&HF.sellingPoint==='__none__',pointReady=Boolean(point||noPoint),pointText=noPoint?'不带产品卖点':`卖点「${point?.label||''}」`,live=hfLiveDirectionText(),aoValid=HQ_CONTENT_MODE!=='ao'||HF.customDirection||point?.key==='__none__'||hfAoSelectionValid(hfRules()[HF.direction],HF.product,HF.sellingPoint,HF.angle),ok=HF.customDirection?!!(live&&HF.product&&pointReady):!!(HF.direction&&HF.product&&pointReady&&(HQ_CONTENT_MODE==='ao'||HF.angle)&&aoValid);box.textContent=ok?(HF.customDirection?`当前选择：本次需求 → ${HQ_CONTENT_MODE==='ao'?hfDecemberProductLabel(HF.product):'好奇'+HF.product} → ${pointText}`:(HQ_CONTENT_MODE==='ao'?`当前选择：${HF.stage} → ${HF.direction} → ${HQ_CONTENT_MODE==='ao'?hfDecemberProductLabel(HF.product):'好奇'+HF.product} → 「${point.label}」`:`当前选择：${HF.direction} → ${HQ_CONTENT_MODE==='ao'?hfDecemberProductLabel(HF.product):'好奇'+HF.product} → ${pointText} → ${HF.angle}`)):(HF.customDirection?'当前选择：请在上方填写本次需求，并选择产品与卖点设置':(HQ_CONTENT_MODE==='ao'?'当前选择：请完成消费者阶段、内容方向、产品、唯一卖点和内容切角':'当前选择：请依次完成方向、产品、卖点设置和切角'));btn.disabled=!ok||Boolean(HF.generationController||HF.generationSearchController);hfSaveState();
+  const selected=hfAvailablePoints(HF.product).find(x=>x.key===HF.sellingPoint),point=HQ_CONTENT_MODE==='ao'?hfAoResolveHumanConfig({product:HF.product,point:selected,rule:hfCurrentRule()},hfLiveRequirementText()).point:selected,noPoint=HQ_CONTENT_MODE==='opinion'&&HF.sellingPoint==='__none__',pointReady=Boolean(point||noPoint),pointText=noPoint?'不带产品卖点':`卖点「${point?.label||''}」`,live=hfLiveDirectionText(),aoValid=HQ_CONTENT_MODE!=='ao'||HF.customDirection||point?.key==='__none__'||hfAoSelectionValid(hfRules()[HF.direction],HF.product,point?.key,HF.angle),ok=HF.customDirection?!!(live&&HF.product&&pointReady):!!(HF.direction&&HF.product&&pointReady&&(HQ_CONTENT_MODE==='ao'||HF.angle)&&aoValid);box.textContent=ok?(HF.customDirection?`当前选择：本次需求 → ${HQ_CONTENT_MODE==='ao'?hfDecemberProductLabel(HF.product):'好奇'+HF.product} → ${pointText}`:(HQ_CONTENT_MODE==='ao'?`当前选择：${HF.stage} → ${HF.direction} → ${HQ_CONTENT_MODE==='ao'?hfDecemberProductLabel(HF.product):'好奇'+HF.product} → 「${point.label}」`:`当前选择：${HF.direction} → ${HQ_CONTENT_MODE==='ao'?hfDecemberProductLabel(HF.product):'好奇'+HF.product} → ${pointText} → ${HF.angle}`)):(HF.customDirection?'当前选择：请在上方填写本次需求，并选择产品与卖点设置':(HQ_CONTENT_MODE==='ao'?'当前选择：请完成消费者阶段、内容方向、产品、唯一卖点和内容切角':'当前选择：请依次完成方向、产品、卖点设置和切角'));btn.disabled=!ok||Boolean(HF.generationController||HF.generationSearchController);hfSaveState();
 }
 function hfChooseDiversityPlan(){
   if(!HF.blueprintUsage||typeof HF.blueprintUsage!=='object')HF.blueprintUsage={};HF.generationSeq=(Number(HF.generationSeq)||0)+1;
@@ -7774,10 +7822,11 @@ function hfGramScore(left,right,size=5){
 function hfHasSharedRun(left,right,size=14){
   const a=hqHistoryNormalize(left),b=hqHistoryNormalize(right);if(a.length<size||b.length<size)return false;const grams=new Set();for(let i=0;i<=a.length-size;i++)grams.add(a.slice(i,i+size));for(let i=0;i<=b.length-size;i++)if(grams.has(b.slice(i,i+size)))return true;return false;
 }
-function hfCommentAudit(copy){
+function hfCommentAudit(copy,natural=false){
   const comments=hfCommentLines(copy),issues=[];if(comments.length!==3)return['评论必须正好三条'];
   if(comments.some(line=>/^(?:[（(]?\d+\s*(?:字|汉字)[）)]?[：:]?|字数[：:]|\d{2,3}\s+(?=\p{Script=Han}))/u.test(line)))issues.push('评论不要带字数标记');
-  comments.forEach((x,i)=>{const n=hqCommentLength(x);if(n<20||n>30)issues.push(`第${i+1}条评论需20—30字`);});
+  const min=natural?6:20;
+  comments.forEach((x,i)=>{const n=hqCommentLength(x);if(n<min||n>30)issues.push(`第${i+1}条评论需${min}—30字`);});
   if(comments.some(x=>/(?:^|[（(])(?:二胎|新手|高知|全职|职场|资深|理工|敏宝|胖宝).{0,4}(?:妈妈|宝妈)[）):：]?/.test(x)||/(?:爸爸|宝爸|月嫂|奶奶|医生|专家)[：:]/.test(x)))issues.push('评论不得添加身份标签或角色人设');
   if(comments.some(x=>/(?:建议|应该|需要|优先选择|确认清楚|先看自己|稳定一点|比较踏实|渠道更|确实会让人)/.test(x)))issues.push('评论不能分析作者选择或提出建议，要像宝妈刷到后顺手接话');
   if(new Set(comments.map(hqHistoryNormalize)).size!==3)issues.push('三条评论不能重复');
@@ -7846,7 +7895,7 @@ function hfAoTitleHistoryPrompt(product){
   const label=hfDecemberProductLabel(product);
   const unique=rows=>[...new Set(rows.map(hqHistoryTitle).filter(Boolean))];
   const avoid=unique([...history.filter(copy=>hfDraftBody(copy).includes(label)),...history]).slice(0,30);
-  const style='已发布好奇标题的写法主要有三类：从一次实物观察或日常动作起笔；把原计划和眼下结果写成短反差；用当时那句克制的个人判断收尾。小森林既有动作细节，也有用过、比过再作选择的口语收束。取标题的写法和节奏，所有情境、词句、数字、判断和结果都从本篇正文来。无卖点时不沿用历史结论、品牌赞语或效果。';
+  const style=HF_AO_PUBLISHED_TITLE;
   return avoid.length?style+'\n近期已用标题仅用于避重，请另写标题：\n'+avoid.join('\n'):style;
 }
 function hfAoPublishedBodyIssue(copy){
@@ -7873,8 +7922,8 @@ async function hfAoFinalizeTitle(copy,context){
     if(context.signal?.aborted)throw error;
   }
   const body=hfParseReference(copy).body;
-  const actions=/(?:换片|换尿裤|纸尿裤|拉拉裤|尿包|补货|备用|换码|换下|递给|塞进|从包里|放回|床头|收纳)/;
-  const fragments=body.split(/[。！？；\n]+/).flatMap(sentence=>[sentence,...sentence.split(/[，、]/)]);
+  const actions=/(?:换片|换尿裤|纸尿裤|拉拉裤|尿包|补货|备用|换码|换下|递给|塞进|从包里)/;
+  const fragments=body.split(/[。！？；\n]+/).flatMap(sentence=>[sentence,...sentence.split(/[，、]/)]).filter(fragment=>!/垃圾[桶筒]|湿垃圾|干垃圾|茶几|玄关最/.test(fragment));
   for(const fragment of fragments){
     const title=fragment.trim().replace(/^(?:这次|今天|然后|最后|我就|我把|我)(?=.{6})/,'');
     if(Array.from(title).length<6||Array.from(title).length>18||!actions.test(title)||/[《》：:]/.test(title))continue;
@@ -8146,11 +8195,11 @@ const HF_AO_EDITORIAL_ROUTES=[
   '围绕一个取舍展开，写自己为什么偏向其中一边'
 ];
 const HF_AO_SHOW_ROUTES=[
-  '从购物车怎么处理切入，写清自己为什么继续买或先撤掉',
-  '从出门前发现备用片不够切入，交代我怎么补上这几片',
-  '从眼下什么时候换码的问题切入，写出我准备怎么决定',
-  '从家里哪一包正在用的沟通切入，讲清我接下来补货或换片的安排',
-  '从家里一次实际用品交接切入，写我为什么要把这个安排说清楚'
+  '从确定要带娃赴一次朋友约写起，节目里老友重逢让朋友开了约见的话头，正文只交代随身备用片如何安排',
+  '从收到旧友发来的邀约写起，可以是对方转发加回好友那段。当天见面地点或回家时间影响这次备片，勿类比加好友和囤货',
+  '从带娃打断看节目的那一刻起笔。雪山谈话是当时看到的片段，直接说是谁做了什么，再写为什么先把纸尿裤换好',
+  '从一家人约着看合唱片段前的照顾交接写起，交代谁接手和用品放哪处，只交代已约好的看片安排',
+  '从朋友发来关于能否重新做朋友的讨论写起，只把它当一次聊天缘由。若聊到见面，把用品的决定落在一个具体去处'
 ];
 function hfAoBatchRoute(config,index,offset=0){
   const routes=config.rule?.task==='尿包种草'?HF_AO_BATCH_ROUTES:config.rule?.task==='后会友期热梗'?HF_AO_SHOW_ROUTES:HF_AO_EDITORIAL_ROUTES;
@@ -8163,7 +8212,7 @@ const HF_AO_SHOW_MOTIFS=[
   ['观众改口',/话是我传的|告密的是我|原谅她吧|(?:劝|喊)[^。！？\n]{0,8}(?:和好|别原谅)/],
   ['旧友重新联系',/(?:旧友|老友|多年没联系|多年没见)[^。！？\n]{0,15}(?:发消息|发来消息|重新联系|主动联系|再次联系|又聊上|约见面)|(?:旧友|老友)[^。！？\n]{0,9}(?:重聚|重逢|重联)/]
 ];
-const HF_AO_APPROVED_SHOW_ANGLES=['小红书观众投票猜旧友以后还见不见。只说投票问题或选项','马天宇在节目里谈过删好友。仅当本篇自然发生了一场关于旧友的真实语境才采用，禁止将它和删消息、删商品或换尺码类比','节目让旧友重新见面。用一个约见安排带到用品，不讲节目简介','我看节目时在意谁先开口。只写自己的反应，别说节目或观众已经给了答案','看节目时我在意误会能不能说开。只用来带出一次明确的沟通，不拿琐事和友谊比'];
+const HF_AO_APPROVED_SHOW_ANGLES=HF_AO_SHOW_REFERENCES;
 const HF_AO_SHOW_TRANSITION_GUIDES=[
   '用一句针对眼下小事的自嘲接梗，省略刷手机的过程',
   '把梗写成家里本来就会说的一句话，接着交代用品怎么安排',
@@ -8213,7 +8262,8 @@ async function hfAoBatchSemanticIssues(drafts,requirements,signal,options={}){
       '按 direction 核对正文是否落实本次内容角度，有没有写成广告说明或流水账。开头直入一件具体小事，正文用相关细节解释，结尾交代当下行动或判断。',
       '只写一个场景和一个切入点。若一篇逐条报时间或地点、罗列与最后决定无关的三个以上动作，或正文分成不相干的两段生活事件，指出该删的具体动作。围绕同一个决定的必要因果不算流水账。',
       'check=false 的篇目已经通过，只作为对照；对于每个 check=true 的篇目都必须返回一个明确判定。核对标题能否由正文支撑，开头、动作和实际结尾是否回答同一件事。写备货或换码时，须说明能用的库存、当前尺码是否仍适合及可见依据、实际订什么或明确暂不订及触发条件。看包装只能确认号数，不能据此说需要换码。只在稿件实际涉及这些决定时检查。综艺须和同一次真实情境有具体关联，例如约见来由或看节目时被换片打断。节目感想之后继续库存计算、用谁先开口类比谁先下单，均不通过。看清观众自己的猜测和节目事实。只有明确归因给产品自身的参数、特点或效果才是卖点。产品名称、数量、常规换片、把备用品放在手边省事属于日常安排，请通过。若判断存在卖点，须指出具体是产品什么特性以及原文怎样把好处归给产品。三条互动围绕不同细节，担心买错和囤多闲置若都在说同一个备货风险，应视为重复。拒绝假体验、未经确认的品牌承诺，或互动里擅自补出某地点有母婴室等正文没有交代的条件。正文不能出现“已确认的线索”等写作过程用语。要逐项确认距离、数量、时序以及前后动作都说得通，例如楼下见面与从家去要坐两站地铁冲突。',
-      '只返回 {"duplicates":[{"first":1,"second":2,"firstQuote":"第一篇正文原句","secondQuote":"第二篇正文原句","reason":"具体重复构思"}],"editorial":[{"index":1,"pass":true,"quote":"","reason":""}]}。判为不通过时提供至少一个具体原因和对应原文（标题、正文或互动均可），每篇最多一条判定。',
+      '标题即使有正文同字也要看整体是不是正文主线。若只取无关道具、扔垃圾等收尾，记为 title。评论能顺着同一育儿话题自然讲自己的疑问，允许没复述正文；若逐条重复正文、附和术语、伪装亲测，记为 comments。正文检查动作先后、人物为何能得知、婴儿日常以及新片与旧片；只报明确的现实错误或夸造，记为 body。',
+      '只返回 {"duplicates":[{"first":1,"second":2,"firstQuote":"第一篇正文原句","secondQuote":"第二篇正文原句","reason":"具体重复构思"}],"editorial":[{"index":1,"pass":true,"scope":"body","quote":"","reason":""}]}。判为不通过时提供至少一个具体原因和对应原文（标题、正文或互动均可），每篇最多一条判定。',
       JSON.stringify(rows)
     ].join('\n'),{maxTokens:1200,timeoutMs:25000,signal,skipSharedExamples:true,stage:'核对正文及互动参考',reason:'核对第'+rows.filter(row=>row.check).map(row=>row.index).join('、')+'篇'});
     if(!Array.isArray(result?.editorial)||!Array.isArray(result?.duplicates))throw new Error('核对结果缺失');
@@ -8225,7 +8275,9 @@ async function hfAoBatchSemanticIssues(drafts,requirements,signal,options={}){
       }else if(!verdict.pass){
         const quote=String(verdict.quote||'').trim();
         const location=[row.title,row.body,...row.comments].some(text=>quote&&text.includes(quote))?'。位置：'+quote:'';
-        issues[numbers.indexOf(row.index)].push(reason.replace(/[。！？]+$/,'')+location);
+        const verified=Boolean(location);
+        const scope=verified&&verdict.scope==='title'&&row.title.includes(quote)?'标题':verified&&verdict.scope==='comments'&&row.comments.some(comment=>comment.includes(quote))?'互动参考':verified&&verdict.scope==='body'&&row.body.includes(quote)?'正文':'';
+        issues[numbers.indexOf(row.index)].push((scope?scope+'：':'')+reason.replace(/[。！？]+$/,'')+location);
       }
     }
     for(const match of (Array.isArray(result?.duplicates)?result.duplicates:[])){
@@ -8416,10 +8468,11 @@ function hfAoShowSource(rows){
 }
 function hfAoNormalizeShowDraft(copy,config){
   if(config.rule?.task!=='后会友期热梗')return copy;
-  return copy.replace(/([《「“])后会有期([》」”])/g,'$1后会友期$2').replace(/(综艺|节目|真人秀)(?:叫|《|「|“)?后会有期(?!有期)/g,(_,lead)=>lead+'《后会友期》').replace(/《后会友期》[》」”]/g,'《后会友期》');
+  return copy.replace(/(青稚(?:跟|和|与|、|及)?)[白]纯(?=[^。！？\n]{0,12}(?:雪山|聊天|谈心))/g,'$1白小纯').replace(/([《「“])后会有期([》」”])/g,'$1后会友期$2').replace(/(综艺|节目|真人秀)(?:叫|《|「|“)?后会有期(?!有期)/g,(_,lead)=>lead+'《后会友期》').replace(/《后会友期》[》」”]/g,'《后会友期》');
 }
 function hfAoExcludeSearchNote(row){
   const title=String(row.title||'');
+  if(/厉娜体|称呼后缀|后会有期的四种形态/.test(title))return true;
   if(/后会友期/.test(title)&&/丁晓|中医|把脉|网暴|嘉宾收入/.test(title))return true;
   if(!/最上火[^。！？]{0,28}不是嘉宾/.test(title))return false;
   const content=String(row.content||'').replace(title,'').split(/#|RED精选作者评选|猜你想搜/)[0].trim();
@@ -8500,7 +8553,7 @@ async function hfAoSearchDraft(draft,context,rows,search,index,signal,trend,othe
   const requirement=current||context.requirement||'';
   const fresh=hfAoResolveHumanConfig({...cfg,point:cfg.point?.manual?cfg.point:hfDecemberPoint(cfg.product,cfg.point?.key)||cfg.point,search,requirementText:requirement},requirement);
   const range=hfDecemberRange(fresh,ref);
-  const namedShow=fresh.rule?.task==='后会友期热梗'&&Boolean(hfAoShowSource(rows));
+  const namedShow=fresh.rule?.task==='后会友期热梗';
   const anchor=fresh.point?.key==='gentle_surface'?'正文产品出现的同一句必须明确写“低敏面层”，不能让读者从贴肤或触感猜测。':'';
   const system=[namedShow?[
     '写一篇好奇小红书素人文。语气像跟朋友说今天怎样安排带娃。只写一个清楚的日常事件，标题扣正文实际发生的事。',
@@ -8509,11 +8562,13 @@ async function hfAoSearchDraft(draft,context,rows,search,index,signal,trend,othe
     HF_AO_SHOW_CONTINUITY,
     HF_AO_ONE_SCENE,
     HF_AO_PUBLISHED_BODY,
+    HF_AO_REALITY_GUIDE,
+    HF_AO_PUBLISHED_TITLE,
     '只写一次《后会友期》。节目细节和观众观点都必须直接由指定笔记支持，笔记标题没交代的人物和答案不能自行补齐。观众解读只归给观众。',
-    '写三条互动，每条约24—28字。分别接正文的细节、提一个具体问题、回应另一个细节，不加卖点、不假装亲测、不承诺品牌发布。不要写字数标记。'
+    HF_AO_INTERACTION_STYLE
   ].join('\n'):hfDecemberSystem(fresh),namedShow?'':hfAoRewriteSource(context.background,false),
     requirement?'【人工要求】\n'+requirement:'',hfDecemberReferenceGuide(ref,fresh)].filter(Boolean).join('\n\n');
-  const sourceOrder=hfAoSearchSourceOrder(rows).filter(source=>!(plan?.excluded||[]).includes(source));
+  const sourceOrder=hfAoSearchSourceOrder(rows).filter(source=>!(plan?.excluded||[]).includes(source)&&(!namedShow||hfAoShowSource([rows[source-1]])));
   if(namedShow&&!sourceOrder.length)throw new Error('可核对的小红书素材不足，请补充原笔记');
   const preferred=sourceOrder.includes(plan?.sourceIndex)?plan.sourceIndex:sourceOrder[index%sourceOrder.length];
   const sourceOptions=[...new Set([preferred,...sourceOrder.slice(index%sourceOrder.length),...sourceOrder].filter(Boolean))];
@@ -8533,7 +8588,7 @@ async function hfAoSearchDraft(draft,context,rows,search,index,signal,trend,othe
     duplicateIssues.some(issue=>/重复|雷同|相近/.test(issue))?'其他稿已用“先处理用品、再刷到节目或想到节目”的接法。本篇换开头和推进顺序。第一句直接写已核对的小红书观察，写清是谁说的；紧接写这次现实里已经发生的约见或安排，再提自己怎么备或怎么换纸尿裤，直到结尾都写同一件生活小事。节目只出现一次，与出门或带娃的实际安排要有正常因果。禁止拿题材做类比，禁止再写“整理纸尿裤时想起节目”。':'',
     otherDrafts.length?'避开这些同批稿已有的切入、核心细节和叙事顺序：\n'+otherDrafts.map(hfDraftBody).join('\n\n'):'',
     hfAoAllowUrineShowBlend(fresh)?'人工明确要求尿包与《后会友期》联动，可同时写两者。':fresh.rule?.task==='尿包种草'?'这篇只有尿包种草方向。正文、标题和评论都不得混入《后会友期》、追综艺或旧友剧情，即使它们出现在背景中。':'',
-    '只安排必要的生活动作。写节目和产品时，不固定安排成一边看手机一边换片。可以把梗用在一句反应、一个问题或一个选择上，产品只在合理的育儿日常里出现，不能用来当帽子、信物或表演道具。三条互动参考各写23—27个汉字。第一条中性接住真实细节，第二条用问号结尾并单独提问，第三条提供品牌可用的简短回复，不写假装用过产品的经历。最后从写完的正文里挑一个具体、有趣的标题。',
+    '只安排必要的生活动作。产品自然出现在育儿安排中。最后从写完的正文里挑一个具体标题。',
     fresh.noPoint?'人工设为不提任何卖点，产品仅以品名入文。全文包括评论都避开容易被读成产品评价的字眼，例如柔软、低敏、能装、贴合、不漏和划算。':'',
     anchor,range?`正文目标${Math.round((range.min+range.max)/2)}字，范围${range.min}—${range.max}字，只数正文（去空白），标题、标签、评论不计入。`:'',
     namedShow?'约六个完整短句。先把当天遇到的问题和产品写清楚，具体说明原来以为怎样、发现什么、后来怎么处理。节目句放前半或中段，最后一至两句只交代和纸尿裤有关的结果。若想不起合适的梗，取笔记已经使用的问法或叙事次序，避免硬搬节目物件。':'',
@@ -8583,24 +8638,24 @@ async function hfAoSearchDraft(draft,context,rows,search,index,signal,trend,othe
         if(!await hfAoVerifySearchBasis(basis,signal,copy,issues,hfDecemberProductLabel(fresh.product),rows[basis.index]))issues.push('次稿引文未体现笔记中所提取的具体信息或写法，请实际融入并重新给出依据');
         if(issues.length)continue;
         stage='补齐互动参考';
-        let interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
+        let interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
         for(let repair=0;interactionIssues.length&&repair<2;repair++){
           try{
             const revised=await hfRepairGenerationDraft(copy,interactionIssues,{config:fresh,reference:ref,requirement,contrast:otherDrafts,signal});
             const violations=audit(revised);
             if(violations.length)continue;
             copy=revised;
-            interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
+            interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
           }catch(error){if(signal.aborted)throw error;}
         }
         if(interactionIssues.length){
           const padded=await hfAoCompleteInteraction(copy,{config:fresh,reference:ref,signal,contrast:otherDrafts},interactionIssues);
-          const remaining=[...audit(padded),...hfAoCommentAngleIssues(padded),...hfCommentAudit(padded)];
+          const remaining=[...audit(padded),...hfAoCommentAngleIssues(padded),...hfCommentAudit(padded,true)];
           if(!remaining.length)copy=padded;
           else {issues=[...new Set(remaining)];continue;}
         }
         const finalBasis=hfAoSearchBasis({...basis,sourceIndex:basis.index+1},rows,copy);
-        const finalIssues=[...audit(copy),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
+        const finalIssues=[...audit(copy),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
         if(finalIssues.length||!finalBasis){issues=finalIssues.length?finalIssues:['最终正文与笔记依据不一致'];continue;}
         return {draft:copy,issues,basis:finalBasis,config:fresh};
       }
@@ -8632,7 +8687,8 @@ async function hfSearchRewriteBatch(refresh=false){
     try{material=await hfSearchMaterials(query,refresh);}
     catch(error){searchNotice=String(error?.message||'小红书搜索请求未完成')+'。';}
     if(controller.signal.aborted||HF.latestBatch!==current)return;
-    const rows=trend?hfXhsTrendRows(material.rows,query):urine?hfAoUrineSearchRows(material.rows,config):material.rows;
+    const searched=trend?hfXhsTrendRows(material.rows,query):urine?hfAoUrineSearchRows(material.rows,config):material.rows;
+    const rows=config.rule?.task==='后会友期热梗'?searched.filter(row=>hfAoShowSource([row])&&!hfAoExcludeSearchNote(row)):searched;
     let search='';
     if(rows.length){
       const evidence=rows.flatMap((row,index)=>config.rule?.task==='后会友期热梗'&&hfAoExcludeSearchNote(row)?[]:[`笔记 ${index+1} ${row.title}\n${row.url}\n${row.content}`]).join('\n\n');
@@ -8648,12 +8704,12 @@ async function hfSearchRewriteBatch(refresh=false){
       if(contexts.some(context=>context.config.december)){HF.generationSearchNotice=(searchNotice||(trend&&material.rows.length?'读取到的笔记没有匹配「'+query+'」，未用于写作。':urine?'未找到同时包含小森林与尿包或换片观察的真实笔记。':'未读取到「'+query+'」的小红书笔记正文。'))+' 初稿已保留。';status.textContent=HF.generationSearchNotice;return;}
       searchNotice=(searchNotice||'小红书搜索未返回正文。')+'本轮按原要求补写。';
     }
-    const batchKey=JSON.stringify(['ao-search-replan-4',query,hfLiveRequirementText(),drafts,rows.map(({title,content,url})=>[title,content,String(url||'').split('?')[0]])]);
+    const batchKey=JSON.stringify(['ao-search-replan-6',query,hfLiveRequirementText(),drafts,rows.map(({title,content,url})=>[title,content,String(url||'').split('?')[0]])]);
     const pending=refresh?null:HF.pendingSearchDrafts;
     const reusable=pending?.key===batchKey?pending.drafts.map(result=>{
       if(!result)return null;
       const {basis,draft}=result;
-      return basis&&!hfCommentAudit(draft).length&&hfAoSearchBasis({...basis,sourceIndex:basis.index+1},rows,draft)?result:null;
+      return basis&&!hfCommentAudit(draft,true).length&&hfAoSearchBasis({...basis,sourceIndex:basis.index+1},rows,draft)?result:null;
     }):[];
     status.textContent=reusable.some(Boolean)?'正在补写 '+drafts.filter((_,index)=>!reusable[index]).length+' 篇，已通过的次稿会保留。':'正在重新生成 '+drafts.length+' 篇…';
     const plans=reusable.some(Boolean)?pending.plans||[]:await hfAoPlanSearchBatch(contexts,rows,controller.signal);
@@ -8750,6 +8806,16 @@ async function hfSearchRewriteBatch(refresh=false){
           const slot=index-1;
           const sourceIndex=assigned[offset];
           const context=contexts[slot],revision=round+1;
+          const previous=results[slot];
+          if(previous.status==='fulfilled'&&reasons.every(issue=>/^标题|^互动参考|^评论/.test(issue))){
+            const {draft,basis,config}=previous.value;
+            const repairContext={...context,config:config||context.config,contrast:occupied,signal:controller.signal};
+            const titleIssues=reasons.filter(issue=>/^标题/.test(issue));
+            const commentIssues=reasons.filter(issue=>!/^标题/.test(issue));
+            let edited=titleIssues.length?await hfRepairGenerationDraft(draft,titleIssues,repairContext):draft;
+            if(commentIssues.length)edited=await hfAoCompleteInteraction(edited,repairContext,commentIssues);
+            if(edited!==draft&&hfDraftBody(edited)===hfDraftBody(draft))return {...previous.value,draft:edited,basis};
+          }
           const route=trend?[
             '一句有出处的节目讨论促成或伴随一次具体的约见。后文全写自己赴约前怎么安排带娃和备尿裤',
             '从现实中对方发来的消息或邀请开头，顺着时间地点说怎么准备。只有原本就会聊到节目时，才用一句解释谈话的来由',
@@ -8827,7 +8893,7 @@ function hfRenderBatch(drafts,warnings=[]){
       if(!context?.config?.december||searchVersion.retained?.[index])return warnings[index]||[];
       const basis=searchVersion.bases?.[index];
       const supported=basis&&hfAoSearchBasis({...basis,sourceIndex:basis.index+1},HF.generationSearchEvidence.rows,copy);
-      return [...new Set([...(warnings[index]||[]),...hfDecemberDraftIssues(copy,context.config,context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy),...(!supported?['小红书依据需要重新核对']:[])])];
+      return [...new Set([...(warnings[index]||[]),...hfDecemberDraftIssues(copy,context.config,context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true),...(!supported?['小红书依据需要重新核对']:[])])];
     });
   }
   HF.batchWarnings=warnings;
@@ -8901,6 +8967,7 @@ function hfRepairScopes(issues){
   const scopes=new Set();
   for(const issue of issues){
     if(issue.includes('连续原句')){scopes.add('title');scopes.add('body');scopes.add('comments');}
+    else if(/^互动参考：|^评论：/.test(issue))scopes.add('comments');
     else if(/标题/.test(issue)&&!/^正文/.test(issue))scopes.add('title');
     else if(/评论|留言|互动参考/.test(issue)&&!/^正文/.test(issue))scopes.add('comments');
     else if(/Tag|标签|话题/.test(issue)&&!/^正文/.test(issue))scopes.add('tags');
@@ -8935,15 +9002,17 @@ function hfAoReplaceInteraction(copy,comments){
 async function hfAoCompleteInteraction(copy,context,issues){
   const {config,reference,signal,contrast=[]}=context;
   const original=hfCommentLines(copy);
-  const pools=Array.from({length:3},(_,index)=>original.length===3&&original[index]?[original[index]]:[]);
+  const flagged=issues.filter(issue=>/^互动参考：/.test(issue)).map(issue=>issue.split('。位置：')[1]).filter(Boolean);
+  const pools=Array.from({length:3},(_,index)=>original.length===3&&original[index]&&!flagged.some(quote=>original[index].includes(quote))?[original[index]]:[]);
   const commentAvoid=contrast.flatMap(hfCommentLines).join('\n');
   for(let attempt=0;attempt<2&&!signal.aborted;attempt++){
     let data;
     try{
       data=await hfCallJson('你只修好奇素人稿的三条互动参考，贴着正文写。',[
-        '为每个位置各给四个候选。每句话由两个有关系的短分句组成，各分句约十三四个汉字，合计26—29个汉字，标点不计。第一条接住一个事实，第二条结尾是问号，第三条回应另一个细节。不要用语气词或套话凑字，也不要引入卖点、假亲历或虚构承诺。',
+        HF_AO_INTERACTION_STYLE,
+        '每个位置给四个自然候选，一条只说一个念头。至少留一个短句，三个位置不强制分配角色。',
         '原互动及程序实测字数：'+original.map(line=>line+'（'+hqCommentLength(line)+'字）').join('；'),
-        '已有问题：'+issues.join('；')+'。禁用“建议”“应该”“需要”“优先选择”“先看自己”等指导写法。问句要有具体条件与提问，回复说一个观察加原因，每条尽量写够两个完整短分句。',
+        '已有问题：'+issues.join('；')+'。禁用“建议”“应该”“需要”“优先选择”“先看自己”等指导写法。可接同一育儿话题的旁枝，不复述原句或编造亲测。',
         '人工要求：'+(config.requirementText||''),
         '原互动的问题：'+issues.join('；'),
         commentAvoid?'避开其他篇：'+commentAvoid:'',
@@ -8954,17 +9023,17 @@ async function hfAoCompleteInteraction(copy,context,issues){
     pools.forEach((pool,index)=>{
       const lines=data?.options?.[index];
       if(Array.isArray(lines))pool.push(...lines.slice(0,4).filter(line=>typeof line==='string').map(hfAoCleanInteraction));
-      pools[index]=[...new Set(pool)].filter(line=>!/[\r\n]/.test(line)&&hqCommentLength(line)>=20&&hqCommentLength(line)<=30);
+      pools[index]=[...new Set(pool)].filter(line=>!/[\r\n]/.test(line)&&hqCommentLength(line)>=6&&hqCommentLength(line)<=30);
     });
     for(const first of pools[0])for(const second of pools[1])for(const third of pools[2]){
       const revised=hfAoReplaceInteraction(copy,[first,second,third]);
-      if(!hfCommentAudit(revised).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
+      if(!flagged.some(quote=>hfCommentLines(revised).some(line=>line.includes(quote)))&&!hfCommentAudit(revised,true).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
     }
   }
   if(signal.aborted)return copy;
   try{
     const revised=await hfRepairGenerationDraft(copy,issues,context);
-    if(!hfCommentAudit(revised).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
+    if(!flagged.some(quote=>hfCommentLines(revised).some(line=>line.includes(quote)))&&!hfCommentAudit(revised,true).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
   }catch(error){if(signal.aborted)throw error;}
   return copy;
 }
@@ -9035,8 +9104,8 @@ async function hfAoRepairFormat(copy,context,issues){
 async function hfRepairGenerationDraft(copy,issues,context,attempt=0){
   const scopes=hfRepairScopes(issues),spec=hfParseReference(copy),ref=hfParseReference(context.reference),length=context.config.explicitLength;
   if(context.config.december&&scopes.length===1&&scopes[0]==='title'){
-    const result=await hfCallJson(hfAoPublishedStyle(),[
-      '只为现成正文重新拟题，18字以内。拟四个标题，各选正文里一处实际写到的动作、原话、时间反差或处理结果。不能只写“给娃换纸尿裤”，不能增加正文没有的物件或经历。只返回 JSON {"titles":["标题一","标题二","标题三","标题四"]}。',
+    const result=await hfCallJson(HF_AO_PUBLISHED_TITLE,[
+      '只为现成正文重新拟题，18字以内。先找正文最值得讲的一件事，再围绕它拟四个标题。可从本人反应、实际结果或前后反差切入，不把无关收尾当主题。不能只写“给娃换纸尿裤”，不能增加正文没有的物件或经历。只返回 JSON {"titles":["标题一","标题二","标题三","标题四"]}。',
       '人工要求：'+(context.requirement||''),'核对项：'+issues.join('、'),
       hfAoTitleHistoryPrompt(context.config.product),
       '避开同批已用标题：'+(context.contrast||[]).map(hqHistoryTitle).join('、'),
@@ -9052,14 +9121,15 @@ async function hfRepairGenerationDraft(copy,issues,context,attempt=0){
     return copy;
   }
   if(context.config.december&&scopes.length===1&&scopes[0]==='comments'){
-    const result=await hfCallJson('只写三条互动参考，不代写亲历或用户见证。','三条分别接住正文的一个具体细节、提一个以问号结尾的日常问题、给一个回应具体事件的可选品牌回复。每条23—27个汉字（标点不算），输出前数汉字。三条分别用不同的细节，不复述同一句、不冒充用户体验、不添加产品卖点。返回 {"comments":["…","…","…"]}。\\n'+copy+(context.commentAvoid?'\\n避开这些已用表述：'+context.commentAvoid:''),{maxTokens:500,timeoutMs:35000,signal:context.signal,skipSharedExamples:true});
+    const result=await hfCallJson('只写三条互动参考。'+HF_AO_INTERACTION_STYLE,
+      '写成长度不一的独立反应，别逐句对齐原稿。不要补剧情或编造消费见证。只返回 {"comments":["…","…","…"]}。\n'+copy+(context.commentAvoid?'\n避开这些已用表述：'+context.commentAvoid:''),{maxTokens:500,timeoutMs:35000,signal:context.signal,skipSharedExamples:true});
     if(!Array.isArray(result?.comments)||result.comments.length!==3)throw new Error('未返回三条留言');
     return hfAoReplaceInteraction(copy,result.comments);
   }
   if(context.config.december&&(scopes.includes('body')||issues.some(issue=>/^与第.+篇切入或叙事重复/.test(issue)))){
     const comparison=context.contrast?.map(value=>hfDraftBody(value).slice(0,320)).join('\n\n')||'无';
     const result=await hfCallJson(context.system,[
-      '从新的组织路线独立重写这篇，按本篇配置核对卖点及正文依据。单品默认正文约150字，只保留一个第一人称生活细节和一个判断。互动参考分别是具体接话、读者问题和可选的品牌回复。尿包方向可用第一人称写普通换片，其他方向没有亲测材料时写观察或选购判断。禁止编造产品数据或实测结论。',
+      '从新的组织路线独立重写这篇，按本篇配置核对卖点及正文依据。单品默认正文约150字，只保留一个第一人称生活细节和一个判断。互动参考用三种不同的普通读者口语接话。尿包方向可用第一人称写普通换片，其他方向没有亲测材料时写观察或选购判断。禁止编造产品数据或实测结论。',
       context.route?'本篇明确的写作路线：'+context.route:'',
       '本篇人工要求：'+context.requirement,
       '同批其他稿如下。避开它们的切入事件、核心细节、表达方式及推进顺序。\n'+comparison,
@@ -9095,7 +9165,7 @@ async function hfGenerateBatch(){
   const noPoint=Boolean(effective.noPoint)||HQ_CONTENT_MODE==='opinion'&&HF.sellingPoint==='__none__';
   if(HF.customDirection){if(!liveDirection){toast('请先在上方输入本次新增需求或保存一条新内容方向');return;}if(!HF.product||(!point&&!noPoint)){toast('请再选择产品和卖点设置');return;}}
   else if(!HF.direction||!HF.product||(!point&&!noPoint)||(HQ_CONTENT_MODE!=='ao'&&!HF.angle)){toast(HQ_CONTENT_MODE==='ao'?'请选择内容方向、产品和卖点':'请依次选择内容方向、产品、卖点设置和切角');return;}
-  if(HQ_CONTENT_MODE==='ao'&&!HF.customDirection&&!hfAoSelectionValid(hfRules()[HF.direction],HF.product,HF.sellingPoint,HF.angle)){toast('当前组合不属于执行表分配，请重新选择产品、卖点和内容切角',3600);hfRenderDirections();return;}
+  if(HQ_CONTENT_MODE==='ao'&&!HF.customDirection&&!noPoint&&!hfAoSelectionValid(rule,HF.product,point?.key,HF.angle)){toast('当前组合不属于执行表分配，请重新选择产品、卖点和内容切角',3600);hfRenderDirections();return;}
   if(!S.key&&(window.a3IsLocalPreview()||!PROXY_URL)){openModal();toast('请先配置 API Key',3000);return;}
   hfLogRequirementTrace(`生成${count}篇`);
   a3BeginCallTrace(`好奇批量生成${count}篇`);
@@ -9125,8 +9195,8 @@ async function hfGenerateBatch(){
   const manualPriority=humanText?`\n\n【本次人工输入】\n${humanText}\n可更新方向、场景、篇幅和表达方式，但不得覆盖已确认产品事实与合规边界；冲突或缺失事实不写进成稿，也不自动沉淀为团队知识。`:'';
   const sys=december?hfCompactPrompt([hfDecemberSystem(cfg),background,batchRequirements.common?'【本批通用人工要求】\n'+batchRequirements.common:''].filter(Boolean).join('\n\n')):hfCompactPrompt(`${HQ_WRITE_SYS}\n\n${hfCompactProductContext(HF.product,point,noPoint)}\n\n${background}${hfGenerationSourcePriority(references[0]||'',requirementText)}${deliveryContract}${manualPriority}`);
   const defaultTarget=Math.round((rule.range[0]+rule.range[1])/2),aoBrief=december&&noPoint?'只按本次无卖点要求和所选方向写，不从模板恢复卖点。':HF.customDirection?`【本次临时新方向】\n${liveDirection}`:hfAoPrompt(rule,HF.angle,point,HF.product);
-  const sharedPrompt=december?HQ_DEC_ORIGINALITY+'\n'+aoBrief+'\n'+hfAoTitleHistoryPrompt(cfg.product)+(count>1?'\n各篇用不同开篇事件、核心细节和推进顺序。避免给同一场景换几个物件，或逐篇换词复述同一节目简介。两篇不能都围绕我边处理用品边刷节目展开。写一两个必要动作即可，正文要有具体观察和自己的反应。三条互动参考各约25个汉字，分为接话、提问、品牌回复，不代写个人使用体验。人工要求优先，固定信息写到够用。':'')+(cfg.point?.key==='urine_absorption'?'\n输出前逐篇自查：标题有尿包或换片，正文是“我”的换片过程，写到尿包鼓起和确实能装能兜；评论第2条带问号，第3条从个人习惯或另一情境说，三条不能同一个意思。':''):`所有稿件使用同一产品、卖点设置和人工输入，但必须是独立创作，不得互相改写或仅替换同义词。多篇参考稿只分别提供结构和语气范例，不得把多篇内容拼接进同一篇成稿。\n\n${aoBrief}\n\n【共同硬性配置】\n- 产品：好奇${HF.product}\n- ${noPoint?'本篇不带产品卖点，按系统中的“本篇无卖点合同”执行。':'唯一卖点按系统中的“本篇单卖点合同”执行，不在此重复定义。'}\n- 其他产品事实禁止出现：${otherFacts.join('、')||'无'}\n- 本品线禁用：${facts.bans.join('、')||'无'}${dynamicBans.length?`\n- 本次人工明确禁用：${dynamicBans.join('、')}`:''}\n- 标题必须来自正文，禁止出现“好奇”。\n- 稿件包含标题、正文、Tag和正好三条20—30字的自然宝妈留言。\n- ${noPoint?'产品名只作为讨论对象自然出现，不介绍功能或体验。':'产品在正文约30%—45%处通过动作或选择自然进入；产品前最多一个场景和一句动机。'}\n${references.length?'- 每篇首先贴合自己对应参考稿的内容组织、信息顺序和语气强度；同批差异只体现在原创措辞与可替换细节，不得为了差异化改成另一种文案。':'- 与同批其他稿件的标题功能、具体生活场景、首句、情绪推进、产品进入动作、段落节奏和收尾功能必须明显不同。'}${hfRecentAvoidanceBrief()}\n输出前在内部逐条检查人工要求、背景事实与参考稿布局，先修正不满足项再交付。人工说已收到奖品时，每篇正文都必须明确写出已收到或拆包，不能只写报名和等待。不要输出检查过程。`;
-  const fingerprint=JSON.stringify({format:december?"structured-ao-december-9":"structured-batch-v2",count,mode:HQ_CONTENT_MODE,product:HF.product,point:point?.key,angle:HF.angle,direction:rule.task,custom:HF.customDirection,requirements:requirementText,background,references});
+  const sharedPrompt=december?HQ_DEC_ORIGINALITY+'\n'+aoBrief+'\n'+hfAoTitleHistoryPrompt(cfg.product)+(count>1?'\n各篇用不同开篇事件、核心细节和推进顺序。避免给同一场景换几个物件，或逐篇换词复述同一节目简介。两篇不能都围绕我边处理用品边刷节目展开。写一两个必要动作即可，正文要有具体观察和自己的反应。三条互动参考用长短不同的普通读者话，至少一条可接同主题的日常旁枝。人工要求优先，固定信息写到够用。':'')+(cfg.point?.key==='urine_absorption'?'\n输出前逐篇自查：标题有尿包或换片，正文是“我”的换片过程，写到尿包鼓起和确实能装能兜；评论第2条带问号，第3条从个人习惯或另一情境说，三条不能同一个意思。':''):`所有稿件使用同一产品、卖点设置和人工输入，但必须是独立创作，不得互相改写或仅替换同义词。多篇参考稿只分别提供结构和语气范例，不得把多篇内容拼接进同一篇成稿。\n\n${aoBrief}\n\n【共同硬性配置】\n- 产品：好奇${HF.product}\n- ${noPoint?'本篇不带产品卖点，按系统中的“本篇无卖点合同”执行。':'唯一卖点按系统中的“本篇单卖点合同”执行，不在此重复定义。'}\n- 其他产品事实禁止出现：${otherFacts.join('、')||'无'}\n- 本品线禁用：${facts.bans.join('、')||'无'}${dynamicBans.length?`\n- 本次人工明确禁用：${dynamicBans.join('、')}`:''}\n- 标题必须来自正文，禁止出现“好奇”。\n- 稿件包含标题、正文、Tag和正好三条20—30字的自然宝妈留言。\n- ${noPoint?'产品名只作为讨论对象自然出现，不介绍功能或体验。':'产品在正文约30%—45%处通过动作或选择自然进入；产品前最多一个场景和一句动机。'}\n${references.length?'- 每篇首先贴合自己对应参考稿的内容组织、信息顺序和语气强度；同批差异只体现在原创措辞与可替换细节，不得为了差异化改成另一种文案。':'- 与同批其他稿件的标题功能、具体生活场景、首句、情绪推进、产品进入动作、段落节奏和收尾功能必须明显不同。'}${hfRecentAvoidanceBrief()}\n输出前在内部逐条检查人工要求、背景事实与参考稿布局，先修正不满足项再交付。人工说已收到奖品时，每篇正文都必须明确写出已收到或拆包，不能只写报名和等待。不要输出检查过程。`;
+  const fingerprint=JSON.stringify({format:december?"structured-ao-december-11":"structured-batch-v2",count,mode:HQ_CONTENT_MODE,product:HF.product,point:point?.key,angle:HF.angle,direction:rule.task,custom:HF.customDirection,requirements:requirementText,background,references});
   const btn=document.getElementById('hf-gen-btn'),cancelBtn=document.getElementById('hf-cancel-btn'),out=document.getElementById('hf-gen-output'),status=document.getElementById('hf-gen-status');
   const saved=HF.pendingBatch?.fingerprint===fingerprint?HF.pendingBatch:null;
   const drafts=saved?.drafts?.length===count?saved.drafts.slice():Array(count).fill('');
@@ -9183,11 +9253,11 @@ async function hfGenerateBatch(){
     const requestDrafts=async(indices,repairIssues=null)=>{
       const specs=indices.map(i=>{
         const spec=referenceSpecs[i], draftConfig=cfg.draftConfigs?.[i]||cfg,aoLength=december?hfDecemberRange(draftConfig,assignedReferences[i]):null,length=aoLength?`${aoLength.min}—${aoLength.max}`:explicitLength?`${explicitLength.min}—${explicitLength.max}`:spec.bodyChars&&!december?`${spec.minChars}—${spec.maxChars}`:december?`${rule.range[0]}—${rule.range[1]}`:'按当前任务';
-        if(december)return [`【第${i+1}篇独立任务】正文${length}字${explicitParagraphs?'，'+explicitParagraphs+'段':''}。`,count>1?'本篇采用不同切入：'+aoRoute(i)+'。核心动作和用词跟其他篇错开。标题可以尝试'+HF_AO_TITLE_HOOKS[i%HF_AO_TITLE_HOOKS.length]+'，前提是正文真的写到了。':'',batchRequirements.each[i]?'本篇人工要求优先于本批通用要求：'+batchRequirements.each[i]+'。本篇有效卖点：'+draftConfig.point?.label:'',count>1&&draftConfig.rule?.task==='后会友期热梗'?'本篇独用热点「'+HF_AO_APPROVED_SHOW_ANGLES[(i+aoRouteStart)%HF_AO_APPROVED_SHOW_ANGLES.length]+'」，其他稿件各用自己的热点，不能交换或复用。本篇转场：'+HF_AO_SHOW_TRANSITION_GUIDES[(i+aoRouteStart)%HF_AO_SHOW_TRANSITION_GUIDES.length]+'。如果两件事没有因果，用人物正在做的事或对话自然连起来，禁止造一个类比。':'',hfDecemberReferenceGuide(assignedReferences[i],draftConfig),...drafts.flatMap((draft,j)=>j!==i&&draft?['同批第'+(j+1)+'篇已有开头及正文，避开其构思：'+hfDraftBody(draft).slice(0,220)]:[])].filter(Boolean).join('\n');
+        if(december)return [`【第${i+1}篇独立任务】正文${length}字${explicitParagraphs?'，'+explicitParagraphs+'段':''}。`,count>1?'本篇采用不同切入：'+aoRoute(i)+'。核心动作和用词跟其他篇错开。标题可以尝试'+HF_AO_TITLE_HOOKS[i%HF_AO_TITLE_HOOKS.length]+'，前提是正文真的写到了。':'',batchRequirements.each[i]?'本篇人工要求优先于本批通用要求：'+batchRequirements.each[i]+'。本篇有效卖点：'+draftConfig.point?.label:'',count>1&&draftConfig.rule?.task==='后会友期热梗'?'本篇官方线索「'+HF_AO_APPROVED_SHOW_ANGLES[(i+aoRouteStart)%HF_AO_APPROVED_SHOW_ANGLES.length]+'」，其他稿件各用自己的热点，不能交换或复用。本篇转场：'+HF_AO_SHOW_TRANSITION_GUIDES[(i+aoRouteStart)%HF_AO_SHOW_TRANSITION_GUIDES.length]+'。如果两件事没有因果，用人物正在做的事或对话自然连起来，禁止造一个类比。':'',hfDecemberReferenceGuide(assignedReferences[i],draftConfig),...drafts.flatMap((draft,j)=>j!==i&&draft?['同批第'+(j+1)+'篇已有开头及正文，避开其构思：'+hfDraftBody(draft).slice(0,220)]:[])].filter(Boolean).join('\n');
         return `【第${i+1}篇独立任务】\n${assignedReferences[i]?`对应参考原文：\n${assignedReferences[i]}\n原文正文${spec.bodyChars}字、${spec.paragraphs.length||1}段，各段约${spec.lengths.join("、")}字；保持同位段落的内容重点、信息顺序、情绪力度和口吻，原创重述所有句子。正文必须${explicitParagraphs||spec.paragraphs.length||1}段、${length}字，人工明确要求覆盖冲突部分。`:''}\n正文篇幅：${length}字。${assignedReferences[i]?'先按对应参考稿展开，人工要求覆盖冲突部分。':hfDiversityInstruction(plans[i])}${repairIssues?`\n【本篇需修改项】\n${JSON.stringify(repairIssues[i])}\n当前正文实测${hfParseReference(drafts[i]).bodyChars}字。请以${explicitLength?Math.round((explicitLength.min+explicitLength.max)/2):spec.bodyChars||180}字为中心重写，保留对应参考段数。\n【当前稿件】\n${drafts[i]}\n保留已经正确的内容，修正所列问题。`:''}`;
       }).join('\n\n');
       const maxTokens=Math.min(4096,Math.max(1200,indices.reduce((sum,i)=>sum+Math.ceil((explicitLength?.max||referenceSpecs[i].maxChars||250)*2)+500,0)));
-      const schema=JSON.stringify({drafts:indices.map(i=>({index:i+1,title:'原创标题',paragraphs:Array(Math.max(1,explicitParagraphs||(december?Math.min(5,referenceSpecs[i].paragraphs?.length||2):referenceSpecs[i].paragraphs?.length||1))).fill('原创正文段落'),tags:Array((december?hfDecemberTags(cfg.product).length||3:referenceSpecs[i].tags?.length||1)).fill('相关话题'),comments:['相似经历','具体感叹','个人习惯']}))});
+      const schema=JSON.stringify({drafts:indices.map(i=>({index:i+1,title:'原创标题',paragraphs:Array(Math.max(1,explicitParagraphs||(december?Math.min(5,referenceSpecs[i].paragraphs?.length||2):referenceSpecs[i].paragraphs?.length||1))).fill('原创正文段落'),tags:Array((december?hfDecemberTags(cfg.product).length||3:referenceSpecs[i].tags?.length||1)).fill('相关话题'),comments:december?['接住一个细节','具体疑问或反应','接住另一处细节']:['相似经历','具体感叹','个人习惯']}))});
       const data=await hfCallJson(sys,`${sharedPrompt}\n\n${specs}\n\n一次完整返回指定的${indices.length}篇稿件，各篇分别使用自己的参考稿。禁止缺篇、合篇或用“同上”代替。按下面完整结构填满每一篇，不得遗漏字段和条目，返回严格JSON ${schema}。index 必须对应本批原编号：${indices.map(i=>i+1).join('、')}。paragraphs 数组每项为一段有效正文，tags 不含正文，comments 恰好三条。`,{maxTokens,timeoutMs:december?70000:190000,reasoningEffort:'minimal',signal:generationController.signal,skipSharedExamples:true,stream:!december||!window.a3IsLocalPreview(),stage:indices.length===count?'首次生成':'补齐缺篇',reason:'生成第'+indices.map(i=>i+1).join('、')+'篇',isComplete:raw=>{try{return hfBatchEntries(hfLiveParseJson(raw),indices).size===indices.length;}catch{return false;}},onProgress:raw=>{const entries=hfBatchEntries({drafts:hfPartialBatchRows(raw)},indices);if(entries.size&&!december){for(const [index,copy] of entries)drafts[index]=copy;hfSaveState();showProgress();status.textContent=`已返回 ${drafts.filter(Boolean).length}/${count} 篇，正在完成稿件…`;}}});
       if(generationController.signal.aborted)throw new DOMException('已停止','AbortError');
       return hfBatchEntries(data,indices);
@@ -9241,23 +9311,36 @@ async function hfGenerateBatch(){
                 const edited=otherIssues.length?await hfAoRepairFormat(copy,context,otherIssues):copy;
                 return titleIssues.length?hfRepairGenerationDraft(edited,titleIssues,context):edited;
               }
-              const editorialOnly=copy&&issues.length===1&&/擅自|未经确认|无来源|没有交代|没有依据/.test(issues[0]);
-              if(editorialOnly){
-                const edit=await hfCallJson('你只处理现有中文好奇素人稿的一处事实或因果问题。标题、话题、评论由程序保留。不要改写其余情节或加新事实。',[
-                  '删去或收回问题中的具体断言，保留人物、产品、节目如何进入同一次生活事件，以及最后实际怎么做。只返回 JSON {"body":"修改后的完整正文"}。',
-                  '要处理的问题：'+issues[0],
-                  '原正文：'+hfParseReference(copy).body
-                ].join('\n'),{maxTokens:500,timeoutMs:28000,signal,skipSharedExamples:true,stage:'修正正文事实'});
-                const text=String(edit?.body||'').trim();
-                if(text)return hfBatchCopy({title:hqHistoryTitle(copy),body:text,tags:hfDraftTags(copy),comments:hfCommentLines(copy)});
-              }
               const range=hfDecemberRange(own,reference);
+              const bodyIssues=otherIssues.filter(issue=>/^(?:正文|单品正文)/.test(issue));
+              const canEditBody=copy&&bodyIssues.length&&otherIssues.every(issue=>/^正文(?:：|需为|热点抢了主线|要从我自己的观察|缺少小森林产品名)|^单品正文缺少产品名|^(?:互动参考|评论|第\d条评论)/.test(issue));
+              if(canEditBody){
+                const edit=await hfCallJson('你只编辑现有中文好奇素人稿的正文。沿用同一次日常和用户指定的切角，把不合实际的动作删掉或改清楚。其余字段由页面保留。',[
+                  HF_AO_PUBLISHED_BODY,
+                  HF_AO_REALITY_GUIDE,
+                  '不要换场景或增添新人物；别补具体用时、用品效果或小孩为什么闹。节目只占一句，长篇用原有观察和决定解释清楚。用“我”自然交代看到什么、刚才怎么做。',
+                  range?'只计正文 '+range.min+'—'+range.max+' 字，目标约 '+Math.round((range.min+range.max)/2)+' 字。':'',
+                  '要处理的问题：'+bodyIssues.join('；'),
+                  '本篇人工要求：'+requirements[index],
+                  '原正文：'+hfParseReference(copy).body,
+                  '只返回 JSON {"body":"修改后的正文"}。'
+                ].filter(Boolean).join('\n'),{maxTokens:500,timeoutMs:28000,signal,skipSharedExamples:true,stage:'定点修正文'});
+                const text=String(edit?.body||'').trim();
+                if(text){
+                  let revised=hfBatchCopy({title:hqHistoryTitle(copy),body:text,tags:hfDraftTags(copy),comments:hfCommentLines(copy)});
+                  const revisedIssues=hfDecemberDraftIssues(revised,own,reference);
+                  const priorIssues=hfDecemberDraftIssues(copy,own,reference);
+                  const newBodyIssues=revisedIssues.filter(issue=>!/^标题/.test(issue)&&!priorIssues.includes(issue)&&!/^正文需为/.test(issue));
+                  if(!newBodyIssues.length){
+                    const commentIssues=[...hfCommentAudit(revised,true),...hfAoCommentAngleIssues(revised)];
+                    if(commentIssues.length)revised=await hfAoCompleteInteraction(revised,context,commentIssues);
+                    return titleIssues.length?hfRepairGenerationDraft(revised,titleIssues,context):revised;
+                  }
+                }
+              }
               const show=own.rule?.task==='后会友期热梗';
-              const route=show?[
-                '我和朋友原先只在手机上聊节目。聊起《后会友期》的旧友重聚才临时约了见面，约定见面的场合决定带不带娃和怎么备片。以我的出门准备为重点。旧友或节目不进标题。正文短句里直接说节目让旧友重聚。',
-                '我正在放《后会友期》，听到节目聊删好友时，孩子正好需要换片，就按了暂停。正文写我在手边找片、先做什么、收拾好之后做什么。删好友与换片没有相似之处，绝不能类比。标题取换片这个具体动作。节目句明确提一次“删好友”。',
-                '我和家人约好一起看《后会友期》。看到小红书观众在猜节目里的旧友以后还见不见，朋友转来投票正好聊起晚上谁能搭把手。清楚交代是谁接手和怎么准备孩子眼前要用的东西。标题是实际交接的细节。节目句同时写《后会友期》、小红书观众、投票和旧友以后还见不见。'
-              ][index%3]:hfAoBatchRoute(own,index,aoRouteStart+round);
+              const route=hfAoBatchRoute(own,index,aoRouteStart+round);
+              const showReference=show?HF_AO_SHOW_REFERENCES[(aoRouteStart+round+index)%HF_AO_SHOW_REFERENCES.length]:'';
               const label=hfDecemberProductLabel(own.product);
               const system=show?[
                 '写中文小红书素人稿，语气像家长跟熟人讲刚做的一件小事，直接说这次遇到的变化或做的决定。顺着关键动作自然带到'+label+'。',
@@ -9267,9 +9350,12 @@ async function hfGenerateBatch(){
               const data=await hfCallJson(system,[
                 HF_AO_ONE_SCENE,
                 HF_AO_PUBLISHED_BODY,
+                HF_AO_REALITY_GUIDE,
+                HF_AO_INTERACTION_STYLE,
                 '本篇人工要求：'+requirements[index],
                 '上轮未通过：'+issues.join('；'),
                 '本篇构思（只参考信息关系，自己写句子）：'+route,
+                showReference?'只采用可核对的节目线索：'+showReference+'。'+HF_AO_SHOW_SOURCE_GUIDE:'',
                 range?'正文写在 '+range.min+'—'+range.max+' 字之间，目标 '+Math.round((range.min*0.35+range.max*0.65))+' 字，除去标题、互动和标签。'+(range.min>=130&&range.max<=170?'字数靠写清同一个选择的原因和结果。句子长短自然，不按固定句数拆动作。':'按指定长度安排句子和段落。'):'',
                 '三条互动分别写具体接话、以问号结尾的日常问题、对另一个细节的回应。每条写两个短分句，每个分句12—14个汉字，标点和编号不算字。互动不编读者亲历和品牌承诺，不加字数标记。',
                 hfDecemberReferenceGuide(reference,own),
@@ -9295,9 +9381,9 @@ async function hfGenerateBatch(){
         const local=hfBatchLocalAudit(drafts,cfg,assignedReferences);
         for(const index of pendingSlots){
           const own=cfg.draftConfigs[index];
-          aoIssues[index]=drafts[index]?[...new Set([...local[index],...hfAoCommentAngleIssues(drafts[index]),...hfCommentAudit(drafts[index]),...hfHumanKnowledgeConflictAudit(requirements[index],facts,own.point,own.noPoint)])]:['尚未返回完整稿件'];
+          aoIssues[index]=drafts[index]?[...new Set([...local[index],...hfAoCommentAngleIssues(drafts[index]),...hfCommentAudit(drafts[index],true),...hfHumanKnowledgeConflictAudit(requirements[index],facts,own.point,own.noPoint)])]:['尚未返回完整稿件'];
         }
-        const order=[...approved.keys()].filter(index=>approved[index]).concat(pendingSlots.filter(index=>!aoIssues[index].length));
+        const order=[...approved.keys()].filter(index=>approved[index]).concat(pendingSlots.filter(index=>drafts[index]&&aoIssues[index].every(issue=>/^标题|^互动参考|^评论|^第\d条评论/.test(issue))));
         if(order.length>readyCount()){
           const copies=order.map(index=>drafts[index]);
           const kept=order.map(index=>Boolean(approved[index]));
@@ -9309,7 +9395,7 @@ async function hfGenerateBatch(){
           if(signal.aborted)throw new DOMException('已停止','AbortError');
           order.forEach((index,position)=>{
             if(approved[index])return;
-            aoIssues[index]=[...repeated[position],...checked[position]];
+            aoIssues[index]=[...new Set([...aoIssues[index],...repeated[position],...checked[position]])];
             if(!aoIssues[index].length){approved[index]=drafts[index];hfRememberDraft(approved[index]);}
           });
         }
@@ -9451,7 +9537,7 @@ function hfKnowledgeReviewFindings(draft,product,requirement=''){
   if(titleChars>18)add('title',cleanTitle,`标题共${titleChars}字，超过知识库18字硬上限`,'知识库标题规则：18字为硬上限',`压缩到18字以内，并保留正文真实依据`);
   if(cleanTitle.includes('好奇'))add('title',cleanTitle,'标题出现品牌名“好奇”','知识库标题规则：标题不出现“好奇”','从正文真实场景或结果重新提炼标题');
   if(comments.length!==3)add('comments','',`识别到${comments.length}条评论，完整稿必须正好三条`,'知识库三条评论规则','补齐或合并为三条自然评论');
-  else comments.forEach((comment,i)=>{const n=hqCommentLength(comment);if(n<20||n>30)add('comments',comment,`第${i+1}条评论共${n}字，不在20—30字范围`,'知识库评论长度规则',`保持原角度，调整为20—30字`);});
+  else comments.forEach((comment,i)=>{const n=hqCommentLength(comment);if(n<6||n>30)add('comments',comment,`第${i+1}条评论共${n}字，不在6—30字范围`,'互动参考口语长度',`按自然口语调整，不要凑字`);});
   const ascii=(cleanTitle+'\n'+body+'\n'+comments.join('\n')).match(/[!?;,]/);if(ascii)add('body',ascii[0],'标题、正文或评论出现半角标点','知识库要求使用中文全角标点','替换为对应中文全角标点');
   if(HQ_CONTENT_MODE==='ao')hfTagAudit(text,product).forEach(problem=>add('tags','',problem,'当前好奇任务的基础Tag规则',problem.replace('缺少Tag：','补充Tag：')));
   const noPoint=HQ_CONTENT_MODE==='opinion'&&HF.sellingPoint==='__none__';(noPoint?hfNoSellingPointAudit(text,product):hfAnyPointAudit(text)).forEach(problem=>add('body','',problem,noPoint?'本次选择不带产品卖点':'知识库默认一篇只写一个核心卖点',noPoint?'删除产品功能、参数、利益点与体验功效':`保留与本篇选择一致的一个核心卖点，其余删除`));
