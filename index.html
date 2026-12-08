@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="a3-service-url" content="https://a3-brand-tools.pages.dev">
-<meta name="a3-build" content="20261207-ao-85">
+<meta name="a3-build" content="20261208-ao-86">
 <script>
 (()=>{
-  const BUILD='20261207-ao-85',VERSION_PARAM='__a3v';
+  const BUILD='20261208-ao-86',VERSION_PARAM='__a3v';
   window.A3_BUILD_ID=BUILD;
   const current=new URL(location.href),requestedBuild=current.searchParams.get(VERSION_PARAM)||'';
   let cleanUrl=false;
@@ -2474,7 +2474,7 @@ const HQ_DEC_DIRECTIONS=Object.fromEntries([
   {stage:HQ_DEC_FOREST,task:'红黑榜、锐评 · 多款对照',products:HQ_DEC_FOREST_PRODUCTS,brief:'小森林列入红榜，每篇写全黑金帮、一级帮、山茶花、皇室。可写全红榜，也可据实写具体使用条件下的不足。'}
 ].map(rule=>[rule.task,{...rule,range:rule.stage===HQ_DEC_FAMILY&&rule.task!=='单品实测'||rule.task.includes('红黑榜')?[180,260]:[130,170],paragraphs:'2—3段',density:'按本次方向写清楚使用情境与判断'}]));
 const HF_AO_ONE_SCENE='只写一个场景和一个切入点。开头直接交代眼下正在处理的事，只保留能解释决定的一两个动作或观察，收在实际处理结果。删去无关的刷手机、找东西、收拾和走动，不按早中晚串情节，不为凑字数补动作。篇幅需要展开时，写清同一个选择的理由和结果。';
-const HF_AO_PUBLISHED_BODY='参考好奇已发布稿的口吻和结构：像家长在说一件刚发生的小事，直接说这次发现或遇到什么，再交代一个足以解释选择的细节，最后收在实际处理或当时的判断。也可从实际结果先说，再回补理由。句子长短自然，少用套话、连续转折和动作清单。靠本次内容角度决定写什么；相关产品和所选卖点只在这一件事里出现。历史稿只提供叙述次序、节奏和说话语气，禁止搬用旧稿情节、细节组合、判断、标题或连续原句。';
+const HF_AO_PUBLISHED_BODY='参考好奇已发布稿的口吻和结构：像家长在说一件刚发生的小事，直接说这次发现或遇到什么，再交代一个足以解释选择的细节，最后收在实际处理或当时的判断。也可从实际结果先说，再回补理由。像平时跟熟人说自己怎么带娃，称呼用原本会说的“我”“娃”，句子长短自然，先说自己怎么做，再说一处理由。“进行换片”“安排好所需用品”“完成育儿交接”这类汇报词换成一句家常话。少用套话、连续转折和动作清单。靠本次内容角度决定写什么；相关产品和所选卖点只在这一件事里出现。历史稿只提供叙述次序、节奏和说话语气，禁止搬用旧稿情节、细节组合、判断、标题或连续原句。';
 const HQ_DEC_ORIGINALITY='只采用资料里的已确认事实。独立组织人物动作、开场、段落推进和收尾，不复述brief、人工给定信息、参考与搜索的原句，不借用他人的独特经历或叙事顺序。已确认的品名、必带话题和必要术语可原样保留。同批每篇在开头动作、推进路径或判断收尾上至少两项明显不同，不靠同义词替换。';
 function hfDecemberPoint(product,key){
   if(!HQ_DEC_PRODUCTS[product]&&!HQ_DEC_FOREST_PRODUCTS.includes(product))return null;
@@ -2530,7 +2530,7 @@ const HF_AO_SHOW_REFERENCES=[
   '芒果TV花絮：许飞问厉娜能否重新做朋友。仍是一个问句，不能写成两人已复合或已承诺和好。'
 ];
 const HF_AO_SHOW_SOURCE_GUIDE='可核对出处：芒果TV《后会友期》节目页 https://www.mgtv.com/h/914227.html 及许飞问能否重新做朋友的官方片段 https://w.mgtv.com/b/914227/24787198.html 。这些是官方节目线索，不等同于流行梗。只有本次给了实际原帖和上下文时，才使用原帖里的网友梗，并写清谁在什么语境下这么说；官方线索可作为当前要做的那件育儿小事的时间或约见背景。不编台词、热度、投票结果或网友共识。';
-const HF_AO_INTERACTION_STYLE='写三句真实读者可能随手打出来的评论参考。像历史稿里那样，一条说一个念头，可从自己关心的相邻育儿问题、看到某个取舍时的反应、顺口接一句里自由选。至少有一条可从同一个话题旁边接开，不需要正文提到同一个物件或动作。可以短问短答、半句感叹、普通带娃习惯，长短和起手不同，不排演三种固定角色。不要转述剧情、过度对齐场景、模拟实际用过某款产品、重复卖点或替品牌推荐。无明确篇幅要求时自然长短，通常6—25字，最多30字。';
+const HF_AO_INTERACTION_STYLE='写三条能独立成立的宝妈口语留言，都用陈述或感叹，句末也不要有问号。禁反问、具体提问、求信息、喊楼主和预设楼中楼。学历史稿里一口说完的劲儿：是一点日常麻烦、一句不夸张的吐槽，或一条顺手习惯，允许从同一育儿话题旁边接开。口吻靠日常动词和说话停顿，不靠堆语气词。可以说普通带娃感受，只说自己的一点反应，不虚构买过哪款、产品表现或和作者刚好经历同一事件。别复述正文、替作者总结、称赞写得真实、说教或加广告话术。长短和起手有区别，通常6—25字，最多30字。禁止照抄或近改历史评论。';
 const HF_AO_REALITY_GUIDE='只写在同一次场景里本人能知道、能做的事。换好的是新片，卷起丢的是换下来的旧片。可写孩子怎么动、我为什么先停节目或如何备片。普通生活无需给出没有依据的垃圾分类、故障原因、母婴室位置、到场时长或旁人的心理。不能单凭宝宝哭闹判断原因，不能把某次换片写成治疗或保证。删去表演式动作、无来源的巧合、故意延迟照护和凑字的琐事。';
 const HF_AO_PUBLISHED_TITLE='已发布稿的标题常是一句直接反应、意料与结果的短反差、或者当下的选择。通常用十来个字说清这篇真正想讲的事，像作者自己顺口说的。标题的中心落在全文主要困惑、关键动作或选择结果，不能摘取扔垃圾、收尾摆放、过路物件等附带步骤。允许自然停顿，少用分类标签、流水式动作清单和感想标题。可以在标题里轻提节目，前提是主要信息仍是正文那次育儿安排。只学说话方式，严禁照抄历史标题。';
 const HF_AO_HISTORY_COMMENT_EXACT=new Set([331516182,350588207,365507483,366637896,396611913,402059678,419139795,542958022,566282465,583708671,604998260,654094978,712907145,739401358,764974248,897639884,915226636,941861017,974567988,1085957735,1184904741,1202329057,1239418189,1273483815,1410740116,1514918149,1585253469,1647804822,1855933250,1873095585,1966368043,1990977634,2024079967,2062171244,2155872526,2196926454,2225305041,2302057544,2334691689,2423812924,2453178947,2524533675,2556520515,2559309710,2560935549,2588671801,2594919476,2681370054,2742114224,2750130599,2811832115,2862590876,2886998517,3008648929,3091108533,3182010945,3204073863,3367304846,3368225064,3377538393,3405211391,3421830273,3587529591,3602733230,3619473114,3688080107,3699769490,3971444305,4051760788,4070953091,4088334707,4145840201]);
@@ -2777,18 +2777,28 @@ function hfAoHistoricalCommentIssue(comment){
   for(let index=0;index<total;index++)if(HF_AO_HISTORY_COMMENT_PARTS.has(hqHash32(text.slice(index,index+10))))matches++;
   return matches>=Math.max(1,Math.ceil(total*.65));
 }
+function hfAoCommentNeedsReply(comment){
+  const text=String(comment||'').trim();
+  return /[？?]|(?:吗|么)(?=$|[，。！、；\s])|难道|哪还(?:有|能|顾得上)|哪能|(?:谁懂|谁不|还能不|怎么能不|这不就是|有谁|有没有|是不是|想问|请问|求问|请教|求助|方便说|能说下|能不能|可不可以|能否|蹲个|求个)(?!结果)/.test(text)
+    || /(?:你(?:家|们)?|楼主|博主|大家|各位)[^。！？]{0,16}(?:怎么|咋|啥|哪|多少|多久|几(?:片|包|次|码|斤)|呢(?:$|[，。！、；\s]))/.test(text)
+    || /^(?:怎么|咋|为啥|什么码|哪个|哪款|哪儿|几(?:码|斤|片)|多久|多少|要不要|会不会|用不用)(?!都|也|说呢)/.test(text);
+}
 function hfAoCommentAngleIssues(copy){
   const comments=hfCommentLines(copy);
   if(comments.length!==3)return ['评论必须正好三条'];
+  if(comments.some(hfAoCommentNeedsReply))return ['互动参考含提问或反问，请改成无需回复的陈述句'];
+  if(comments.some(comment=>/^(?:看完(?:这篇|文章|笔记)|读到这里|看到你(?:说|写|提到)|这(?:段|一幕|个细节|个处理)|作为(?:家长|宝妈|读者))|(?:真的很真实|很有共鸣|很有参考价值|画面感很强|换片工具|育儿安排很到位|引起共鸣|显得很贴心|体现了|可见作者)/.test(comment)))return ['互动参考像点评或复述，请写宝妈会顺口说的一件小事'];
+  const openings=comments.map(comment=>hqHistoryNormalize(comment).match(/^(?:我家(?:也|就|总)?|我也(?:总|是)?|真的(?:是)?|这也太)/)?.[0]||'');
+  if(new Set(openings.filter(Boolean)).size<openings.filter(Boolean).length||openings.filter(opening=>opening.startsWith('我家')).length>1||
+    comments.filter(comment=>/趁(?:着)?(?:娃|宝宝|孩子)[^。！？]{0,5}睡/.test(comment)).length>1)return ['互动参考起手或感受重复，换成不同的日常动作或反应'];
   const topics=[/面层|贴肤|贴皮肤|内层|摸|手感|低敏/,/能兜|能装|能吸|吸收|兜尿|尿量|尿包鼓|鼓鼓|尿包.{0,8}(?:侧边|鼓度|兜住)|捏.{0,6}尿包/];
   if(comments.filter(comment=>/多(?:备|带|塞|拿)|怕不够用|差点不够/.test(comment)).length>1)return ['互动参考两条都在说多带备用片，换一个相邻话题'];
   if(comments.filter(comment=>/囤|买错|补货/.test(comment)&&/浪费|闲置|放着|占地方|用不完/.test(comment)).length>1)return ['互动参考重复说囤货闲置，请换一个回应角度'];
-  const questions=comments.filter(comment=>/[？?]|(?:吗|呢|嘛)(?:$|[，。！\s])|(?:有人|想问|好奇|你们|大家).{0,35}(?:吗|怎么|啥|哪|是不是|多少|多久|几片|几次)|(?:备|带|换|放).{0,12}(?:几片|多久|几次)[^。！]{0,10}(?:吗|呀|啊)?$/.test(comment));
-  if(questions.length===3||topics.some(topic=>comments.every(comment=>topic.test(comment))))return ['互动参考角度过近，请换一个读者会自然想到的话题'];
+  if(topics.some(topic=>comments.every(comment=>topic.test(comment))))return ['互动参考角度过近，请换一个家长会自然想到的话题'];
   if(comments.some(comment=>/(?:我也|我上次|我当时|我也刚好|我看)[^。！？]{0,10}(?:雪山那段|那段雪山|那段合唱|那段删好友)[^。！？]{0,12}(?:也没看完|也停了|也暂停)|(?:雪山那段|那段合唱).{0,12}(?:被喊去|刚好赶上)/.test(comment)))return ['互动参考把读者写成刚好经历同一小段节目和同一次打断，请用普通生活感受接话'];
   if(comments.some(hfAoHistoricalCommentIssue))return ['互动参考与历史评论用词相近，请换个说法和回应角度'];
   const body=hqHistoryNormalize(hfDraftBody(copy));
-  if(comments.some(comment=>{const text=hqHistoryNormalize(comment);return text.length>=9&&body.includes(text)||hfHasSharedRun(text,body,Math.max(10,Math.ceil(text.length*.7)));}))return ['互动参考在复述正文，请写一条自己的反应或相邻的日常疑问'];
+  if(comments.some(comment=>{const text=hqHistoryNormalize(comment);return text.length>=9&&body.includes(text)||hfHasSharedRun(text,body,Math.max(10,Math.ceil(text.length*.7)));}))return ['互动参考在复述正文，请写一条自己的反应或相邻的日常感受'];
   if(comments.some(comment=>/好奇|小森林|低敏(?:款|面层)|不起红印|不刺激|有没有香精|旗舰店|点击链接|认准|官方(?:旗舰|承诺|推荐)|值得(?:入手|囤|买)|闭眼(?:入|冲|买)|强烈(?:推荐|安利)|真的香|性价比|放心选|已经下单|求链接|蹲链接|直接(?:下单|买它)|感谢(?:您的|你的|关注|支持)|品质有保障|带娃神器/.test(comment)))return ['互动参考带品牌宣传、导购或客服口吻，请改成普通读者接话'];
   if(comments.some(comment=>/感谢你的真实分享|期待大家分享更多/.test(comment)))return ['互动参考请用口语简短接话'];
   if(comments.some(comment=>/^(?:同款|蹲蹲|加一|\+1|我家也是|我也有)[啦吧呀呢哦哈。！!~～\s]*$|找[^。！？\n]{0,12}(?:宝妈|邻居)[^。！？\n]{0,7}匀|之前带娃[^。！？\n]{0,14}(?:缺片|没带)/.test(comment)))return ['互动参考避免空洞附和或虚构亲历，换一句自然反应'];
@@ -8262,7 +8272,7 @@ async function hfAoBatchSemanticIssues(drafts,requirements,signal,options={}){
       '按 direction 核对正文是否落实本次内容角度，有没有写成广告说明或流水账。开头直入一件具体小事，正文用相关细节解释，结尾交代当下行动或判断。',
       '只写一个场景和一个切入点。若一篇逐条报时间或地点、罗列与最后决定无关的三个以上动作，或正文分成不相干的两段生活事件，指出该删的具体动作。围绕同一个决定的必要因果不算流水账。',
       'check=false 的篇目已经通过，只作为对照；对于每个 check=true 的篇目都必须返回一个明确判定。核对标题能否由正文支撑，开头、动作和实际结尾是否回答同一件事。写备货或换码时，须说明能用的库存、当前尺码是否仍适合及可见依据、实际订什么或明确暂不订及触发条件。看包装只能确认号数，不能据此说需要换码。只在稿件实际涉及这些决定时检查。综艺须和同一次真实情境有具体关联，例如约见来由或看节目时被换片打断。节目感想之后继续库存计算、用谁先开口类比谁先下单，均不通过。看清观众自己的猜测和节目事实。只有明确归因给产品自身的参数、特点或效果才是卖点。产品名称、数量、常规换片、把备用品放在手边省事属于日常安排，请通过。若判断存在卖点，须指出具体是产品什么特性以及原文怎样把好处归给产品。三条互动围绕不同细节，担心买错和囤多闲置若都在说同一个备货风险，应视为重复。拒绝假体验、未经确认的品牌承诺，或互动里擅自补出某地点有母婴室等正文没有交代的条件。正文不能出现“已确认的线索”等写作过程用语。要逐项确认距离、数量、时序以及前后动作都说得通，例如楼下见面与从家去要坐两站地铁冲突。',
-      '标题即使有正文同字也要看整体是不是正文主线。若只取无关道具、扔垃圾等收尾，记为 title。评论能顺着同一育儿话题自然讲自己的疑问，允许没复述正文；若逐条重复正文、附和术语、伪装亲测，记为 comments。正文检查动作先后、人物为何能得知、婴儿日常以及新片与旧片；只报明确的现实错误或夸造，记为 body。',
+      '标题即使有正文同字也要看整体是不是正文主线。若只取无关道具、扔垃圾等收尾，记为 title。评论能顺着同一育儿话题说家长的口语感受，允许没复述正文。反问、提问和需要博主补充信息的句子均属 comments；若逐条重复正文、附和术语、伪装亲测，记为 comments。正文检查动作先后、人物为何能得知、婴儿日常以及新片与旧片；只报明确的现实错误或夸造，记为 body。',
       '只返回 {"duplicates":[{"first":1,"second":2,"firstQuote":"第一篇正文原句","secondQuote":"第二篇正文原句","reason":"具体重复构思"}],"editorial":[{"index":1,"pass":true,"scope":"body","quote":"","reason":""}]}。判为不通过时提供至少一个具体原因和对应原文（标题、正文或互动均可），每篇最多一条判定。',
       JSON.stringify(rows)
     ].join('\n'),{maxTokens:1200,timeoutMs:25000,signal,skipSharedExamples:true,stage:'核对正文及互动参考',reason:'核对第'+rows.filter(row=>row.check).map(row=>row.index).join('、')+'篇'});
@@ -8704,7 +8714,7 @@ async function hfSearchRewriteBatch(refresh=false){
       if(contexts.some(context=>context.config.december)){HF.generationSearchNotice=(searchNotice||(trend&&material.rows.length?'读取到的笔记没有匹配「'+query+'」，未用于写作。':urine?'未找到同时包含小森林与尿包或换片观察的真实笔记。':'未读取到「'+query+'」的小红书笔记正文。'))+' 初稿已保留。';status.textContent=HF.generationSearchNotice;return;}
       searchNotice=(searchNotice||'小红书搜索未返回正文。')+'本轮按原要求补写。';
     }
-    const batchKey=JSON.stringify(['ao-search-replan-6',query,hfLiveRequirementText(),drafts,rows.map(({title,content,url})=>[title,content,String(url||'').split('?')[0]])]);
+    const batchKey=JSON.stringify(['ao-search-replan-7',query,hfLiveRequirementText(),drafts,rows.map(({title,content,url})=>[title,content,String(url||'').split('?')[0]])]);
     const pending=refresh?null:HF.pendingSearchDrafts;
     const reusable=pending?.key===batchKey?pending.drafts.map(result=>{
       if(!result)return null;
@@ -8896,11 +8906,13 @@ function hfRenderBatch(drafts,warnings=[]){
       return [...new Set([...(warnings[index]||[]),...hfDecemberDraftIssues(copy,context.config,context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true),...(!supported?['小红书依据需要重新核对']:[])])];
     });
   }
+  const awaitingComments=drafts.map((copy,index)=>Boolean(copy&&HF.batchDraftContexts?.[index]?.config?.december&&hfCommentLines(copy).some(hfAoCommentNeedsReply)));
+  warnings=drafts.map((_,index)=>awaitingComments[index]?[...new Set([...(warnings[index]||[]),'互动参考含提问或反问，请改成无需回复的陈述句'])]:warnings[index]||[]);
   HF.batchWarnings=warnings;
   const retained=searchVersion?.retained||[];
   hfRefreshGenerationSearch();
   const out=document.getElementById('hf-gen-output');
-  out.innerHTML=drafts.map((copy,i)=>`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇</h3>${retained?.[i]?'<div class="hf-hint">本篇暂显示初稿，次稿待补'+(searchVersion?.failureReasons?.[i]?.length?' · '+esc(searchVersion.failureReasons[i].join('；')):'')+'</div>':''}${HQ_CONTENT_MODE==='ao'&&warnings[i]?.length?'<div class="hf-hint">'+esc(hfCompactIssueNotice(warnings[i]))+'</div>':''}${!copy?`<div class="hf-hint">本篇尚未返回草稿，可继续补写。</div>`:`${!hqHistoryTitle(copy)?'<div class="hf-hint">标题待补写</div>':''}<div>${hfHtml(hqHistoryTitle(copy)?copy:copy.replace(/^标题[：:][ \t]*\n+/m,''))}</div>${retained?.[i]?'':`<div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview(${i})">审核第${i+1}篇</button></div>`}`}</article>`).join('');
+  out.innerHTML=drafts.map((copy,i)=>`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇</h3>${retained?.[i]?'<div class="hf-hint">本篇暂显示初稿，次稿待补'+(searchVersion?.failureReasons?.[i]?.length?' · '+esc(searchVersion.failureReasons[i].join('；')):'')+'</div>':''}${HQ_CONTENT_MODE==='ao'&&warnings[i]?.length?'<div class="hf-hint">'+esc(hfCompactIssueNotice(warnings[i]))+'</div>':''}${!copy?`<div class="hf-hint">本篇尚未返回草稿，可继续补写。</div>`:`${!hqHistoryTitle(copy)?'<div class="hf-hint">标题待补写</div>':''}<div>${hfHtml((awaitingComments[i]?hfAoReplaceInteraction(copy,[]):copy).replace(/^标题[：:][ \t]*\n+/m,''))}</div>${awaitingComments[i]?'<div class="hf-hint">互动参考待修订</div>':''}${retained?.[i]?'':`<div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview(${i})">审核第${i+1}篇</button></div>`}`}</article>`).join('');
 }
 function hfBatchPlans(count){
   const plans=[],keys=new Set();let guard=0;
@@ -8997,7 +9009,8 @@ function hfAoCleanInteraction(line){
 }
 function hfAoReplaceInteraction(copy,comments){
   const marker=/(?:^|\n)[ \t]*(?:评论|留言|互动参考)(?:文案|区)?[：:][ \t]*(?:\r?\n|$)/m;
-  return copy.split(marker,1)[0].trimEnd()+'\n\n评论：\n'+comments.map((line,index)=>(index+1)+'. '+hfAoCleanInteraction(line)).join('\n');
+  const body=copy.split(marker,1)[0].trimEnd();
+  return comments.length?body+'\n\n评论：\n'+comments.map((line,index)=>(index+1)+'. '+hfAoCleanInteraction(line)).join('\n'):body;
 }
 async function hfAoCompleteInteraction(copy,context,issues){
   const {config,reference,signal,contrast=[]}=context;
@@ -9005,7 +9018,7 @@ async function hfAoCompleteInteraction(copy,context,issues){
   const flagged=issues.filter(issue=>/^互动参考：/.test(issue)).map(issue=>issue.split('。位置：')[1]).filter(Boolean);
   const pools=Array.from({length:3},(_,index)=>original.length===3&&original[index]&&!flagged.some(quote=>original[index].includes(quote))?[original[index]]:[]);
   const commentAvoid=contrast.flatMap(hfCommentLines).join('\n');
-  for(let attempt=0;attempt<2&&!signal.aborted;attempt++){
+  for(let attempt=0;attempt<2&&!signal?.aborted;attempt++){
     let data;
     try{
       data=await hfCallJson('你只修好奇素人稿的三条互动参考，贴着正文写。',[
@@ -9017,24 +9030,24 @@ async function hfAoCompleteInteraction(copy,context,issues){
         '原互动的问题：'+issues.join('；'),
         commentAvoid?'避开其他篇：'+commentAvoid:'',
         '正文：'+hfDraftBody(copy),
-        '只返回 {"options":[["回应一","回应二","回应三"],["问题一？","问题二？","问题三？"],["补充一","补充二","补充三"]]}。'
+        '只返回 {"options":[["回应一","回应二","回应三"],["感受一","感受二","感受三"],["补充一","补充二","补充三"]]}。'
       ].filter(Boolean).join('\n'),{maxTokens:850,timeoutMs:30000,signal,skipSharedExamples:true});
-    }catch(error){if(signal.aborted)throw error;continue;}
+    }catch(error){if(signal?.aborted)throw error;continue;}
     pools.forEach((pool,index)=>{
       const lines=data?.options?.[index];
       if(Array.isArray(lines))pool.push(...lines.slice(0,4).filter(line=>typeof line==='string').map(hfAoCleanInteraction));
-      pools[index]=[...new Set(pool)].filter(line=>!/[\r\n]/.test(line)&&hqCommentLength(line)>=6&&hqCommentLength(line)<=30);
+      pools[index]=[...new Set(pool)].filter(line=>!/[\r\n]/.test(line)&&!hfAoCommentNeedsReply(line)&&hqCommentLength(line)>=6&&hqCommentLength(line)<=30);
     });
     for(const first of pools[0])for(const second of pools[1])for(const third of pools[2]){
       const revised=hfAoReplaceInteraction(copy,[first,second,third]);
       if(!flagged.some(quote=>hfCommentLines(revised).some(line=>line.includes(quote)))&&!hfCommentAudit(revised,true).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
     }
   }
-  if(signal.aborted)return copy;
+  if(signal?.aborted)return copy;
   try{
     const revised=await hfRepairGenerationDraft(copy,issues,context);
     if(!flagged.some(quote=>hfCommentLines(revised).some(line=>line.includes(quote)))&&!hfCommentAudit(revised,true).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
-  }catch(error){if(signal.aborted)throw error;}
+  }catch(error){if(signal?.aborted)throw error;}
   return copy;
 }
 async function hfAoRepairFormat(copy,context,issues){
@@ -9200,12 +9213,12 @@ async function hfGenerateBatch(){
   const btn=document.getElementById('hf-gen-btn'),cancelBtn=document.getElementById('hf-cancel-btn'),out=document.getElementById('hf-gen-output'),status=document.getElementById('hf-gen-status');
   const saved=HF.pendingBatch?.fingerprint===fingerprint?HF.pendingBatch:null;
   const drafts=saved?.drafts?.length===count?saved.drafts.slice():Array(count).fill('');
-  const approved=december&&saved?.reviewed===83?drafts.slice():Array(count).fill('');
+  const approved=december&&saved?.reviewed===86?drafts.slice():Array(count).fill('');
   if(december){
     cfg.resumeCopies=saved?.drafts?.length===count?saved.drafts.slice():approved.slice();
     saved?.candidates?.forEach((copy,index)=>{if(index<count&&!drafts[index]&&copy)drafts[index]=copy;});
   }
-  HF.pendingBatch=december?{fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:83}:{fingerprint,drafts};
+  HF.pendingBatch=december?{fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:86}:{fingerprint,drafts};
   btn.disabled=true;cancelBtn?.classList.remove('hf-hidden');HF.generationController=new AbortController();HF.reference=assignedReferences[0]||'';
   const generationController=HF.generationController;
   const auditCfg={...cfg,signal:generationController.signal,auditTimeoutMs:25000};
@@ -9228,7 +9241,7 @@ async function hfGenerateBatch(){
       out.innerHTML=drafts.map((copy,index)=>`<article><h3>第${index+1}篇</h3>${copy?hfHtml(copy):'<div class="hf-hint">正在生成正文…</div>'}</article>`).join('');
       return;
     }
-    HF.pendingBatch={fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:83,issues:aoIssues};
+    HF.pendingBatch={fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:86,issues:aoIssues};
     HF.latestBatch=drafts.map((copy,index)=>{
       if(!copy||approved[index])return copy;
       const context={...contexts[index],excludeCopy:cfg.resumeCopies?.[index],contrast:drafts.slice(0,index).filter(Boolean)};
@@ -9257,7 +9270,7 @@ async function hfGenerateBatch(){
         return `【第${i+1}篇独立任务】\n${assignedReferences[i]?`对应参考原文：\n${assignedReferences[i]}\n原文正文${spec.bodyChars}字、${spec.paragraphs.length||1}段，各段约${spec.lengths.join("、")}字；保持同位段落的内容重点、信息顺序、情绪力度和口吻，原创重述所有句子。正文必须${explicitParagraphs||spec.paragraphs.length||1}段、${length}字，人工明确要求覆盖冲突部分。`:''}\n正文篇幅：${length}字。${assignedReferences[i]?'先按对应参考稿展开，人工要求覆盖冲突部分。':hfDiversityInstruction(plans[i])}${repairIssues?`\n【本篇需修改项】\n${JSON.stringify(repairIssues[i])}\n当前正文实测${hfParseReference(drafts[i]).bodyChars}字。请以${explicitLength?Math.round((explicitLength.min+explicitLength.max)/2):spec.bodyChars||180}字为中心重写，保留对应参考段数。\n【当前稿件】\n${drafts[i]}\n保留已经正确的内容，修正所列问题。`:''}`;
       }).join('\n\n');
       const maxTokens=Math.min(4096,Math.max(1200,indices.reduce((sum,i)=>sum+Math.ceil((explicitLength?.max||referenceSpecs[i].maxChars||250)*2)+500,0)));
-      const schema=JSON.stringify({drafts:indices.map(i=>({index:i+1,title:'原创标题',paragraphs:Array(Math.max(1,explicitParagraphs||(december?Math.min(5,referenceSpecs[i].paragraphs?.length||2):referenceSpecs[i].paragraphs?.length||1))).fill('原创正文段落'),tags:Array((december?hfDecemberTags(cfg.product).length||3:referenceSpecs[i].tags?.length||1)).fill('相关话题'),comments:december?['接住一个细节','具体疑问或反应','接住另一处细节']:['相似经历','具体感叹','个人习惯']}))});
+      const schema=JSON.stringify({drafts:indices.map(i=>({index:i+1,title:'原创标题',paragraphs:Array(Math.max(1,explicitParagraphs||(december?Math.min(5,referenceSpecs[i].paragraphs?.length||2):referenceSpecs[i].paragraphs?.length||1))).fill('原创正文段落'),tags:Array((december?hfDecemberTags(cfg.product).length||3:referenceSpecs[i].tags?.length||1)).fill('相关话题'),comments:december?['一条口语感受','一条不同的带娃小烦恼','一条顺口感叹']:['相似经历','具体感叹','个人习惯']}))});
       const data=await hfCallJson(sys,`${sharedPrompt}\n\n${specs}\n\n一次完整返回指定的${indices.length}篇稿件，各篇分别使用自己的参考稿。禁止缺篇、合篇或用“同上”代替。按下面完整结构填满每一篇，不得遗漏字段和条目，返回严格JSON ${schema}。index 必须对应本批原编号：${indices.map(i=>i+1).join('、')}。paragraphs 数组每项为一段有效正文，tags 不含正文，comments 恰好三条。`,{maxTokens,timeoutMs:december?70000:190000,reasoningEffort:'minimal',signal:generationController.signal,skipSharedExamples:true,stream:!december||!window.a3IsLocalPreview(),stage:indices.length===count?'首次生成':'补齐缺篇',reason:'生成第'+indices.map(i=>i+1).join('、')+'篇',isComplete:raw=>{try{return hfBatchEntries(hfLiveParseJson(raw),indices).size===indices.length;}catch{return false;}},onProgress:raw=>{const entries=hfBatchEntries({drafts:hfPartialBatchRows(raw)},indices);if(entries.size&&!december){for(const [index,copy] of entries)drafts[index]=copy;hfSaveState();showProgress();status.textContent=`已返回 ${drafts.filter(Boolean).length}/${count} 篇，正在完成稿件…`;}}});
       if(generationController.signal.aborted)throw new DOMException('已停止','AbortError');
       return hfBatchEntries(data,indices);
@@ -9362,7 +9375,7 @@ async function hfGenerateBatch(){
                 issues.some(issue=>/近期稿件/.test(issue))?hfRecentAvoidanceBrief():'',
                 hfAoTitleHistoryPrompt(own.product),
                 contrast.length?'避开已通过稿件的生活事件、节目素材、转场和落点：'+contrast.map(hfDraftBody).join('\n'):'',
-                '返回 JSON {"title":"标题","paragraphs":["正文"],"tags":["话题"],"comments":["具体接话","独立问句？","从另一个具体细节回复"]}。'
+                '返回 JSON {"title":"标题","paragraphs":["正文"],"tags":["话题"],"comments":["具体接话","日常口语感受","从另一个具体细节回复"]}。'
               ].filter(Boolean).join('\n'),{maxTokens:1450,timeoutMs:50000,signal,skipSharedExamples:true,stage:'补写初稿',reason:'第'+(index+1)+'篇：'+issues.join('；')});
               const next=hfBatchCopy(data);
               if(!next)throw new Error('内容服务未返回完整稿件');
@@ -9401,6 +9414,22 @@ async function hfGenerateBatch(){
         }
         showProgress('待补写');
         if(pendingSlots.every(index=>approved[index]||aoIssues[index].every(issue=>issue===HF_AO_AUDIT_UNAVAILABLE))&&round>=1)break;
+      }
+      // Once the body rounds finish, repair remaining interactions without asking for another draft.
+      const commentProblems=copy=>[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
+      const finalInteractions=drafts.map((copy,index)=>copy&&!approved[index]?commentProblems(copy):[]);
+      if(finalInteractions.some(issues=>issues.length)){
+        status.textContent='正文草稿已返回，正在修订互动参考…';
+        await Promise.allSettled(finalInteractions.map(async(issues,index)=>{
+          if(!issues.length)return;
+          const copy=drafts[index],context={...contexts[index],contrast:approved.filter(Boolean),signal};
+          const revised=await hfAoCompleteInteraction(copy,context,issues);
+          if(revised===copy||commentProblems(revised).length)return;
+          drafts[index]=revised;
+          aoIssues[index]=aoIssues[index].filter(issue=>!/^(?:互动参考|评论|第\d+条评论|三条评论)/.test(issue));
+        }));
+        if(signal.aborted)throw new DOMException('已停止','AbortError');
+        showProgress('待核对');
       }
       const completed=readyCount();
       hfRenderBatch(HF.latestBatch,aoIssues);
@@ -9546,8 +9575,9 @@ function hfKnowledgeReviewFindings(draft,product,requirement=''){
 function hfKnowledgeReviewMessages(draft,product,requirement='',sellingPointOnly=false){return(sellingPointOnly?hfSellingPointReviewFindings(draft,product):hfKnowledgeReviewFindings(draft,product,requirement)).map(x=>x.problem);}
 async function hfDeterministicReviewLedger(draft,product,requirement='',sellingPointOnly=false){return(sellingPointOnly?hfSellingPointReviewFindings(draft,product):hfKnowledgeReviewFindings(draft,product,requirement)).map((x,i)=>({id:`E${i+1}`,...x}));}
 function hfDecemberAuditLedger(copy,context){
-  return hfDecemberDraftIssues(copy,{...context.config,search:context.search},context.reference).map(problem=>({
-    scope:problem.startsWith('标题')?'title':problem.startsWith('缺少Tag')?'tags':'body',
+  const issues=[...hfDecemberDraftIssues(copy,{...context.config,search:context.search},context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
+  return [...new Set(issues)].map(problem=>({
+    scope:problem.startsWith('标题')?'title':problem.startsWith('缺少Tag')?'tags':/^(?:互动参考|评论|第\d+条评论|三条评论)/.test(problem)?'comments':'body',
     sourceQuote:'',problem,basis:'本篇所选产品、卖点、写作资料与方向',requiredChange:problem.startsWith('缺少Tag')?problem.replace('缺少','补充'):problem
   }));
 }
@@ -9842,11 +9872,13 @@ async function hfRewrite(mode){
           const result=await hfCallJson(rewriteSystem,focusedRequest+retry,{maxTokens:1400,timeoutMs:90000,skipSharedExamples:true});
           buf=hfAoApplyRequiredTags(hfBatchCopy(result),revisedConfig);
           buf=await hfAoFinalizeTitle(buf,{config:revisedConfig,reference:ref,requirement:humanRequirements,contrast:[draft,batchOrigin].filter(Boolean)});
+          const interactionIssues=buf?[...hfAoCommentAngleIssues(buf),...hfCommentAudit(buf,true)]:[];
+          if(buf&&interactionIssues.length)buf=await hfAoCompleteInteraction(buf,{config:revisedConfig,reference:ref,contrast:[draft]},interactionIssues);
         }catch(error){
           if(usable){buf=usable;break;}
           throw error;
         }
-        problems=buf?[...checkChange(buf),...hfDecemberDraftIssues(buf,revisedConfig,ref),...[hfAoPublishedBodyIssue(buf)].filter(Boolean),...hfAoLatestRewriteIssues(buf,writerFeedback)]:['模型未返回完整标题、正文、话题及三条评论'];
+        problems=buf?[...checkChange(buf),...hfDecemberDraftIssues(buf,revisedConfig,ref),...hfAoCommentAngleIssues(buf),...hfCommentAudit(buf,true),...[hfAoPublishedBodyIssue(buf)].filter(Boolean),...hfAoLatestRewriteIssues(buf,writerFeedback)]:['模型未返回完整标题、正文、话题及三条评论'];
         if((styleFeedback||switchedPoint)&&buf)problems.push(...hfAoStyleRewriteIssues(buf,draft));
         const substantive=problems.filter(issue=>!hfAoDefaultRewriteLengthIssue(issue,revisedConfig,ref));
         if(!substantive.length){
