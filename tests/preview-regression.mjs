@@ -12,8 +12,11 @@ for(const [index,match] of [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/s
 }
 
 expect(html.includes('本次需求与个人写作偏好'),'需求与偏好面板缺失');
-for(const name of ['思雨','阳阳','APRIL','一西'])expect(html.includes(name),`身份缺失：${name}`);
-expect(html.includes("首次进入必须先选择使用人"),'身份选择仍可被跳过');
+for(const name of ['思雨','阳阳','熙雯','一西'])expect(html.includes(name),`身份缺失：${name}`);
+expect(!/april/i.test(html),'页面仍出现已移除的身份');
+expect(html.includes('id="collab-identity-chip"'),'顶栏的在职成员身份选择入口缺失');
+expect(html.includes('const actor=collabActor();if(!actor)return openCollabIdentity();'),'首次进入的在职成员身份选择已被移除');
+expect(html.includes('id="pw-gate"')&&html.includes("base+'/api/session'"),'访问密码流程缺失');
 expect(html.includes('【本次人工需求】'),'本次人工需求提示缺失');
 expect(html.includes('不得覆盖已确认产品事实与合规边界'),'知识库事实与合规优先边界缺失');
 expect(html.includes("collabApi('/requirements/workspace'"),'跨设备工作区同步缺失');

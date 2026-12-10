@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="a3-service-url" content="https://a3-brand-tools.pages.dev">
-<meta name="a3-build" content="20261208-ao-87">
+<meta name="a3-build" content="20261210-ao-153">
 <script>
 (()=>{
-  const BUILD='20261208-ao-87',VERSION_PARAM='__a3v';
+  const BUILD='20261210-ao-153',VERSION_PARAM='__a3v';
   window.A3_BUILD_ID=BUILD;
   const current=new URL(location.href),requestedBuild=current.searchParams.get(VERSION_PARAM)||'';
   let cleanUrl=false;
@@ -476,8 +476,8 @@ window.a3ClearSession=function(){
       <button class="nav-btn" data-xh-role="writerA" onclick="xiahuRoleSwitch('writerA')" style="padding:4px 11px">✍️ 写手A</button>
       <button class="nav-btn" data-xh-role="writerB" onclick="xiahuRoleSwitch('writerB')" style="padding:4px 11px">✏️ 写手B</button>
     </div>
-    <button class="nav-btn" id="collab-identity-chip" onclick="openCollabIdentity()" style="display:none">选择身份</button>
     <button class="nav-btn" id="collab-task-btn" onclick="openCollabCenter()" style="display:none;align-items:center;gap:6px">协作任务 <span id="collab-unread-badge" class="collab-badge">0</span></button>
+    <button class="nav-btn" id="collab-identity-chip" onclick="openCollabIdentity()" style="display:none">选择身份</button>
     <button class="nav-btn" id="live-requirements-btn" onclick="openHqRequirements()" style="display:none">需求更新</button>
     <span id="model-chip" class="tag tg-p" onclick="openModal()" style="cursor:pointer">A3 · 共享服务</span>
     <button class="nav-btn" id="actual-kb-btn" onclick="showActualKnowledge()" disabled>查看本次调用知识</button>
@@ -1402,7 +1402,6 @@ window.a3ClearSession=function(){
     <div class="collab-identity-options">
       <button class="collab-identity-card" onclick="selectCollabActor('yangyang')"><b>阳阳</b><span>写手 · 只查看自己的稿件</span></button>
       <button class="collab-identity-card" onclick="selectCollabActor('xiwen')"><b>熙雯</b></button>
-      <button class="collab-identity-card" onclick="selectCollabActor('april')"><b>APRIL</b><span>写手 · 只查看自己的稿件</span></button>
       <button class="collab-identity-card" onclick="selectCollabActor('yixi')"><b>一西</b><span>审核人 · 查看全部稿件</span></button>
       <button class="collab-identity-card" onclick="selectCollabActor('siyu')"><b>思雨</b><span>管理员 · 发布最新文案要求</span></button>
     </div>
@@ -1463,18 +1462,22 @@ const XHS_FETCH_URL = 'https://fancy-haze-0811xhs-fetch.qusiyu0311.workers.dev';
 
 // ── 团队协作：共享密码后的身份、任务与反馈 ──────────────
 const COLLAB_BASE=(document.querySelector('meta[name="a3-service-url"]')?.content||'').replace(/\/$/,'')+'/api/collab';
-const COLLAB_ACTORS={xiwen:{id:'xiwen',name:'熙雯',role:'writer'},yangyang:{id:'yangyang',name:'阳阳',role:'writer'},april:{id:'april',name:'APRIL',role:'writer'},yixi:{id:'yixi',name:'一西',role:'reviewer'},siyu:{id:'siyu',name:'思雨',role:'admin'}};
+const COLLAB_ACTORS={xiwen:{id:'xiwen',name:'熙雯',role:'writer'},yangyang:{id:'yangyang',name:'阳阳',role:'writer'},yixi:{id:'yixi',name:'一西',role:'reviewer'},siyu:{id:'siyu',name:'思雨',role:'admin'}};
 const COLLAB_MODULE_LABELS={haoqi_ao:'好奇 · 素人AO文',haoqi_opinion:'好奇 · 舆情文',haoqi_legacy:'好奇 · 小森林问一问',bayer_timepro:'拜耳 · 时光片Pro',bayer_liquid:'拜耳 · 氨糖液体钙',bayer_heart:'拜耳 · 心肝宝',sheyan_fullfamily:'她研社 · 六款全家福'};
 let COLLAB_TASKS=[],COLLAB_ACTIVE_ID='',COLLAB_PREFILL=null,COLLAB_TIMER=null;
 const COLLAB_FEWSHOT_CACHE=new Map();
 const collabEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function collabActor(){return COLLAB_ACTORS[localStorage.getItem('a3_collab_actor')||'']||null}
+function collabActor(){const id=localStorage.getItem('a3_collab_actor')||'';return Object.hasOwn(COLLAB_ACTORS,id)?COLLAB_ACTORS[id]:null}
+function collabVisibleAuthor(id,name){
+  if(id)return id==='local'||Object.hasOwn(COLLAB_ACTORS,id);
+  return !name||Object.values(COLLAB_ACTORS).some(actor=>actor.name===name);
+}
 function collabRoleText(a=collabActor()){return a?.id==='xiwen'?a.name:a?`${a.name} · ${a.role==='reviewer'?'审核人':a.role==='admin'?'管理员':'写手'}`:'尚未选择身份'}
 function collabUpdateIdentity(){const a=collabActor(),chip=document.getElementById('collab-identity-chip'),btn=document.getElementById('collab-task-btn'),live=document.getElementById('live-requirements-btn');if(!chip||!btn)return;chip.style.display='';chip.textContent=a?collabRoleText(a):'选择身份';btn.style.display='flex';if(live)live.style.display='';document.getElementById('collab-new-btn')?.style.setProperty('display',a?.role==='writer'?'':'none');if(typeof hfLiveRender==='function')hfLiveRender();}
 async function ensureCollabIdentity(){collabUpdateIdentity();const actor=collabActor();if(!actor)return openCollabIdentity();try{if(!ACTIVE_WORKFLOW){const changed=await a3CloudStateBootstrap(actor.id);if(changed){location.reload();return;}}}catch(e){toast('跨设备历史读取失败：'+e.message,3200)}collabStartPolling();if(typeof hfLiveRemoteLoad==='function')hfLiveRemoteLoad().catch(e=>toast('跨设备要求读取失败：'+e.message,3200))}
 function openCollabIdentity(){document.getElementById('collab-identity-modal').style.display='flex'}
 function closeCollabIdentity(){if(!collabActor())return toast('首次进入必须先选择使用人');document.getElementById('collab-identity-modal').style.display='none'}
-async function selectCollabActor(id){if(!COLLAB_ACTORS[id])return;const previous=collabActor();try{if(typeof hfLiveSyncDraft==='function')await hfLiveSyncDraft();await a3CloudStateFlush();}catch{}if(previous&&previous.id!==id)a3CloudStateClearLocal();A3_NATIVE_STORAGE_SET.call(localStorage,'a3_collab_actor',id);closeCollabIdentity();collabUpdateIdentity();COLLAB_ACTIVE_ID='';try{const changed=await a3CloudStateBootstrap(id);if(changed||previous&&previous.id!==id){location.reload();return;}if(typeof hfLiveRemoteLoad==='function')await hfLiveRemoteLoad();}catch(e){toast('身份已切换，但跨设备历史读取失败：'+e.message,3200)}collabRefresh().catch(()=>{});collabStartPolling();toast(`当前身份：${collabRoleText()} ✓`,1800)}
+async function selectCollabActor(id){if(!Object.hasOwn(COLLAB_ACTORS,id))return;const previous=collabActor();try{if(typeof hfLiveSyncDraft==='function')await hfLiveSyncDraft();await a3CloudStateFlush();}catch{}if(previous&&previous.id!==id)a3CloudStateClearLocal();A3_NATIVE_STORAGE_SET.call(localStorage,'a3_collab_actor',id);closeCollabIdentity();collabUpdateIdentity();COLLAB_ACTIVE_ID='';try{const changed=await a3CloudStateBootstrap(id);if(changed||previous&&previous.id!==id){location.reload();return;}if(typeof hfLiveRemoteLoad==='function')await hfLiveRemoteLoad();}catch(e){toast('身份已切换，但跨设备历史读取失败：'+e.message,3200)}collabRefresh().catch(()=>{});collabStartPolling();toast(`当前身份：${collabRoleText()} ✓`,1800)}
 function collabHeaders(){const token=window.a3SessionToken?.()||'';return {'Content-Type':'application/json','Authorization':`Bearer ${token}`}}
 const A3_CLOUD_STATE_DENY=new Set(['a3_session','a3_unlocked','a3_local_key','a3_local_url','a3_collab_actor','a3_collab_local_validation_v1']);
 const A3_NATIVE_STORAGE_SET=Storage.prototype.setItem,A3_NATIVE_STORAGE_REMOVE=Storage.prototype.removeItem;
@@ -1515,15 +1518,15 @@ function openCollabCenter(){if(!collabActor())return openCollabIdentity();docume
 function closeCollabCenter(){document.getElementById('collab-modal').style.display='none'}
 function collabShowError(e){const box=document.getElementById('collab-task-detail');if(box)box.innerHTML=`<div class="status err">${collabEsc(e?.message||e)}</div>`}
 function collabUnreadFor(task,a=collabActor()){return Number(a?.role==='writer'?task.writer_unread:task.reviewer_unread)>0}
-async function collabRefresh(openFirst=false){if(!collabActor()){collabUpdateBadge(0);return}const data=await collabApi('/tasks');COLLAB_TASKS=data.tasks||[];const unread=COLLAB_TASKS.filter(t=>collabUnreadFor(t)).length;collabUpdateBadge(unread);collabRenderList();if(openFirst&&!COLLAB_ACTIVE_ID&&COLLAB_TASKS[0])await collabOpenTask(COLLAB_TASKS[0].id)}
+async function collabRefresh(openFirst=false){if(!collabActor()){collabUpdateBadge(0);return}const data=await collabApi('/tasks');COLLAB_TASKS=(data.tasks||[]).filter(task=>collabVisibleAuthor(task.writer_id,task.writer_name));const unread=COLLAB_TASKS.filter(t=>collabUnreadFor(t)).length;collabUpdateBadge(unread);collabRenderList();if(openFirst&&!COLLAB_ACTIVE_ID&&COLLAB_TASKS[0])await collabOpenTask(COLLAB_TASKS[0].id)}
 function collabUpdateBadge(n){const b=document.getElementById('collab-unread-badge');if(!b)return;b.textContent=n;b.style.display=n?'inline-block':'none'}
 function collabRenderList(){const box=document.getElementById('collab-task-list');if(!box)return;if(!COLLAB_TASKS.length){box.innerHTML='<div class="mhint" style="padding:18px">暂无协作稿件。</div>';return}box.innerHTML=COLLAB_TASKS.map(t=>{const unread=collabUnreadFor(t);return `<button class="collab-item ${t.id===COLLAB_ACTIVE_ID?'active':''}" onclick="collabOpenTask('${t.id}')"><b>${unread?'<span class="collab-dot"></span>':''}${collabEsc(t.code)}</b><small>${collabEsc(COLLAB_MODULE_LABELS[t.module]||t.module)}<br>${collabEsc(t.writer_name)} · ${collabEsc(t.statusLabel||t.status)}</small></button>`}).join('')}
 function collabBrandForModule(module){return String(module||'').startsWith('haoqi_')?'haoqi':String(module||'').startsWith('sheyan_')?'sheyan':'bayer'}
 function collabShowNew(prefill=COLLAB_PREFILL){const a=collabActor();if(a?.role!=='writer'){toast('只有写手可以提交初稿');return}COLLAB_ACTIVE_ID='';collabRenderList();const module=prefill?.module||collabCurrentModule(),brand=collabBrandForModule(module),ai=prefill?.aiDraft||'',draft=prefill?.initialDraft||'';document.getElementById('collab-task-detail').innerHTML=`<h3 style="margin-top:0">提交初稿给一西</h3><div class="mf"><label>所属模块</label><select id="collab-new-module" class="fi">${Object.entries(COLLAB_MODULE_LABELS).map(([id,label])=>`<option value="${id}" ${id===module?'selected':''}>${collabEsc(label)}</option>`).join('')}</select></div><div class="mf"><label>AI 提供的最新稿件（可选）</label><textarea id="collab-new-ai" class="ft" rows="7">${collabEsc(ai)}</textarea></div><div class="mf"><label>写手初稿</label><textarea id="collab-new-draft" class="ft" rows="10" placeholder="粘贴写手准备提交审核的版本">${collabEsc(draft||ai)}</textarea></div><div class="macts"><button class="btn-pri" onclick="collabSubmitNew()">提交给一西</button></div>`;COLLAB_PREFILL=null}
 function collabCurrentModule(){if(S?.brand==='haoqi')return HQ_MODE==='legacy'?'haoqi_legacy':(HQ_CONTENT_MODE==='opinion'?'haoqi_opinion':'haoqi_ao');if(S?.brand==='bayer')return BAYER_PRODUCT==='liquid'?'bayer_liquid':(BAYER_PRODUCT==='heart'?'bayer_heart':'bayer_timepro');if(S?.brand==='sheyan')return'sheyan_fullfamily';return 'haoqi_ao'}
-function openCollabNew(payload={}){if(!collabActor())return openCollabIdentity();COLLAB_PREFILL=payload;if(collabActor().role!=='writer'){openCollabCenter();if(window.a3IsLocalPreview()){document.getElementById('collab-task-detail').innerHTML='<h3>请选择写手身份提交</h3><p class="mhint">点击上方“阳阳”或“APRIL”，页面会保留当前稿件并打开提交表单。</p>';return;}toast('请切换为阳阳或 APRIL 后提交初稿');return;}openCollabCenter()}
+function openCollabNew(payload={}){if(!collabActor())return openCollabIdentity();COLLAB_PREFILL=payload;if(collabActor().role!=='writer'){openCollabCenter();if(window.a3IsLocalPreview()){document.getElementById('collab-task-detail').innerHTML='<h3>请选择写手身份提交</h3><p class="mhint">点击上方的写手身份，页面会保留当前稿件并打开提交表单。</p>';return;}toast('请使用写手身份提交初稿');return;}openCollabCenter()}
 async function collabSubmitNew(){const module=document.getElementById('collab-new-module').value,aiDraft=document.getElementById('collab-new-ai').value.trim(),initialDraft=document.getElementById('collab-new-draft').value.trim();if(!initialDraft)return toast('写手初稿不能为空');const brand=collabBrandForModule(module);try{const r=await collabApi('/tasks',{method:'POST',body:{brand,module,aiDraft,initialDraft}});toast(`已提交给一西：${r.code} ✓`,2400);await collabRefresh();await collabOpenTask(r.id)}catch(e){collabShowError(e)}}
-async function collabOpenTask(id){COLLAB_ACTIVE_ID=id;collabRenderList();try{const data=await collabApi('/tasks/'+encodeURIComponent(id));collabRenderDetail(data);await collabApi('/tasks/'+encodeURIComponent(id)+'/read',{method:'POST',body:{}}).catch(()=>{});collabRefresh().catch(()=>{})}catch(e){collabShowError(e)}}
+async function collabOpenTask(id){COLLAB_ACTIVE_ID=id;collabRenderList();try{const data=await collabApi('/tasks/'+encodeURIComponent(id));if(!collabVisibleAuthor(data.task?.writer_id,data.task?.writer_name)){COLLAB_ACTIVE_ID='';collabShowError(new Error('此协作稿件已归档'));return;}collabRenderDetail(data);await collabApi('/tasks/'+encodeURIComponent(id)+'/read',{method:'POST',body:{}}).catch(()=>{});collabRefresh().catch(()=>{})}catch(e){collabShowError(e)}}
 function collabLatest(data){return (data.versions||[]).at(-1)?.content||data.task.initial_draft||''}
 function collabRenderDetail(data){const {task}=data,a=collabActor(),latest=collabLatest(data),waitingReview=task.status==='review_pending',writerTurn=task.status==='writer_action';const events=[];(data.versions||[]).forEach(v=>events.push({time:v.created_at,html:`<div class="collab-event"><b>${collabEsc(v.author_name)}提交第 ${v.version_no} 版</b><pre>${collabEsc(v.content)}</pre></div>`}));(data.feedback||[]).forEach(f=>events.push({time:f.created_at,html:`<div class="collab-event feedback"><b>一西反馈 · 第 ${f.round_no} 轮</b><pre>${collabEsc(f.content)}</pre></div>`}));events.sort((x,y)=>String(x.time).localeCompare(String(y.time)));let actions='';if(a.role==='reviewer'&&waitingReview)actions=`<div class="collab-block wide"><h4>审核处理</h4><textarea id="collab-feedback" class="ft" rows="5" placeholder="如需修改，请写明具体位置和要求"></textarea><div class="macts" style="justify-content:flex-start"><button class="btn-pri" onclick="collabSendFeedback('${task.id}')">提交反馈给${collabEsc(task.writer_name)}</button><button class="btn-sec" onclick="collabConfirm('${task.id}',false)">仅确认完成</button><button class="btn-sec" onclick="collabConfirm('${task.id}',true)">确认并回流 few-shot</button></div></div>`;else if(a.role==='writer'&&writerTurn)actions=`<div class="collab-block wide"><h4>按反馈修改</h4><textarea id="collab-revision" class="ft" rows="13">${collabEsc(latest)}</textarea><div class="macts" style="justify-content:flex-start"><button class="btn-sec" onclick="collabAIRevision('${task.id}')">AI 按反馈修改</button><button class="btn-pri" onclick="collabSubmitRevision('${task.id}')">提交修改稿给一西</button></div><div class="mhint">AI 只修改反馈涉及的位置及必要衔接，未涉及内容保持不变。</div></div>`;else actions=`<div class="collab-block wide"><b>${collabEsc(task.statusLabel)}</b>${task.status==='confirmed'?`<div class="mhint" style="margin-top:6px">${task.reuse_as_fewshot?'已作为同模块可参考 few-shot':'本稿不进入 few-shot'}</div>`:''}</div>`;document.getElementById('collab-task-detail').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h3 style="margin:0 0 6px">${collabEsc(task.code)}</h3><div class="mhint">${collabEsc(COLLAB_MODULE_LABELS[task.module]||task.module)} · 写手 ${collabEsc(task.writer_name)}</div></div><span class="tag tg-p">${collabEsc(task.statusLabel)}</span></div><div class="collab-grid" style="margin-top:14px">${task.ai_draft?`<div class="collab-block"><h4>AI 最新稿</h4><pre>${collabEsc(task.ai_draft)}</pre></div>`:''}<div class="collab-block ${task.ai_draft?'':'wide'}"><h4>当前稿件</h4><pre>${collabEsc(latest)}</pre></div><div class="collab-block wide"><h4>版本与反馈</h4><div class="collab-timeline">${events.map(x=>x.html).join('')}</div></div>${actions}</div>`}
 async function collabSendFeedback(id){const content=document.getElementById('collab-feedback').value.trim();if(!content)return toast('请先填写反馈');try{await collabApi(`/tasks/${encodeURIComponent(id)}/feedback`,{method:'POST',body:{content}});toast('反馈已发送给写手 ✓');await collabRefresh();await collabOpenTask(id)}catch(e){collabShowError(e)}}
@@ -1531,7 +1534,7 @@ async function collabSubmitRevision(id){const field=document.getElementById('col
 async function collabAIRevision(id){const ta=document.getElementById('collab-revision');try{const data=await collabApi('/tasks/'+encodeURIComponent(id)),latest=collabLatest(data),feedback=(data.feedback||[]).at(-1)?.content||'';if(!feedback)throw new Error('当前没有待处理反馈');const sheyan=data.task?.brand==='sheyan',boundary=sheyan?`【她研社知识库最高边界】\n${SHEYAN_KB}\n\n【提交时保留的双参考与原始生成稿】\n${data.task?.ai_draft||''}`:`【提交时保留的原始 AI 稿与事实依据】\n${data.task?.ai_draft||''}`;ta.value='';let out='';await callAI('你是内部改稿编辑。正式知识库、产品事实与合规边界拥有最高优先级，人工反馈不得突破这些边界。只执行反馈涉及的位置，保留未涉及的人设、场景、卖点、事实、段落和表达；如反馈与边界冲突，保留合规事实并在稿外提示人工处理。只输出完整修改稿。',`${boundary}\n\n【当前稿】\n${latest}\n\n【一西本轮反馈】\n${feedback}\n\n只修改反馈涉及处以及保证衔接所需的最小上下文，禁止无关的全文重写。${sheyan?'正文与花字都必须继续遵循提交时的双参考结构、内容重点与非抄袭要求；六款产品必须全部出现，禁止薄款和轻透款。':''}`,t=>{out+=t;ta.value=out});if(!out.trim())throw new Error('模型未返回修改稿');ta.dataset.ai='1';toast('已按反馈改稿，并保留知识库与参考边界',3200)}catch(e){toast('生成失败：'+e.message,3200)}}
 async function collabConfirm(id,reuseAsFewshot){try{await collabApi(`/tasks/${encodeURIComponent(id)}/confirm`,{method:'POST',body:{reuseAsFewshot}});toast(reuseAsFewshot?'已确认并回流 few-shot ✓':'已确认完成 ✓');await collabRefresh();await collabOpenTask(id)}catch(e){collabShowError(e)}}
 function collabStartPolling(){clearInterval(COLLAB_TIMER);if(!collabActor())return;collabRefresh().catch(()=>{});COLLAB_TIMER=setInterval(()=>collabRefresh().catch(()=>{}),window.a3IsLocalPreview()?5000:15000)}
-async function collabFewShot(module){if(!collabActor())return '';const cached=COLLAB_FEWSHOT_CACHE.get(module);if(cached&&Date.now()-cached.time<60000)return cached.text;try{const brand=collabBrandForModule(module),r=await collabApi(`/few-shots?brand=${brand}&module=${encodeURIComponent(module)}`),text=(r.fewShots||[]).map((x,i)=>`【已确认参考稿${i+1}】\n${x.content}`).join('\n\n');COLLAB_FEWSHOT_CACHE.set(module,{time:Date.now(),text});return text}catch{return ''}}
+async function collabFewShot(module){if(!collabActor())return '';const cached=COLLAB_FEWSHOT_CACHE.get(module);if(cached&&Date.now()-cached.time<60000)return cached.text;try{const brand=collabBrandForModule(module),r=await collabApi(`/few-shots?brand=${brand}&module=${encodeURIComponent(module)}`),text=(r.fewShots||[]).filter(row=>collabVisibleAuthor(row.writer_id,row.writer_name)).map((x,i)=>`【已确认参考稿${i+1}】\n${x.content}`).join('\n\n');COLLAB_FEWSHOT_CACHE.set(module,{time:Date.now(),text});return text}catch{return ''}}
 function installBayerCollabPanel(shadow,kind){const map={timepro:['by','bayer_timepro'],liquid:['lc','bayer_liquid'],heart:['hb','bayer_heart']},[prefix,module]=map[kind],page=shadow.getElementById(`${prefix}-page-human`),grid=page?.querySelector('.grid');if(!grid||grid.dataset.shared)return;grid.dataset.shared='1';[...grid.children].forEach(x=>x.style.display='none');const panel=document.createElement('div');panel.className='card wide';panel.style.display='block';panel.innerHTML=`<h3>提交写手初稿</h3><p class="hint">初稿提交后，一西会在自己的设备看到并反馈；写手收到红点后继续修改。</p><label>AI 提供的最新稿件（可选）</label><textarea id="${prefix}-shared-ai" readonly></textarea><label>写手初稿</label><textarea id="${prefix}-shared-writer" placeholder="粘贴准备提交审核的版本"></textarea><div class="actions"><button class="btn primary" type="button">提交给一西</button><button class="btn ghost" type="button">打开协作任务</button></div>`;grid.prepend(panel);const sync=()=>{panel.querySelector(`#${prefix}-shared-ai`).value=shadow.getElementById(`${prefix}-human-ai`)?.value||'';panel.querySelector(`#${prefix}-shared-writer`).value=shadow.getElementById(`${prefix}-human-writer`)?.value||panel.querySelector(`#${prefix}-shared-ai`).value};new MutationObserver(sync).observe(page,{attributes:true,subtree:true});panel.querySelector('.primary').onclick=()=>{sync();openCollabNew({brand:'bayer',module,aiDraft:kind==='heart'&&typeof shadow.a3TaskContext==='function'?shadow.a3TaskContext(panel.querySelector(`#${prefix}-shared-ai`).value):panel.querySelector(`#${prefix}-shared-ai`).value,initialDraft:panel.querySelector(`#${prefix}-shared-writer`).value})};panel.querySelector('.ghost').onclick=openCollabCenter;setTimeout(sync,0)}
 
 // ══════════════════════════════════════════════
@@ -2447,7 +2450,7 @@ const HQ_DEC_GROUPS=Object.keys(HQ_DEC_PRODUCTS).filter(product=>HQ_DEC_PRODUCTS
 const HQ_DEC_SINGLE=Object.keys(HQ_DEC_PRODUCTS).filter(product=>!HQ_DEC_PRODUCTS[product].family);
 const HQ_DEC_FOREST_PRODUCTS=['小森林纸尿裤','小森林拉拉裤'];
 const HQ_DEC_FOREST_POINTS=[
-  {key:'urine_absorption',label:'能装能兜（尿包）',checks:[['能装','能兜','能吸','吸尿','兜住尿','兜得住尿','吸收尿液','把尿吸','把尿兜','吸得住','接得住尿','尿兜得住','把尿液接住','收得住尿','把尿液留在','吸收']]},
+  {key:'urine_absorption',label:'能装能兜（尿包）',checks:[['能装','能兜','能吸','吸尿','兜尿','兜住尿','兜得住尿','吸收尿液','把尿吸','把尿兜','吸得住','接得住尿','尿兜得住','把尿液接住','收得住尿','把尿液留在','吸收']]},
   {key:'gentle_surface',label:'低敏面层',checks:[['低敏面层','低敏的面层','面层低敏','敏肌','面层够温和','面层温和','低敏属性','贴肤层的低敏','低敏设计','低敏指的是','低敏指的','低敏说的','敏感肌','皮肤敏感','肌肤敏感'],['面层','贴肤层','贴肤','贴身','贴皮肤','挨皮肤','接触皮肤','触感','蹭腿','闷红']]},
   {key:'soft_surface',label:'面层柔软细腻',checks:[['柔软','细腻','摸起来软','手感软','软乎','软软']]},
   {key:'poo_pocket',label:'便便兜（仅软便）',checks:[['便便兜','兜住软便','软便留在','挡住软便']]}
@@ -2530,11 +2533,16 @@ const HF_AO_SHOW_REFERENCES=[
   '芒果TV花絮：许飞问厉娜能否重新做朋友。仍是一个问句，不能写成两人已复合或已承诺和好。'
 ];
 const HF_AO_SHOW_SOURCE_GUIDE='可核对出处：芒果TV《后会友期》节目页 https://www.mgtv.com/h/914227.html 及许飞问能否重新做朋友的官方片段 https://w.mgtv.com/b/914227/24787198.html 。这些是官方节目线索，不等同于流行梗。只有本次给了实际原帖和上下文时，才使用原帖里的网友梗，并写清谁在什么语境下这么说；官方线索可作为当前要做的那件育儿小事的时间或约见背景。不编台词、热度、投票结果或网友共识。';
-const HF_AO_INTERACTION_STYLE='写三条能独立成立的宝妈口语留言。每条都表达对文中这款尿裤的一点认可、觉得合自己需求，或看完想试试；可以偶尔自然提好奇或小森林，不必三条都带品牌名。只说从笔记获得的印象和自己的想法，不把印象说成实测或功效保证，也不只是聊带娃日常。都用陈述或感叹，句末也不要有问号。禁反问、具体提问、求信息、喊楼主和预设楼中楼。学历史稿里一口说完的劲儿：是一点日常麻烦、一句不夸张的吐槽，或一条顺手习惯，允许从同一育儿话题旁边接开。口吻靠日常动词和说话停顿，不靠堆语气词。可以说普通带娃感受，只说与产品有关的一点反应，不虚构买过哪款、产品表现或和作者刚好经历同一事件。别复述正文、替作者总结、称赞写得真实、说教或加广告话术。长短和起手有区别，通常6—25字，最多30字。禁止照抄或近改历史评论。';
-const HF_AO_URINE_OBSERVATION='先按当时的实际照护需要换片，再看换下的尿包。鼓起只作外观观察，不能写成少换、晚换、等鼓满才换的理由。写当时看到的具体样子或做完后的心情，不把兜尿当成减少更换次数、少带备用片、孩子没哭闹的原因。标题、正文、评论都遵循这点。';
-const HF_AO_REALITY_GUIDE='只写在同一次场景里本人能知道、能做的事。换好的是新片，卷起丢的是换下来的旧片。可写孩子怎么动、我为什么先停节目或如何备片。普通生活无需给出没有依据的垃圾分类、故障原因、母婴室位置、到场时长或旁人的心理。不能单凭宝宝哭闹判断原因，不能把某次换片写成治疗或保证。删去表演式动作、无来源的巧合、故意延迟照护和凑字的琐事。';
+const HF_AO_COMMENT_STAGES=['泛兴趣','深度兴趣','购买','分享'];
+const HF_AO_INTERACTION_STYLE='按 AIPS 写三条普通读者的评论，每条来自不同决策阶段。泛兴趣从品类或自己的育儿需要开口，可以直接问好不好用，也可以从挑纸尿裤的顾虑说起。深度兴趣只说关于这款的一个具体关心，或者问一个关于用法或所选卖点的问题。不混问例如吸尿速度和会不会闷。购买问从哪买、怎么比较开支，也可以问用过几次、同类有什么区别来决定买不买，或表达加购物车的计划。同批别每篇都写想买小包试试，不编价格优惠。分享可以说想转给谁、交流通用的带娃经验；没有真实用户素材时，分享从通用换片经验、想把哪点发给朋友、或打算保存哪项信息切入，请分散写法。不能代写用户亲测、购买、复购或贴图。具体问题一次只问一件，禁止反问、假楼中楼、虚构购买或使用记录和品牌导购。不加阶段或人设标签，口语20—30字，写一个真实顾虑、感受或打算，顺手补一句缘由。别为凑字数加夸赞、套话或第二个问题。不复述正文、不抄历史评论、不追加未选卖点。';
+const HF_AO_URINE_OBSERVATION='品名跟着当次换片的话早一点出现。只写一笔换下尿包鼓起来的样子，另在顺口处交代自己在意尿裤能吸或能兜的实际考虑。每篇自己选用吸尿、能兜等口语，不把“我选款时在意能把尿液接住”当固定句。无需向读者交代多久换、带几片、有没有拖延。鼓起只作外观观察，不能用来推断性能或娃为什么动。';
+const HF_AO_REALITY_GUIDE='只写在同一次场景里本人能知道、能做的事。换好的是新片，卷起丢的是换下来的旧片。可写孩子怎么动、我为什么先停节目或如何备片。普通生活无需给出没有依据的垃圾分类、故障原因、母婴室位置、到场时长或旁人的心理。不能单凭宝宝哭闹判断原因，不能把某次换片写成治疗或保证。删去表演式动作、无来源的巧合和凑字的琐事。无论品线，不把吸收或防漏写成可以少换、延迟换，或不用惦记换片的理由。';
 const HF_AO_HISTORY_TITLE_EXACT=new Set([9788372,135618104,212965606,263626667,298473025,303572882,343278395,403328168,443206421,479602830,667970428,704180697,820351386,848065781,920877082,922932627,953601195,1037312217,1061788480,1072421902,1386604930,1439206442,1501276184,1546928469,1574010357,1862289459,1899615952,1974216729,2011226090,2031333648,2043008034,2105452930,2215441892,2369999360,2448566367,2455703768,2520793683,2551153369,2558536018,2581021730,2582420455,2785004080,2873415651,2926984339,3014938026,3070619008,3245369668,3247291972,3307889715,3521748772,3546564571,3596409090,3609041598,3614249653,3690420823,3703927480,3721947656,3736224895,3787960841,3920465188,4037853020,4108302521,4200367503,4212879936,4240646590]);
-const HF_AO_PUBLISHED_TITLE='先写完正文，再拟18字以内的小红书标题。学已发布稿里妈妈说一句就能点出事的方式：一个顺口判断、一次小反差、一个真实的纠结、一个画面或动作。可以省掉主语、用自然停顿或者用原文真有的动作接出态度。标题要体现正文哪点让人想点开。标题写换片也要给一个与主题有关的具体信息，不只交代在哪换、给谁换、顺手摸或整理。避免凭空抛悬念。这些是不同的写法，不要同批都写成“做完某事才发现某事”“先做某事再做某事”或“本来以为……结果……”。避免提纲、书面名词、硬广、通用感叹和不挨着正文的流行语，别从扔垃圾或收尾摆放里摘标题。可轻提节目，主线仍是正文那次育儿安排。只学写法，严禁复制、近改历史标题或照搬旧情节。';
+// Examples supplied in writer feedback are reference-only.
+const HF_AO_FEEDBACK_TITLES=['我服了真的','扭不歪的秘密','换尿裤这事我终于解放了','换上X系列了说点实在的','胖娃妈哭了'];
+const HF_AO_TITLE_VOICE='正文写完才定题。反馈里的写法有短促脱口而出、具体困惑留一点悬念、生活小麻烦松了口气、先亮结果再说体会、带一点自嘲。每批换说法，反应、问得出答案的困惑、作者当下的选择各用自己的语序。允许口语省主语、停顿、少量表情，成稿独立创作。禁止硬加表情、硬加“终于”“真的”或用泛泛感叹替代正文主线。';
+const HF_AO_BODY_VOICE='把整篇想成发给认识的宝妈的一条消息。写清一个生活细节为什么让“我”在意、犹豫或换做法；让那个具体反应带出产品，卖点只在能解释这次观察或取舍时出现。可用一个短句停顿。不要报品牌串术语、连续列卖点、硬夸产品收尾。没有实测资料时写观察与选款考虑，情绪也不建立在编造的结果上。';
+const HF_AO_PUBLISHED_TITLE='先写完正文，再拟18字以内的小红书标题。学已发布稿里妈妈说一句就能点出事的方式：一个顺口判断、一次小反差、一个真实的纠结、一个画面或动作。可以省掉主语、用自然停顿或者用原文真有的动作接出态度。标题要体现正文哪点让人想点开。标题写换片也要给一个与主题有关的具体信息，不只交代在哪换、给谁换、顺手摸或整理。避免凭空抛悬念。这些是不同的写法，不要同批都写成“做完某事才发现某事”“先做某事再做某事”或“本来以为……结果……”。禁用“选纸尿裤先看”“挑尿裤先卡预算”及把先看换成先盯、先摸、再看等同义的选购提纲。避免书面名词、硬广、通用感叹和不挨着正文的流行语，别从扔垃圾或收尾摆放里摘标题。可轻提节目，主线仍是正文那次育儿安排。只学写法，严禁复制、近改历史标题或照搬旧情节。';
 const HF_AO_HISTORY_COMMENT_EXACT=new Set([331516182,350588207,365507483,366637896,396611913,402059678,419139795,542958022,566282465,583708671,604998260,654094978,712907145,739401358,764974248,897639884,915226636,941861017,974567988,1085957735,1184904741,1202329057,1239418189,1273483815,1410740116,1514918149,1585253469,1647804822,1855933250,1873095585,1966368043,1990977634,2024079967,2062171244,2155872526,2196926454,2225305041,2302057544,2334691689,2423812924,2453178947,2524533675,2556520515,2559309710,2560935549,2588671801,2594919476,2681370054,2742114224,2750130599,2811832115,2862590876,2886998517,3008648929,3091108533,3182010945,3204073863,3367304846,3368225064,3377538393,3405211391,3421830273,3587529591,3602733230,3619473114,3688080107,3699769490,3971444305,4051760788,4070953091,4088334707,4145840201]);
 const HF_AO_HISTORY_COMMENT_PARTS=new Set([8876562,42158896,43434532,43535903,56799067,65187575,77541181,88807532,100899382,103328620,104075298,110958573,124955505,142649956,191359131,204427606,208162198,209979013,239037785,245900285,254761829,260436126,261666932,286689987,293992565,315577621,317027957,324784144,335396313,342552677,343359256,347640055,349141186,352375984,362655888,367854094,371433585,377623459,383005579,387882145,389603960,390853195,425292870,425802932,432749991,454504261,457208137,471670307,480313876,483229682,484733472,487136804,492117494,503379260,514480159,518838518,522203437,530580935,542331651,554406814,560740455,564116773,581496898,583889647,612504457,627385042,627556321,642559322,652174821,672318689,683092701,700806660,737587286,743867760,745056315,756784315,765814014,774037816,774692049,782033258,783653417,804516439,874660416,878606419,893270118,897223868,905113268,906804081,942140316,951051584,960635153,961100910,967652625,986326819,994678380,1000539738,1000597254,1002483630,1004736272,1018311462,1026235816,1046110560,1066037073,1078159282,1095746445,1106117781,1117978401,1136013702,1138650456,1141396509,1148229338,1151324036,1181174833,1189710898,1197680023,1203656881,1208474307,1225099622,1231266938,1234887872,1235852124,1240993053,1265585184,1265612008,1268608093,1269768764,1285260489,1296285559,1306045077,1310909483,1312796880,1331699822,1335261633,1336617551,1338429840,1341426978,1342272546,1350959415,1353191583,1355147633,1357571294,1362002315,1374056421,1377919214,1379953698,1381550750,1401209834,1404201262,1426198091,1430847872,1435246738,1437414785,1437452692,1440465358,1444733930,1464216258,1467131646,1467642666,1480756363,1484758367,1491576703,1501154908,1506066269,1552748586,1559895510,1566140260,1570845074,1573123223,1597813976,1611630477,1613905073,1620061311,1632510244,1654665282,1656019585,1664587988,1711311157,1723684130,1732280468,1746090237,1751222403,1752934684,1771360721,1774464809,1777191752,1778782165,1813827663,1833681209,1851831785,1862820536,1863852528,1866254293,1877282209,1885348894,1887982352,1893422528,1899692192,1903310435,1904709072,1911267235,1915465024,1930087252,1930834623,1933654941,1952892979,1955258933,1962095187,1968377522,1975458384,1977962383,2007343389,2007832743,2012867821,2027251551,2032111395,2043418048,2044059584,2052474738,2057789085,2058844993,2074028436,2077926432,2100099702,2103240407,2105210760,2109342492,2114429460,2130808755,2138187105,2150441384,2154771627,2156349874,2158202948,2171129405,2193596178,2195951107,2201717129,2204848698,2208166215,2213203772,2225608945,2230129905,2239050845,2260030705,2264108116,2268811050,2285336350,2285458408,2289608294,2299077466,2311451167,2315779863,2336178941,2342121158,2347241058,2357175910,2358221445,2370859360,2371560828,2381460237,2392188827,2400681211,2402861125,2406173778,2407614556,2408285259,2422072514,2439356479,2453925394,2465058426,2474224941,2475258669,2476447287,2503770012,2510692012,2513997197,2530847748,2531416342,2539935240,2545264392,2549479214,2553431516,2560397798,2561341821,2567536193,2567711530,2570527190,2581051469,2601563978,2601837818,2618028894,2631827548,2652134550,2660517733,2663219046,2663865488,2667279772,2674194067,2676128773,2685635638,2707478655,2719752012,2728365891,2809164896,2819905716,2844782165,2847360148,2847716909,2867111412,2869733063,2875545327,2882092637,2884100846,2898436798,2900432985,2903391701,2930833180,2940774710,2954911747,2990762528,2992769596,2992898632,2996834989,3021902485,3050114867,3072724573,3075160511,3102966210,3116705231,3116735168,3120282248,3126231717,3147778044,3157288576,3159907733,3167501525,3180833168,3194671985,3198683536,3213483284,3216449372,3217895135,3220861723,3220945663,3260376669,3268300540,3301334234,3305522516,3316387718,3330978847,3333445659,3349736378,3354915375,3361609487,3393281689,3394804291,3399861043,3400235585,3404168949,3406826524,3423889973,3443420627,3459983304,3462439314,3464827938,3469020956,3474419434,3476466900,3480760481,3496253231,3496578593,3500881942,3501518897,3512765284,3515127969,3531845953,3532784279,3533311277,3542339245,3544393193,3548252771,3553641002,3561769659,3565342580,3568892628,3574638294,3588527877,3592144552,3600241354,3601575038,3604023504,3611731355,3612499872,3613481133,3620179430,3633231004,3639665881,3663157694,3698944822,3699198402,3736618171,3742841351,3746775557,3755051603,3760794633,3773649804,3790244203,3801125850,3802708874,3803781657,3805188920,3806565457,3809077646,3809576336,3815382189,3820045186,3820343921,3823069511,3830860115,3841153952,3850054427,3851039371,3854963519,3857455504,3861293006,3878630643,3890063801,3892187905,3893488886,3897047362,3910530426,3934422687,3935232952,3935658142,3946461959,3954972068,3959118381,3968850367,3969525489,3972429685,3975091121,3975383905,3977476269,3977599803,3988538952,3992949209,4017780112,4021723823,4026624442,4035381336,4064538827,4086668237,4093749371,4110416824,4115180591,4119033945,4122667236,4130884608,4145893508,4168370790,4168539105,4169859304,4179177715,4182173418,4198183539,4211673267,4213694037,4226241562,4230672328,4233009968,4239147260,4258182724,4292850291]);
 const HF_AO_SHOW_WRITING_BRIEF=[
@@ -2559,6 +2567,17 @@ function hfAoPublishedStyle(){
     '只借用已发布稿的表达方法。人物关系、亲历、价格、对照结果、用量和效果不得从旧稿挪到新稿。没有亲历资料就写真实顾虑或选择判断。'
   ].join('\n');
 }
+function hfAoUrineDraftSystem(product){
+  return [
+    '写中文小红书妈妈口吻稿。想象是发给相熟的人。正文讲当时遇见的一件小事，开头说发生了什么，接一处具体反应或选择，说清楚就收。每篇的事按各自任务来。整篇讲一个起因和一个属于当事人的决定或反应。换片过程一小句够用，别描写粘腰贴、叠旧片、扔垃圾等步骤串联。',
+    '正文早一点自然提到'+hfDecemberProductLabel(product)+'。仅可写选这款时在意吸尿或兜尿，按自己这一回的情境顺口写一次，到所选理由为止。不要给这句加“这样我就能”“省得”或“才不会”一类的结果。换下的旧片才叫尿包，写鼓起来的外观即可；孩子的状态、能不能防漏、换片时机都不能由此推出。',
+    '确认信息和本次人工要求优先。生活情景可以设想，实测结果、品牌使用时长、价格、活动、对比结论、健康影响和他人经历须有材料支持。未选的功能不写。不要描写搬动睡着的孩子、按着换片或一边捏旧片一边操作。',
+    HF_AO_TITLE_VOICE,
+    '正文完成后再定标题，18字以内，题目让人明白在说换片或尿包，也能指出本篇的那一点事。每篇换语序，禁止复制或近改参考稿。',
+    HF_AO_INTERACTION_STYLE,
+    '题目、正文、话题和互动都必须独立表达。话题与本篇有关。'
+  ].join('\n');
+}
 function hfDecemberSystem(config){
   const {product,point,rule,noPoint}=config,item=HQ_DEC_PRODUCTS[product],type=hfDecemberProductType(product),forest=HQ_DEC_FOREST_PRODUCTS.includes(product);
   const facts=noPoint?'本篇不展开任何产品特性。品名和类别仅用于自然辨认对象。':forest?'小森林禁止写性价比。仅可描述当前选定的卖点。单写换下来的尿包外观不算吸收卖点。只保留所选卖点对应的观察。不要写使用后还像新的一样、没碎屑、不黏、洗护功效或保证不刺激。低敏稿不以摸到柔软或不闷作证。':(HQ_PRODUCT_FACTS[product]?.facts||[]).join('；');
@@ -2573,10 +2592,11 @@ function hfDecemberSystem(config){
     hfDecemberRange(config)?.min>=180?'正文按已指定篇幅写，约八句，每句约二十五个正文汉字。用同一件事的原因、手头情况和实际安排写足，标题、话题和互动不计入。'+(rule?.task==='后会友期热梗'?'节目仍只作一句短点缀。':''):'',
     '稿件含原创标题、正文、话题及三条互动参考。标题在正文写完后再定，18字以内，可使用自然类目词。',
     HF_AO_PUBLISHED_TITLE,
+    HF_AO_TITLE_VOICE,
     HF_AO_REALITY_GUIDE,
     '全文第一人称，正文至少明确出现一次“我”，写自己如何换片、看到什么或如何选款。不要替亲友推荐或代别人选，不加作文式铺垫和总结。不固定段数，句子长短自然错开，一次只说清一个场景和一个切入点。',
     HF_AO_INTERACTION_STYLE,
-    urineFocus?'本篇强制：正文须从“我”开始叙述，出现好奇小森林和“尿包”。必须明确表达尿液能被吸进去并兜住，例如任选短语“能装能兜”“尿兜得住”“能把尿液接住”，不能只说尿包长什么样。标题也出现“尿包”或“换片”。具体写换下来的那片吸到鼓起来的样子，引出尿量多时为什么留意尿液能不能兜在里面。不要求提供图片，不写上传或实拍图。可以用第一人称写一段生活化的换片场景。不同稿件采用不同时间、地点或触发动作。其他功能一律不写，包括吸得均匀、有没有渗、裤子或皮肤湿不湿、吸湿后是否变形。尿包外观不能证明容量、时长、吸收速度或绝不漏。标题围绕尿包实物或换下来的鼓包，不写纯选购教程。'+HF_AO_URINE_OBSERVATION:'',
+    urineFocus?'本篇强制：正文须从“我”开始叙述，出现好奇小森林和“尿包”。必须明确表达尿液能被吸进去并兜住，例如任选短语“能装能兜”“尿兜得住”“能把尿液接住”，不能只说尿包长什么样。标题也出现“尿包”或“换片”。只用一句写换下来的那片鼓起来的样子。所选卖点可以先写我原来挑尿裤的考虑，不把看尿包写成发现功效或全篇统一的情绪转折。收尾回到开头那件生活小事。不要求提供图片，不写上传或实拍图。可以用第一人称写一段生活化的换片场景。不同稿件采用不同时间、地点或触发动作。其他功能一律不写，包括吸得均匀、有没有渗、裤子或皮肤湿不湿、吸湿后是否变形。尿包外观不能证明容量、时长、吸收速度或绝不漏。标题从正文里最想和别人讲的那一点取材，换片过程中的小插曲也可以成题。'+HF_AO_URINE_OBSERVATION:'',
     '成稿只呈现读者能看到的文案。不得出现资料不足、待确认、无活动无价格信息、审核或选题提示、提醒复核资料等工作备注。没有相应事实时直接省略。',
     ...(rule?.task==='横测 / 全家福'?['围绕给定的一种情境写三款。未明确给定时，以参考或背景中的主要情境为主。每款只写适合该情境的已确认卖点，不要求写全整套卖点。']:[]),
     '所选款式：'+type+'。'+(item?.family?'三款必须分别写清。可以按需求或决策推进，避免每篇都用三段品线清单。':'正文必须说明所选产品：'+hfDecemberProductLabel(product))+'。',
@@ -2588,6 +2608,7 @@ function hfDecemberSystem(config){
     ...(required.length?['每篇话题必带：'+required.join(' ')]:['小森林话题必带 #好奇 #好奇小森林 #'+type]),
     HF_AO_ONE_SCENE,
     HF_AO_PUBLISHED_BODY,
+    HF_AO_BODY_VOICE,
     hfAoPublishedStyle(),
     rule?.task==='后会友期热梗'?HF_AO_SHOW_WRITING_BRIEF:'',
     HQ_DEC_ORIGINALITY
@@ -2721,7 +2742,7 @@ function hfDecemberPointIssues(copy,product,point){
       continue;
     }
     for(const terms of row.checks){
-      const paraphrase=terms[0]==='能吸'?/(?:接|兜|装|吸)[^。！？\n]{0,9}(?:较大|更多|更大|大|多)[^。！？\n]{0,4}(?:尿量|尿液)|(?:大尿量|尿量大|尿量偏大)[^。！？\n]{0,18}(?:接|兜|吸)[^。！？\n]{0,6}(?:住|下|进去)/:terms[0]==='吸得快'?/(?:吸收|吸走|吸水|进芯)[^。！？\n]{0,9}(?:够不够快|速度|够快|很快|跟得上|赶得上|马上|迅速)|(?:很快|很及时|迅速|立刻)[^。！？\n]{0,6}(?:吸下|吸进|吸走|吸收)/:null;
+      const paraphrase=terms[0]==='能吸'?/(?:接|兜|装|吸)[^。！？\n]{0,9}(?:较大|更多|更大|大|多)[^。！？\n]{0,4}(?:尿量|尿液)|(?:大尿量|尿量大|尿量多|尿量偏大|尿量偏多|尿多)[^。！？\n]{0,18}(?:接|兜|吸)[^。！？\n]{0,6}(?:住|下|进去)/:terms[0]==='吸得快'?/(?:吸收|吸走|吸水|进芯)[^。！？\n]{0,9}(?:够不够快|速度|够快|很快|跟得上|赶得上|马上|迅速)|(?:很快|很及时|迅速|立刻)[^。！？\n]{0,6}(?:吸下|吸进|吸走|吸收)/:null;
       if(!terms.some(term=>productBody.includes(term))&&!paraphrase?.test(productBody))issues.push('正文没有明确体现'+(row.name||product)+'的'+terms[0]+'要点');
     }
   }
@@ -2781,7 +2802,7 @@ function hfAoHistoricalCommentIssue(comment){
 }
 function hfAoCommentNeedsReply(comment){
   const text=String(comment||'').trim();
-  return /[？?]|(?:吗|么)(?=$|[，。！、；\s])|难道|哪还(?:有|能|顾得上)|哪能|(?:谁懂|谁不|谁能不|还能不|怎么能不|准不准|好不好用|合不合适|漏不漏|勒不勒|要囤多少|该囤几|这不就是|有谁|有没有|是不是|想问|请问|求问|请教|求助|方便说|能说下|能不能|可不可以|能否|蹲个|求个)(?!结果)/.test(text)
+  return /[？?]|哪(?:里|儿|家)?买|怎么买|怎么用|用着怎么样|用着靠谱不|用起来靠谱不|(?:尿多|尿量大).{0,6}会不会|在哪买|在哪入|价位差多少|用了多久|(?:这款|小森林|好奇|腰贴|腰围|侧边)[^。！？]{0,12}(?:会不会|能不能|该怎么|怎么样|合适不)|比起来怎么样|(?:吗|么)(?=$|[，。！、；\s])|难道|哪还(?:有|能|顾得上)|哪能|(?:谁懂|谁不|谁能不|还能不|怎么能不|准不准|好不好用|合不合适|漏不漏|勒不勒|要囤多少|该囤几|这不就是|有谁|有没有|是不是|想问|请问|求问|请教|求助|方便说|能说下|能不能|可不可以|能否|蹲个|求个)(?!结果)/.test(text)
     || /(?:你(?:家|们)?|楼主|博主|大家|各位)[^。！？]{0,16}(?:怎么|咋|啥|哪|多少|多久|几(?:片|包|次|码|斤)|呢(?:$|[，。！、；\s]))/.test(text)
     || /^(?:怎么|咋|为啥|什么码|哪个|哪款|哪儿|几(?:码|斤|片)|多久|多少|要不要|会不会|用不用)(?!都|也|说呢)/.test(text);
 }
@@ -2792,37 +2813,118 @@ function hfAoCommentShowsInterest(comment){
   return target.test(comment)&&positive.test(comment)
     || /(?:想|打算|考虑|愿意|准备|可以买来|可以考虑|可以)[^。！？]{0,9}(?:试试|试一试|试用|试(?:下|一下|一包)|买一小包|买包|换成|换用|拿包试|入一包|用这款)|看(?:得|了|完)?[^。！？]{0,10}(?:有点心动|挺心动)|(?:有点|被)种草|(?:想|打算|考虑|愿意|准备)[^。！？]{0,9}(?:挑|选|买|试|带|备)[^。！？]{0,9}(?:这款|小森林|好奇)/.test(comment);
 }
-function hfAoUrineDelayClaim(text){return /(?:等|等到|等它)[^。！？\n]{0,12}(?:鼓|吸满|够沉)[^。！？\n]{0,10}(?:再换|才换)|(?:不用|不必|无需|没必要)[^。！？\n]{0,6}(?:频繁|勤)换|(?:不用|不必|无需)[^。！？\n]{0,8}(?:琢磨|纠结|管)[^。！？\n]{0,10}(?:何时|什么时候|时机)|(?:不用|不必|少|不急着|没必要)[^。！？\n]{0,8}(?:频繁|老|勤|提早|那么早)?换(?:片|尿裤|尿包|得勤|那么勤|那[么麽]频繁)|(?:晚|拖|缓|撑)[^。！？\n]{0,7}(?:会儿|一会|一阵|一阵子|半天|两小时)[^。！？\n]{0,7}(?:再换|也没事|也来得及|快|了|[。！？])|(?:把|改成|就)带[一二两三四五六\d]+片(?:就够|够了)|(?:难怪|所以|就算).{0,6}(?:娃|宝宝)没(?:闹|哭|蹭)|(?:等娃|等宝宝)[^。！？\n]{0,12}(?:扭|哭|闹)[^。！？\n]{0,10}(?:再|才)(?:处理|换)/.test(text);}
-function hfAoCommentClaimsExperience(comment){return /我(?:(?!想|打算|准备|考虑|愿意|计划|[。！？]).){0,14}(?:买过|回购|亲测|用过|在用|用了|换上|给娃用)|(?:身边|宝妈群|好几个|好多|不少)[^。！？]{0,11}(?:妈妈|宝妈|家长|朋友|人)[^。！？]{0,7}(?:都|也)?(?:在用|用过|回购)|(?:小森林|好奇|这款|这片)(?:[，,]|这款)?(?:用着|用下来|实测下来)(?:真|挺|还|很|省|顺|不|稳|确实)/.test(comment);}
+function hfAoCommentStage(comment){
+  if(/难道|谁懂|谁不|谁能不|谁会不|还用问|能不.{0,8}吗|还能不|怎么能不|这不就是|这还|哪能|哪还有/.test(comment))return '';
+  if(hfAoCommentNeedsReply(comment)){
+    if(/哪(?:儿|里|边|个渠道)?.{0,4}(?:买|入手)|哪家|在哪(?:买|入|下单)|价位差多少|(?:多少|什么)钱|便宜|划算|优惠|试用装|小包|购买|下单|怎么买|(?:用过|已经用|用了)(?:多少|几)(?:次|包)|(?:和|跟)(?:其他|别的|同类).{0,8}比/.test(comment))return '购买';
+    if(/怎么用|你们怎么|怎么换|怎么穿|会不会勒|腰贴.{0,7}(?:松|歪)|(?:尿多|尿量大).{0,8}会不会|用了多久|效果|吸得|比起来|对比|用过多少|用了几|用过几|漏不漏|勒不勒|尺码|面层|用着怎样|用着怎么样|用起来怎么样/.test(comment))return '深度兴趣';
+    if(/好用(?:吗|不|不啦)|好不好用|到底好用|踩雷|选得对不对|用着靠谱不|用起来靠谱不|(?:真的|看着)(?:靠谱吗|实用吗)|尿裤.{0,6}好用|(?:纸尿裤|拉拉裤|尿裤).{0,8}(?:挑|选)/.test(comment))return '泛兴趣';
+    return /好奇|小森林|这款|这片|尿裤|尿包/.test(comment)&&/怎么|什么|多少|多久|几次|哪个|哪一点|会不会|能不能|差别|怎样|怎么样/.test(comment)?'深度兴趣':'';
+  }
+  if(/(?:转给|转发|发给|分享给|把这篇发|把经验).{0,18}(?:朋友|家人|宝妈|姐妹|闺蜜|群|同事|我姐|我妹|表姐|表妹|队友|老公|伴侣)|(?:我平时|我家平时).{0,14}(?:换片|挑尿裤|带新片|带备用|出门前看)|(?:想|准备|得)(?:和|跟)[^。！？\n]{1,8}(?:聊聊|聊这事|说说|商量)[^。！？\n]{0,12}(?:怎么换|换片|尿裤|带娃|出门)/.test(comment))return '分享';
+  if(/购物车|(?:打算|准备|想|先|考虑).{0,9}(?:买|下单|比价|挑渠道|拿小包|入一包|囤)|(?:日常|开支|价格|小包).{0,9}(?:划算|入手|试试|预算)/.test(comment))return '购买';
+  if(/好奇|小森林|这款|这片|这包|小黑洞|尿裤|拉拉裤/.test(comment)&&/(?:想(?:看看|了解)|比较在意|更在意|最在意|想弄清|还想看看|想和.{0,6}比|用法)/.test(comment))return '深度兴趣';
+  const categoryConcern=/(?:尿裤|纸尿裤|拉拉裤).{0,15}(?:犯愁|挑得|看花眼|挑花眼|头都大|纠结|拿不准|找款|怕买错|最先看|先留意)/.test(comment);
+  return categoryConcern||/选纸尿裤[^。！？]{0,9}(?:头大|看不懂|挑不出)|挑尿裤[^。！？]{0,9}(?:什么最|啥最|不知道看|懵了)/.test(comment)||/换片.{0,10}(?:麻烦|犯愁|超烦|手忙脚乱|怕)/.test(comment)||/(?:好奇|小森林|这款|这片|这包|纸尿裤|尿裤|拉拉裤|小包装)/.test(comment)&&hfAoCommentShowsInterest(comment)?'泛兴趣':'';
+}
+function hfAoCommentsOverlap(first,second){
+  const genericShare=line=>/(?:转给|发给).{0,13}(?:闺蜜|朋友|姐妹|我姐|我妹|表姐|表妹|宝妈|妈妈群)/.test(line)&&!/(?:因为|省得|约了|正要|打算一起|正好要|想讨论|打算问|想问|能不能|怎么|会不会)/.test(line);
+  const trialPack=line=>/(?:小包|试用装).{0,12}(?:试试|试下|看看)|(?:试试|试下).{0,10}(?:小包|试用装)/.test(line)&&!/(?:尺码|码数|夜用|出门|送人)/.test(line);
+  const buyingChannel=line=>/(?:在哪(?:儿|里)?(?:买|入)|哪里(?:入|买)|哪(?:里|儿|家)?买).{0,18}/.test(line)&&!/(?:优惠|价格|比价|大促|运费|小包|试用装)/.test(line);
+  return buyingChannel(first)&&buyingChannel(second)
+    || genericShare(first)&&genericShare(second)
+    || hfAoCommentConcern(first)==='担心漏尿'&&hfAoCommentConcern(second)==='担心漏尿'&&HF_AO_COMMENT_SCENES[0][1].test(first)&&HF_AO_COMMENT_SCENES[0][1].test(second)
+    || trialPack(first)&&trialPack(second)
+    || hfHasSharedRun(first,second,8)&&hfGramScore(first,second,3)>=.38;
+}
+function hfAoCommentHasInvalidQuestion(comment){
+  return hfAoCommentNeedsReply(comment)&&!hfAoCommentStage(comment);
+}
+function hfAoMissingCommentStage(drafts){
+  if(drafts.length<2)return '';
+  const covered=new Set(drafts.flatMap(copy=>hfCommentLines(copy).map(hfAoCommentStage)));
+  return HF_AO_COMMENT_STAGES.find(stage=>!covered.has(stage))||'';
+}
+function hfAoCommentPlan(index){
+  const omittedStage=['分享','泛兴趣','深度兴趣','购买'][index%HF_AO_COMMENT_STAGES.length];
+  return HF_AO_COMMENT_STAGES.filter(stage=>stage!==omittedStage).join('、');
+}
+function hfAoUrineDelayClaim(text){return /(?:憋着|硬等)[^。！？\n]{0,8}(?:尿包|鼓满|吸满)|(?:换早了(?:会|就)?浪费|(?:不必|不用|无需)[^。！？\n]{0,8}(?:纠结|琢磨)[^。！？\n]{0,7}(?:掐点换|换早换晚))|(?:夜里|夜用|晚上|半夜)[^。！？\n]{0,10}(?:不用|不必|无需)[^。！？\n]{0,10}(?:频繁起身|老起来|起夜|换片)|(?:等|等到|等它)[^。！？\n]{0,12}(?:鼓|吸满|够沉)[^。！？\n]{0,10}(?:再换|才换)|(?:不用|不必|无需|没必要)[^。！？\n]{0,6}(?:频繁|勤)换|(?:不用|不必|无需)[^。！？\n]{0,7}(?:总)?惦记着换|(?:不用|不必|无需)[^。！？\n]{0,8}(?:琢磨|纠结|管|盯着|惦记|想着)[^。！？\n]{0,10}(?:何时|什么时候|时机|着换|换片)|(?:不用|不必|少|不急着|没必要)[^。！？\n]{0,8}(?:频繁|老|勤|提早|那么早)?换(?:片|尿裤|尿包|得勤|那么勤|那[么麽]频繁)|(?:晚|拖|缓|撑)[^。！？\n]{0,7}(?:会儿|一会|一阵|一阵子|半天|两小时)[^。！？\n]{0,7}(?:再换|也没事|也来得及|快|了|[。！？])|(?:晚|拖|缓|撑)(?:个|上|了)?(?:一|两|二|三|四|五|六|七|八|九|十|几|\d){1,3}(?:来|多)?分钟[^。！？\n]{0,7}(?:也不慌|也行|不用急|照常|没事|再换|才换)|(?:把|改成|就)带[一二两三四五六\d]+片(?:就够|够了)|(?:难怪|所以|就算).{0,6}(?:娃|宝宝)没(?:闹|哭|蹭)|(?:等娃|等宝宝)[^。！？\n]{0,12}(?:扭|哭|闹)[^。！？\n]{0,10}(?:再|才)(?:处理|换)/.test(text);}
+function hfAoCommentClaimsExperience(comment){return /(?:附上|附图|贴一张|发一张|刚拍了|图里是).{0,10}(?:我家|亲测|我拍|照片|图|尿包)|(?:已经|刚刚|昨天|又)(?:下单|复购|回购)|(?:我(?:们)?家|我给娃|我家娃)(?:也|一直|平时|通常|现在|就|都)?(?:在)?用(?:的)?[^。！？]{0,4}(?:小森林|好奇|这款|小黑洞)|我(?:(?!想|打算|准备|考虑|愿意|计划|[。！？]).){0,14}(?:买过|回购|亲测|用过|在用|用了|换上|给娃用)|(?:身边|宝妈群|好几个|好多|不少)[^。！？]{0,11}(?:妈妈|宝妈|家长|朋友|人)[^。！？]{0,7}(?:都|也)?(?:在用|用过|回购)|(?:小森林|好奇|这款|这片)(?:[，,]|这款)?(?:用着|用下来|实测下来)(?:真|挺|还|很|省|顺|不|稳|确实)/.test(comment);}
+const HF_AO_COMMENT_SCENES=[
+  ['夜间照护',/夜里|夜用|夜间|半夜|夜醒|睡前|晚上|后半夜|整宿|整晚|夜尿/],
+  ['侧睡',/侧睡|侧身睡|侧躺/],
+  ['换片时扭动',/(?:娃|宝宝|孩子)[^。！？\n]{0,8}(?:扭得|扭来扭去|乱扭|踢腿|乱蹬|乱动)|(?:换片|换尿裤)[^。！？\n]{0,7}(?:总翻车|乱扭|总扭)/],
+  ['外出换片',/出门|外出|路上|母婴室|遛娃|推车/],
+  ['带娃分工',/搭手|接手换片|换片分工|轮流换|娃爸(?:来|帮|接)|队友(?:来|帮|接)/],
+  ['促销和赠品',/满减|领券|赠品|赠送|满赠|直播间秒杀/]
+];
+function hfAoCommentConcern(line){
+  if(/漏|湿床单|换床单|兜不住|接不住|渗出去/.test(line))return '担心漏尿';
+  if(/哪(?:里|儿|家)?买|哪里入|在哪(?:儿|里)?(?:买|入|下单)|哪.{0,4}渠道|去哪(?:买|入)|哪.{0,7}(?:渠道稳|渠道靠谱)/.test(line))return '购买渠道';
+  if(/小包|试用装|入一包|买一包|先试/.test(line)&&/试|合适|试试看/.test(line))return '小包装试用';
+  return '';
+}
+function hfAoCommentContextIssue(line,body){
+  const mismatched=HF_AO_COMMENT_SCENES.find(([,pattern])=>pattern.test(line)&&!pattern.test(body));
+  if(mismatched)return '互动参考加入正文没提的'+mismatched[0]+'，请接正文已有的细节';
+  if(/侧边|防漏|漏尿|侧漏/.test(line)&&!/侧边|防漏|漏尿|侧漏|漏出来|防侧漏/.test(body))return '互动参考没有正文依据，请从本篇实际提到的选款理由或使用场景接话';
+  if(hfAoCommentConcern(line)==='购买渠道'&&!/预算|花费|价格|开销|用量|囤货|补货|价格|划算|小包|试用|尺码|码数|吸尿|吸量|侧边|防漏|夜里|夜用|穿脱|出门|线上|线下|门店|母婴店/.test(line))return '互动参考只问在哪里买，补上与正文有关的购买理由';
+  if(/预算|价位|单片价|单包价|花费|开销/.test(line)&&!/预算|价位|价格|花费|开支|开销|单片价|单包价|划算|性价比|比价/.test(body))return '互动参考把话题转到正文没有讨论的预算，请接本篇真实选择';
+  return '';
+}
 function hfAoCommentAngleIssues(copy){
   const comments=hfCommentLines(copy);
   if(comments.length!==3)return ['评论必须正好三条'];
-  if(comments.some(hfAoCommentNeedsReply))return ['互动参考含提问或反问，请改成无需回复的陈述句'];
+  const actualBody=hfDraftBody(copy);
+  const concerns=comments.map(hfAoCommentConcern).filter(Boolean);
+  const repeatedConcern=concerns.find((concern,index)=>concerns.indexOf(concern)!==index);
+  if(repeatedConcern)return ['互动参考重复围绕'+repeatedConcern+'，请保留一条，其他条回应正文里不同的考虑'];
+  const relatedIssues=comments.flatMap(line=>{
+    const issue=hfAoCommentContextIssue(line,actualBody);
+    return issue?[issue+'。位置：'+line]:[];
+  });
+  if(relatedIssues.length)return relatedIssues;
+  if(comments.some(hfAoCommentHasInvalidQuestion))return ['互动参考含反问或没有明确信息需求的问题'];
+  if(comments.some(comment=>/[？?].+[？?]|(?:怎么样|咋样|怎样|好不好用|用着行不行|牢吗|软吗|多吗|大吗)[^。！？]{0,13}(?:会不会|能不能|要不要)|(?:哪买|哪里买|在哪入)[^。！？]{0,13}(?:怎么选|怎么用|会不会)/.test(comment)))return ['互动参考每条只问一件事，保留这个阶段最关心的问题'];
   if(comments.some(hfAoUrineDelayClaim))return ['互动参考不能暗示用了尿裤可以少换或推迟换片，请表达个人印象或试用意愿'];
   if(comments.some(comment=>/^(?:看完(?:这篇|文章|笔记)|读到这里|看到你(?:说|写|提到)|这(?:段|一幕|个细节|个处理)|作为(?:家长|宝妈|读者))|(?:真的很真实|很有共鸣|很有参考价值|画面感很强|换片工具|育儿安排很到位|引起共鸣|显得很贴心|体现了|可见作者)/.test(comment)))return ['互动参考像点评或复述，请写宝妈会顺口说的一件小事'];
   const openings=comments.map(comment=>hqHistoryNormalize(comment).match(/^(?:我家(?:也|就|总)?|我也(?:总|是)?|真的(?:是)?|这也太)/)?.[0]||'');
   if(new Set(openings.filter(Boolean)).size<openings.filter(Boolean).length||openings.filter(opening=>opening.startsWith('我家')).length>1||
     comments.filter(comment=>/趁(?:着)?(?:娃|宝宝|孩子)[^。！？]{0,5}睡/.test(comment)).length>1)return ['互动参考起手或感受重复，换成不同的日常动作或反应'];
   const topics=[/面层|贴肤|贴皮肤|内层|摸|手感|低敏/,/能兜|能装|能吸|吸收|兜尿|尿量|尿包鼓|鼓鼓|尿包.{0,8}(?:侧边|鼓度|兜住)|捏.{0,6}尿包/];
+  if(comments.filter(comment=>/(?:试试这款|试下这款|试一试这款)/.test(comment)&&/^(?:刚好|最近|下次|回头|想|打算|考虑|准备)/.test(comment)&&!/(?:因为|就怕|主要|出门|预算|闹|侧边|接尿|兜尿)/.test(comment)).length>1)return ['互动参考有两条都只说换款想试，请把其中一条换成不同的具体认可理由'];
   if(comments.filter(comment=>/多(?:备|带|塞|拿)|怕不够用|差点不够/.test(comment)).length>1)return ['互动参考两条都在说多带备用片，换一个相邻话题'];
   if(comments.filter(comment=>/囤|买错|补货/.test(comment)&&/浪费|闲置|放着|占地方|用不完/.test(comment)).length>1)return ['互动参考重复说囤货闲置，请换一个回应角度'];
   if(topics.some(topic=>comments.every(comment=>topic.test(comment))))return ['互动参考角度过近，请换一个家长会自然想到的话题'];
   if(comments.some(comment=>/(?:我也|我上次|我当时|我也刚好|我看)[^。！？]{0,10}(?:雪山那段|那段雪山|那段合唱|那段删好友)[^。！？]{0,12}(?:也没看完|也停了|也暂停)|(?:雪山那段|那段合唱).{0,12}(?:被喊去|刚好赶上)/.test(comment)))return ['互动参考把读者写成刚好经历同一小段节目和同一次打断，请用普通生活感受接话'];
   if(comments.some(hfAoHistoricalCommentIssue))return ['互动参考与历史评论用词相近，请换个说法和回应角度'];
-  const body=hqHistoryNormalize(hfDraftBody(copy));
+  const body=hqHistoryNormalize(actualBody);
   if(comments.some(comment=>{const text=hqHistoryNormalize(comment);return text.length>=9&&body.includes(text)||hfHasSharedRun(text,body,Math.max(10,Math.ceil(text.length*.7)));}))return ['互动参考在复述正文，请写一条自己的反应或相邻的日常感受'];
   if(comments.some(comment=>/低敏(?:款|面层)|不起红印|不刺激|有没有香精|旗舰店|点击链接|认准|官方(?:旗舰|承诺|推荐)|值得(?:入手|囤|买)|闭眼(?:入|冲|买)|强烈(?:推荐|安利)|真的香|性价比|放心选|已经下单|求链接|蹲链接|直接(?:下单|买它)|感谢(?:您的|你的|关注|支持)|品质有保障|带娃神器/.test(comment)))return ['互动参考带品牌宣传、导购或客服口吻，请改成普通读者接话'];
   if(comments.some(comment=>/感谢你的真实分享|期待大家分享更多/.test(comment)))return ['互动参考请用口语简短接话'];
   if(comments.some(comment=>/^(?:同款|蹲蹲|加一|\+1|我家也是|我也有)[啦吧呀呢哦哈。！!~～\s]*$|找[^。！？\n]{0,12}(?:宝妈|邻居)[^。！？\n]{0,7}匀|之前带娃[^。！？\n]{0,14}(?:缺片|没带)/.test(comment)))return ['互动参考避免空洞附和或虚构亲历，换一句自然反应'];
   if(comments.some(hfAoCommentClaimsExperience))return ['评论参考不能冒充真实用户或声称用过产品'];
-  if(!comments.every(hfAoCommentShowsInterest))return ['互动参考每条都要自然认可文中的产品，或表达想试试；用不同口语角度写，不作功效承诺'];
+  const stages=comments.map(hfAoCommentStage);
+  if(stages.some(stage=>!stage))return ['互动参考要能看出是在了解品类、深问产品、考虑购买还是交流分享'];
+  if(new Set(stages).size!==3)return ['互动参考三条要来自不同决策阶段，请分别写品类兴趣、产品深问、购买考虑或分享中的三种'];
   return [];
 }
 function hfAoAllowUrineShowBlend(config){
   const human=[config.requirementText,config.writerFeedback].filter(Boolean).join('\n');
   return human.split(/\n|[。；]/).some(line=>/尿包/.test(line)&&/后会友期/.test(line)&&/结合|融合|联动|同时|两者|一起|[+＋]/.test(line)&&!/(?:不(?:要|能|可)|禁止|避免).{0,12}(?:结合|融合|联动|同时|一起|后会友期|尿包)/.test(line));
 }
+const HF_AO_PLAYFUL_TITLE='本篇是本批唯一的轻玩梗标题。把正文已有的一个纠结或小反差写成顺口的自嘲、轻双关或拟人，一眼能看出在讲这篇里的事。自己造句，不照搬热搜原话，不编产品效果或经历。';
+function hfAoBatchTitleHook(index,count,offset){
+  if(count<2)return '';
+  return (count>=3&&index===1?HF_AO_PLAYFUL_TITLE:'用日常口语，不套网络梗。')+' '+HF_AO_TITLE_HOOKS[(index+offset)%HF_AO_TITLE_HOOKS.length];
+}
+function hfAoPlayfulTitle(title){
+  return /撤回(?:一个|一声|一次|刚才|前)|申请.{0,5}(?:暂停|重来|投降|撤回)|主打一个|（(?:手动|已|被)[^）]{1,8}）|(?:换片|尿裤)版.{2,6}挑战/.test(title);
+}
 function hfAoTitleStructure(title){
+  if(/^(?:选|挑)(?:纸)?尿裤(?:先|就)(?:看|盯|挑).{0,5}能装/.test(title))return '选尿裤先看能装';
+  if(/^(?:[^，、：：\s]{0,9})(?:换片|换尿裤|换尿布)[\s，、：—]+.{2,}/.test(title))return '先报换片场景再接一句';
   if(/^(?:原本|本来|原来|以为).{0,14}(?:结果|没想到|后来|还是|反倒|原来)|(?:本来|原本)以为/.test(title))return '预期反转';
   if(/.{2,}(?:才发现|才发觉|才知道|才看出来|才注意到|才意识到|没想到)/.test(title))return '做完才发现';
   if(/(?:^先|[，,]先|先给|先把).{1,12}(?:再|后(?:去|来|给))/.test(title))return '先后动作';
@@ -2830,21 +2932,64 @@ function hfAoTitleStructure(title){
   if(/^(?:给(?:娃|宝宝))?换(?:片|尿裤|尿包)(?:时|的时候)?(?:顺手|随手|摸|一看|低头|一瞅|掂)/.test(title))return '换片动作起手';
   return '';
 }
+function hfAoUrineUnselectedOutcome(text){
+  return /(?:表层|外层|整片|尿包)[^。！？\n]{0,12}(?:没乱塌|没塌|没变形|不塌|不变形|没散架|还规整|也规整|软塌|不规整)|(?:没|没有|不)漏得[^。！？\n]{0,7}(?:床上|床单|到处)/.test(text);
+}
+function hfAoUrineCommentOutOfScope(line){
+  return hfAoUrineUnselectedOutcome(line)||/(?:侧躺|侧睡)[^。！？\n]{0,14}(?:漏|往(?:边|旁)|跑)|(?:夜用|晚上|一整夜|一整晚|一晚上)[^。！？\n]{0,16}(?:够不够|能撑|用多久|(?:换|更换)几次|(?:兜|吸)住几次)|撑得住[^。！？\n]{0,8}(?:一整集|一整晚|一晚上)/.test(line)||/(?:会不会|容不容易|容易不容易)[^。！？\n]{0,7}(?:闷|移位|跑偏|湿屁屁|湿(?:乎乎|呀|啊|么|吗|[？?。]|$)|太沉|坠得慌|往下坠|往外鼓|变歪|歪掉|硌(?:腿|宝宝腿)|起坨|结团|开(?:腰贴|缝)|潮乎乎|潮湿|潮(?:啊|呀|呢|吗|[？?。]|$)|(?:往外|向外)?渗|漏(?:出来|一床|尿|了|啊|呀|吗|[？?。]|$)|弄得到处是)|吸尿速度|吸尿快不快|吸量怎么样/.test(line)
+    || /(?:夜用|夜里|晚上|过夜)[^。！？\n]{0,12}(?:能不能|能兜|兜不兜|兜住|用着行)|(?:吸|装|兜)(?:得|进)?(?:住)?[^。！？\n]{0,6}(?:几次|多少)(?:次|回)?(?:尿|毫升)|(?:形状|鼓包)[^。！？\n]{0,10}(?:变歪|硌腿)|(?:怕闷|闷(?:小)?屁(?:屁|股))[^。！？\n]{0,14}(?:这款|会不会|能不能)|趴着[^。！？\n]{0,10}换[^。！？\n]{0,10}(?:怎么|怎样|怎么捋)|(?:硌|磨)[^。！？\n]{0,8}(?:腿|肚子)/.test(line);
+}
+function hfAoShortenProductLead(copy,product){
+  const start=copy.indexOf('正文：');
+  const productIndex=copy.indexOf(hfDecemberProductLabel(product),start+3);
+  if(start<0||productIndex<0)return copy;
+  const original=copy.slice(start+3,productIndex);
+  const shorter=original.replace(/(?:余光)?(?:瞥见|扫见)/g,'看见')
+    .replace(/刚收的(?:干)?衣服/g,'衣服')
+    .replace(/把叠了?一半的(?:衣服|[TＴ]恤|小外套)(?:摞|搁|放)(?:到|在)?一边/g,'放下衣服');
+  return copy.slice(0,start+3)+shorter+copy.slice(productIndex);
+}
+function hfAoUrineInfersCause(text){
+  const childCue='(?:蹬腿|扭(?:身|来扭去)?|坐不住|扯(?:裤边|裤腰)|哭|闹|醒)';
+  const inferred='(?:原来是|果然是|就是|准是|肯定是|知道是|就知道|估计是|估摸(?:着|是)?|八成|说明)';
+  const supposedCause='(?:尿包.{0,5}(?:鼓|沉|满)|尿湿|醒前.{0,4}闹|该换片)';
+  return new RegExp(childCue+'[^。！？\n]{0,16}'+inferred+'[^。！？\n]{0,8}'+supposedCause).test(text)
+    || /(?:尿包|旧片)[^。！？\n]{0,12}(?:鼓|沉|满)[^。！？\n]{0,16}[，。！？、\s]*(?:难怪|怪不得|所以)[^。！？\n]{0,10}(?:蹭腿|蹬腿|哭|闹|坐不住|扯裤|扭)/.test(text);
+}
+function hfAoChecklistTitle(title){
+  const clean=hqHistoryNormalize(title);
+  const shopping=/(?:选|挑|买|筛|换)(?:.{0,6})(?:纸尿裤|尿不湿|尿裤|拉拉裤|夜用款|小黑洞)/;
+  const instruction=/(?:先|得先|就先|优先|只|就|关键|主要)(?:把|从)?(?:看|盯|卡|捏|摸|比|筛|挑|选|算|试|查|考虑|留意|认准)|(?:再看|再比|第一看|排第一)/;
+  return (shopping.test(clean)||/^(?:夜用|日用|宝宝|新生儿|胖娃)?(?:纸尿裤|尿不湿|尿裤|拉拉裤)/.test(clean))&&instruction.test(clean)
+    ||/^(?:给娃|给宝宝|我)(?:只|先)?(?:看|盯|卡|捏|摸|比|筛|查)(?:吸量|吸尿|吸收|侧边|防漏|预算|单片价|性价比)[^。！？]{0,10}(?:再|才|就)(?:看|选|买|定|确定|下单)/.test(clean)
+    ||/^(?:先|只)(?:看|盯|卡|捏|摸|比|筛|查)(?:吸量|吸尿|吸收|侧边|防漏|预算|单片价|性价比)[^。！？]{0,10}(?:再|才|就)(?:看|选|买|定|确定|下单)/.test(clean);
+}
 function hfAoTitleContentIssue(copy,config={}){
   const title=hqHistoryTitle(copy),body=hqHistoryNormalize(hfDraftBody(copy));
   const core=hqHistoryNormalize(title).replace(/(?:大一|大)码/g,'下一码').replace(/(?:好奇小森林|纸尿裤|拉拉裤|尿不湿|尿包|小森林|给娃|给宝宝|带娃|宝宝|好奇|我家|我给|我就|换片|换了|换个|这次|今天|分享|日常|记录|之前|后来|之后|其实)+/g,'').replace(/^(?:把|换|拿|备|用|买|给|的|在|了)+/,'');
   if(!title)return '标题缺失，请从正文的具体结果拟题';
-  if(config.rule?.task==='尿包种草'&&hfAoUrineDelayClaim(title))return '标题把尿包吸后的样子写成延后换片的依据，请从本次实际动作拟题';
+  if(hfAoChecklistTitle(title))return '标题禁止用选尿裤先看、先卡预算、只盯卖点等选购提纲，请取正文里当时的纠结、反应或小反差';
+  if(config.rule?.task==='尿包种草'&&!/尿包|换(?:片|尿裤|纸尿裤|拉拉裤|尿布)|换.{0,3}(?:新片|尿裤)/.test(title))return '标题未体现尿包或换片场景';
+  if(config.rule?.task==='尿包种草'&&(hfAoUrineInfersCause(title)||/(?:把尿包换(?:稳妥|好)|换尿包(?:了|啦|呢|吧|时|的时候|$))/.test(title)))return '标题把孩子反应和尿包外观写成了因果，或把尿包写成换上的东西，请按正文实际发生的事拟题';
+  if(config.rule?.task==='尿包种草'&&/(?:换片|换尿裤)[^。！？\n]{0,8}(?:才|就|才能)(?:坐得住|睡踏实|睡得好|不哭|不闹)|(?:吸尿稳|能吸|能兜)[^。！？\n]{0,8}(?:没糟心|换得省心|不用急|少折腾)/.test(title))return '标题把换片写成孩子行为或睡眠的保证，请用正文实际发生的动作或反应';
+  if(config.rule?.task==='尿包种草'&&hfAoUrineUnselectedOutcome(title))return '标题加入了本篇未选的形状保持或防漏表现，请用实际换片细节拟题';
+  if(config.rule?.task==='尿包种草'&&(hfAoUrineDelayClaim(title)||/(?:不用|不必)[^。！？\n]{0,6}盯时间/.test(title)))return '标题把尿包吸后的样子写成延后换片的依据，请从本次实际动作拟题';
+  const observedAction=title.match(/(?:摸|捏|掂|闻|拍)[^。！？]{0,7}(?:侧边|面层|尿包|旧片)/)?.[0]?.[0];
+  if(observedAction&&!body.includes(observedAction))return '标题把观察改成了正文没有做过的动作，请按原文写';
+  if(/^(?:摘|取)旧尿包|^(?:按点|掐点)换片.{0,12}(?:攒着|不攒|能装)|接过来新片|^估点换|晨片|(?:看|瞅|注意|留意).{0,8}(?:尿包|旧片)的状态$|^晨起换|^(?:换片|更换纸尿裤|更换尿布).{0,6}(?:固定流程|常规操作|实际情况)/.test(title))return '标题像护理记录，请用正文有依据的一句口语反应或选择';
   if(Array.from(title).length>18||title.includes('好奇'))return '标题需18字以内，并使用自然类目词';
-  if(/^(?:理出门包|做纸尿裤安排|落实换片|处理纸尿裤安排)|(?:娃|宝宝)潮了|先顾娃(?:去)?换片|(?:换片|尿包|纸尿裤|拉拉裤).{0,4}(?:使用|操作|护理|处理|实用|选购)(?:记录|安排|观察|流程|要点|说明)|(?:更换|更替|选购|护理).{1,10}(?:记录|过程|安排|流程|体验)$/.test(title))return '标题有提纲或说明书腔，请换成正文所写的本人反应、决定或具体动作';
+  if(/^(?:理出门包|做纸尿裤安排|落实换片|处理纸尿裤安排)|(?:娃|宝宝)潮了|先顾娃(?:去)?换片|(?:换片|尿包|纸尿裤|拉拉裤).{0,4}(?:使用|操作|护理|处理|实用|选购)(?:记录|安排|观察|流程|要点|说明)|(?:更换|更替|选购|护理).{1,10}(?:记录|过程|安排|流程|体验)$|(?:先看|只看|只盯|卡)(?:着)?(?:这)?[两三四几二23](?:个|项|样)?(?:点|标准|要点|实在点|事)$/.test(title))return '标题有提纲或说明书腔，请换成正文所写的本人反应、决定或具体动作';
   if(/换好(?:了)?的.{0,5}(?:尿裤|尿不湿|尿布|纸尿裤).{0,5}(?:丢|扔)/.test(title))return '标题把换上的新片写成了要丢掉的旧片，请按正文校正';
-  if(core.length<3||/^(?:给(?:娃|宝宝))?(?:换|买|备|囤|挑)(?:了)?(?:纸尿裤|拉拉裤|尿不湿)$/.test(title))return '标题太泛，请点出本篇独有的动作或结果';
+  if(core.length<3||/^(?:(?:换下来的?|旧)?尿包鼓(?:鼓的|起来了|得.{1,9}))$|^(?:估摸着|觉得|好像)(?:该|要|得)换片了?$/.test(title)||/^(?:忽然|突然|这才)?想起(?:该|得|要)(?:给娃|给宝宝)?换片$/.test(title)||/^(?:给(?:娃|宝宝))?(?:换|买|备|囤|挑)(?:了)?(?:纸尿裤|拉拉裤|尿不湿)$/.test(title))return '标题太泛，请点出本篇独有的动作或结果';
   if(/(?:丢|扔|倒)[^。！？]{0,10}(?:垃圾[桶筒]|湿垃圾|干垃圾)|(?:垃圾[桶筒]|湿垃圾|干垃圾)[^。！？]{0,5}(?:丢|扔)/.test(title)&&!/垃圾分类|怎么扔|垃圾桶满|垃圾桶不够/.test(body))return '标题只写了丢弃收尾，请提炼正文真正要讲的事情';
   const details=[...title.matchAll(/\d+(?:包|片|次|站|天|码)|(?:[一二两三四五六七八九十]+)(?:包|片|次|站|天|码)|挂袋|收纳格|床头柜|爬爬垫|隔尿垫|后备箱|玄关|阳台|退货|下单/g)].map(match=>hqHistoryNormalize(match[0]));
   if(/后会[友有]期|追(?:剧|综艺)|看节目|刷综艺|投票/.test(title)&&!/纸尿裤|拉拉裤|换(?:尿布|尿裤|片)|尿包|备片|存货|补货|换码|包外层|手边|床头柜/.test(title))return '标题把节目当成主线，请落回正文的育儿动作或产品安排';
   if(config.rule?.task==='后会友期热梗'&&/旧友|老友|友情|嘉宾|剧情|综艺梗|(?:看|追)雪山(?:聊天|谈心)/.test(title))return '标题应写本篇的育儿动作或纸尿裤安排，别用节目人物和剧情作主语';
   if(details.some(detail=>!body.includes(detail)))return '标题出现正文没有写到的数量、物件或结果';
-  if(!Array.from({length:core.length-2},(_,index)=>core.slice(index,index+3)).some(part=>body.includes(part))&&new Set(Array.from({length:core.length-1},(_,index)=>core.slice(index,index+2)).filter(part=>body.includes(part))).size<2)return '标题缺少正文里的具体依据，请选用正文实际写到的细节';
+  const anchors=[/(?:搭把手|搭手|帮(?:我)?递|递(?:了|过|来|片|新片)|分工)/,/(?:找.{0,5}新片|包里.{0,5}空|忘带|落在|忘装|没放跟前)/];
+  const reactions=[/(?:没那么慌|稳下来|松了?口气|缓了?(?:一点|点)|没那么手忙脚乱)/,/(?:拿错|想错了|没想到|反倒|居然)/];
+  const groundedReaction=anchors.some(pattern=>pattern.test(title)&&pattern.test(body))&&reactions.some(pattern=>pattern.test(title)&&pattern.test(body));
+  if(!groundedReaction&&!Array.from({length:core.length-2},(_,index)=>core.slice(index,index+3)).some(part=>body.includes(part))&&new Set(Array.from({length:core.length-1},(_,index)=>core.slice(index,index+2)).filter(part=>body.includes(part))).size<2)return '标题缺少正文里的具体依据，请选用正文实际写到的细节';
   return '';
 }
 function hfDecemberDraftIssues(copy,config,reference=''){
@@ -2857,12 +3002,19 @@ function hfDecemberDraftIssues(copy,config,reference=''){
   if(titleIssue)issues.push(titleIssue);
   if(/(?:闭眼(?:入|囤|冲)|强烈(?:推荐|安利)|入手不亏|带娃神器|宝妈(?:必备|必入)|育儿(?:刚需|神器)|轻松搞定|一站式解决|为宝宝(?:保驾护航|提供.{0,8}呵护)|值得(?:每个家庭|所有宝妈)|给宝宝更好的呵护|带来.{0,10}的呵护|是一款值得|(?:选它|选这款)就是认准)/.test(body))issues.push('正文：有导购号召或品牌宣传腔，写回当时自己看到什么、怎么想或怎么做');
   if(/(?:把|将)[^。！？\n]{0,8}换好(?:了)?的[^。！？\n]{0,6}(?:尿裤|尿不湿|尿布|纸尿裤)[^。！？\n]{0,8}(?:扔|丢)|(?:摸|看)了一下[^。！？\n]{0,14}(?:肯定|准是|就知道)[^。！？\n]{0,8}(?:泛红|过敏|哭闹原因)/.test(body))issues.push('正文的动作或判断不符合日常顺序，请分清换上和换下的用品，只描述当时看得见的情况');
-  if(/按(?:日常)?照护(?:的点|安排|需求)|被尿意[^。！？]{0,6}(?:蹭|弄)醒|按(?:日常|既定|原定)流程/.test(body))issues.push('正文：动作或用词不像日常分享，只写眼前真实能看到的事，避免照护术语和猜测娃醒来的原因');
+  if(/按(?:日常)?照护(?:的点|安排|需求)|被尿意[^。！？]{0,6}(?:蹭|弄)醒|晨片|按(?:日常|既定|原定|平时的)流程|(?:正常|平时的)频次|固定频次|(?:换片|换尿裤)[^。！？]{0,8}(?:固定流程|常规操作)/.test(body))issues.push('正文：动作或用词不像日常分享，只写眼前真实能看到的事，避免照护术语和猜测娃醒来的原因');
   if(/(?:娃|宝宝)(?:的)?身下潮了/.test(body))issues.push('正文的潮湿位置含糊，只写能确认的现象，避免猜测原因');
   if(/(?:凑着|借着|迎着|就着)[^。！？\n]{0,13}(?:晨光|光线|光亮|透进来的光)|窗帘[^。！？\n]{0,9}(?:晨光|透进.{0,3}光)|指尖(?:刚|先|轻轻|顺手)?(?:碰到|扫过|触到|掠过)[^。！？\n]{0,12}(?:那片|尿裤|纸尿裤|湿纸巾|腰贴)/.test(body))issues.push('正文开头有镜头式描写，删掉无关光线和指尖动作，直接写本次换片、使用观察或决定');
   if(/(?:时的|里的|拆包|换片|选购|日常).{0,4}(?:小发现|小细节|小疑问|小留意|小决定)$|^(?:回消息|聊天|换片|囤货|带娃)(?:时|的时候|才)?(?:顺嘴|随口)?(?:用|接|玩)(?:起|了|到)?(?:个|这个|那个)?梗$|^(?:朋友|旧友|闺蜜)突然发来消息$/.test(title))issues.push('标题太泛，请从正文里选一件具体的事或一句实际说过的话');
   if(/(?:把|将)[^。！？\n]{0,10}(?:空包装|空袋|空盒)[^。！？\n]{0,10}(?:丢|扔|加|塞|放)[^。！？\n]{0,5}购物车[^。！？\n]{0,6}(?:凑单|凑满减|付款)|合上书单/.test(body))issues.push('正文把实体包装写成可以在网络购物车凑单，或把页面写成书单，请核对动作和对象');
   if(/(?:指尖|指腹|视线).{0,7}(?:搭在|落在|蹭到|扫过|碰到).{0,16}(?:包装|纸尿裤|拉拉裤|腰贴)|盯着[^。！？\n]{0,12}(?:尿裤|包装)[^。！？\n]{0,8}(?:愣了|怔了|愣住)|打印.{0,9}(?:综艺|观众讨论|节目).{0,5}截图/.test(body))issues.push('正文有刻意编排的镜头动作，请换成解释事情为什么发生的日常表达');
+  if(point?.key==='absorb_leak_value'){
+    const extra=/(?:面层柔软|手感软|站着.{0,5}穿脱.{0,5}(?:省事|方便)|透气|低敏|速干|干爽|不闷|不勒)/;
+    const withoutName=text=>text.replace(/好奇速干小黑洞(?:拉拉裤|纸尿裤)?|速干小黑洞/g,'');
+    if(/(?:不怕|再怎么|都能)[^。！？]{0,13}(?:漏出来|外漏|侧漏|漏尿|蹭脏|弄湿)|不怕[^。！？]{0,12}漏/.test(body))issues.push('正文：请只写防漏侧边和选款时的考虑，不能承诺活动时不会漏');
+    if(extra.test(withoutName(body)))issues.push('正文：只写所选的吸收、防漏和日常预算，删去未选特点');
+    if(hfCommentLines(copy).some(comment=>extra.test(withoutName(comment))))issues.push('互动参考含未选卖点，请沿用所选范围或只写试用意愿');
+  }
   if(point?.manual&&!noPoint){
     const allowed=new Set(point.checks.map(terms=>terms[0]));
     const strict=hfDecemberPoint(product,point.key)?.checks||[];
@@ -2895,6 +3047,9 @@ function hfDecemberDraftIssues(copy,config,reference=''){
     if(/黑金帮|一级帮|山茶花|皇室/.test(body))issues.push('同品牌全家福正文出现范围外竞品');
   }
   const proof=[config.requirementText,config.background].filter(Boolean).join('\n');
+  if(point?.key==='absorb_leak_value'&&!noPoint&&!/(?:^|\n)\s*(?:实测记录|测试数据|亲测明细)[：:]\s*[^\n。]{5,}/.test(proof)){
+    if(/(?:平时|一直|以前|这段时间|目前|从来)[^。！？\n]{0,8}(?:没漏过|没侧漏过|一直不漏)|(?:睡前|晚上)[^。！？\n]{0,17}(?:后半夜|早上|第二天)[^。！？\n]{0,12}(?:还是干|仍干|不潮|没漏|干爽)|(?:尿量多|大尿量)[^。！？\n]{0,11}(?:都能|稳稳)(?:接|兜|装)/.test(body))issues.push('正文：没有相应实测材料，请删去关于整晚干爽、从未漏过或吸量保证的体验结论');
+  }
   if(/(?:没有|未|无).{0,12}(?:亲测|实测|试用)(?:记录|依据|素材)|不编造(?:使用时长|实测)/.test(proof)&&/(?:我家|我给|我用|试了|实测下来|回来摸|换的时候|用了)[^。！？\n]{0,35}(?:没漏|没闷|摸|试|用了|我给|干爽|小时|刻钟|半天)|\d{1,2}小时|(?:一|两|俩|三|四|五|六|几)个?小时|跑一下午|试了.{0,13}居然/.test(body))issues.push('正文出现本次未提供的实测过程或结果');
   const tags=hfDraftTags(copy);
   hfDecemberTags(product,config.background,config.requirementText).forEach(tag=>{if(!tags.includes(tag))issues.push('缺少Tag：'+tag);});
@@ -2908,23 +3063,40 @@ function hfDecemberDraftIssues(copy,config,reference=''){
       if(/绝不刺激|保证不刺激|温和不刺激|完全不刺激|用着不刺激|绝不过敏/.test(text))issues.push('出现未选卖点或保证：不刺激');
       const labels={flow:'导流均匀',surface_condition:'使用后材质或黏腻表现',breathability:'透气不闷',gentle_surface:'低敏面层',soft_surface:'柔软细腻',poo_pocket:'便便兜',zero_mark_waist:'腰围或不勒',urine_absorption:'吸收',leak_prevention:'防漏'};
       for(const [key,pattern] of Object.entries(HF_AO_FOREST_CLAIMS)){
-        if(key!==point.key&&!(key==='surface_condition'&&point.key==='soft_surface')&&pattern.test(text))issues.push('出现未选卖点：'+labels[key]);
+        if(key===point.key||key==='surface_condition'&&point.key==='soft_surface')continue;
+        if(pattern.test(title))issues.push('标题出现未选卖点：'+labels[key]);
+        const productCopy=key==='soft_surface'
+          ?body.replace(/(?:洗得)?(?:软乎乎|软软|柔软|细软)(?:的|的那块|的这块)(?:棉柔)?(?:布巾|口水巾|手帕|毛巾|布玩偶)/g,'布巾')
+          :body;
+        if(pattern.test(productCopy))issues.push('正文出现未选卖点：'+labels[key]);
+        if(hfCommentLines(copy).some(line=>pattern.test(line)))issues.push('互动参考含未选卖点：'+labels[key]);
       }
     }
   }
   const combine=hfAoAllowUrineShowBlend(config);
   if(rule?.task==='尿包种草'){
     const text=[title,body,...hfCommentLines(copy)].join('\n');
+    if(/扒着(?:门框|门边)[^。！？\n]{0,10}(?:跑|走)[^。！？\n]{0,18}(?:换|贴|捏)|(?:按|压|摁)住[^。！？\n]{0,4}(?:腿|脚)[^。！？\n]{0,12}(?:换|穿|粘)|(?:按|压|摁)(?:着|住|了)?[^。！？\n]{0,6}(?:脚踝|脚丫|膝盖)[^。！？\n]{0,12}(?:晃|摇|压)|(?:按|压|摁)(?:着|住)[^。！？\n]{0,6}(?:脚踝|膝盖)/.test(body))issues.push('正文：删去按住腿脚或孩子扒着门还在往外跑时强行换片的动作，用家长当时的决定或反应讲这件事');
+    if(/(?:往|朝)[^。！？\n]{0,4}枕头上[^。！？\n]{0,3}(?:挪|推)|(?:翻成|翻回|摆成|改成|换成)[^。！？\n]{0,5}侧(?:睡|卧)|(?:顺着|保持)[^。！？\n]{0,7}(?:趴|侧卧)[^。！？\n]{0,12}(?:把新片|换片|换尿裤)|趴在枕头上[^。！？\n]{0,13}(?:换片|把新片)/.test(body))issues.push('正文：删去与本次换片无关的睡姿安排，结尾只写这件事完成后的反应');
+    if(hfAoUrineInfersCause(body))issues.push('正文：只写看到娃蹬腿或醒来的动作，不由这些动作判断尿湿、尿包鼓或哭闹的原因');
+    if(/(?:能装|兜住|吸得).{0,16}(?:偷懒|拖时间|延后换片)|(?:怕|担心).{0,15}(?:偷懒|拖更换时间)/.test(body))issues.push('正文：把重点放回这一回换片发生的事，删掉把能装与拖延换片放在一起反复比较的说法');
+    if(/(?:按点|掐点|照点)换(?:片|尿裤)?|(?:也|都|从来|向来)(?:没|不|不会|不必|不用)(?:少带|少备)(?:尿裤|片)|(?:我选款|选款时)[^。！？\n]{0,16}(?:能把尿液接住)|(?:新片|尿片|尿裤)?(?:换|贴|扣)[^。！？\n]{0,12}(?:他|娃)[^。！？\n]{0,10}也没受影响/.test(body))issues.push('正文：删掉像在介绍注意事项的固定句，吸尿只按这次的语境顺口说一次，留出篇幅写真正想分享的那个细节');
+    if(/(?:不用|不必|省得)[^。！？\n]{0,9}(?:补换|赶时间|找地方换|盯时间)|(?:不用|不必|省得|就不)[^。！？\n]{0,8}(?:担心|怕)[^。！？\n]{0,8}(?:换晚|换迟|换得晚)|(?:怕|担心)[^。！？\n]{0,14}(?:中途漏|要漏|漏得慌|挤出来|弄湿床单|尿蹭)|(?:尿裤|能吸|能兜)[^。！？\n]{0,12}(?:夜里|晚上|半夜)[^。！？\n]{0,12}(?:不用(?:总)?惦记|不用摸黑折腾|踏实|睡得更沉)|(?:尿裤|能吸|能兜)[^。！？\n]{0,16}(?:不用|省得|免得)[^。！？\n]{0,15}(?:闹醒|吵醒|睡不踏实|坐不住)|(?:能装|能兜|能吸)[^。！？\n]{0,14}(?:慢点也|慢些也|怕换得太勤|怕换太勤|不用怕动作慢|没那么多糟心)/.test(body))issues.push('正文：删去推迟换片或未选的防漏方面的联想，只说选纸尿裤时关心吸尿和这一次真正发生的事');
     if(hfAoUrineDelayClaim(body))issues.push('正文：吸后鼓起是换下后的观察，请按当时照护需要换片，删去少换、等鼓满或等娃哭闹再换的说法');
+    if(/(?:拿|摸|找|递|拆|用|换上)[^。！？\n]{0,4}新尿包|换尿包|接过来新片/.test(body))issues.push('正文：准备换上的是新片，尿包是换下来的那片，请把新旧称呼分开，并用顺口的动作表达');
     if(!/尿包/.test(body)||!/换|尿湿|鼓/.test(body))issues.push('正文要写到换下来的尿包及对应观察');
-    if(!/尿包|换片|换尿裤/.test(title))issues.push('标题未体现尿包或换片场景');
-    if(!combine&&/后会友期|旧友重聚|旧友.{0,5}(?:误会|解心结)|追(?:着|完)?综艺|看.{0,5}综艺|综艺热梗|追节目/.test([title,body,...hfCommentLines(copy)].join('\n')))issues.push('尿包种草稿混入其他内容方向');
+    if(!combine&&/后会友期|旧友重聚|旧友.{0,5}(?:误会|解心结)|友情综艺|追(?:着|完)?综艺|看.{0,5}综艺|综艺热梗|追节目/.test([title,body,...hfCommentLines(copy)].join('\n')))issues.push('尿包种草稿混入其他内容方向');
     if(point?.key==='urine_absorption'){
+      if(/(?:冲|因为|认准|看中|选).{0,24}(?:能装能兜|兜住|接住)[^。！？\n]{0,18}(?:省得|不用|不必|不急|不想)[^。！？\n]{0,15}(?:找地方|换片|找备用片|手忙脚乱)/.test(body))issues.push('正文：省事要落在本次递片、找新片等生活安排上，不能把吸收写成可以少换或少备片');
       if(!/(?:鼓(?:鼓|起|了|成|起来)?|吸满|吸饱|饱满|圆滚滚|鼓包|沉甸甸|鼓囊囊)/.test(body))issues.push('尿包正文缺少吸后鼓起来的实物观察');
       if(/能吸选这款|把尿都|全吸|没有残留|任何尿量|容量|证明|足以说明|口碑|状态真的很准|省下来的精力|吸得干净|吸干净|表层乱糊|表层[^。！？\n]{0,6}不(?:沾|黏)/.test(text))issues.push('删去吸收保证、未经提供的口碑或把尿包外观当作性能证据的说法');
+      if(/(?:吸收量|吸尿量|吸量).{0,4}(?:参数|数据)|(?:比对|核对|查过).{0,10}(?:吸收量|吸尿量|吸量).{0,4}(?:参数|数据)/.test(body)&&!/实测记录|测试数据/.test(proof))issues.push('正文：资料没有提供可对照的吸收量参数，请保留实际观察和选款考虑');
+      if(hfAoUrineUnselectedOutcome(body)||/不用[^。！？\n]{0,10}怕漏|高腰款|(?:能装能兜|能兜住)[^。！？\n]{0,10}(?:没弄脏|没沾湿|没蹭到)/.test(body)||/(?:不用|不必)[^。！？\n]{0,8}(?:担心|怕)[^。！？\n]{0,8}(?:漏出来|侧漏|弄湿)/.test(body))issues.push('正文：尿包方向只写鼓起后的样子和所选吸尿卖点，删去未选的形状保持或防漏结论');
+      if(hfCommentLines(copy).some(hfAoUrineCommentOutOfScope))issues.push('互动参考含未选卖点或未提供的数据，请问所选吸尿表现或通用使用问题');
+      if(/(?:看着|一看)(?:就|便)?吸了(?:不少|很多|挺多)|(?:尿包|旧片)[^。！？\n]{0,20}(?:鼓|撑|沉)[^。！？\n]{0,16}[，。！？、\s]*(?:(?:这款|它)(?:看着)?)?(?:确实|果然|一看就)(?:能装|能兜|吸得)|(?:看着|一看|看一眼|拎一下|掂一下)[^。！？]{0,5}(?:就|才)(?:知道|证明)[^。！？]{0,6}(?:能装|能兜|吸得)/.test(body))issues.push('正文：换下的形状只作观察，请把所选卖点写成自己的选款考虑，不能从外观察证吸收能力');
       if((body.match(/尿包/g)||[]).length>2)issues.push('正文不要反复重复“尿包”，两次以内即可');
     }
-    if(/(?:一整晚|一夜|小半天|大半天|整个下午|一上午|大半个上午|(?:一|两|三|四|五|六|几)个?小时|\d+\s*(?:毫升|ml|个?小时)|多少毫升)/i.test(body)&&!/实测记录|测试数据/.test(proof))issues.push('尿包稿含未提供的吸收量或使用时长');
+    if(/(?:一整晚|一夜|小半天|大半天|整个下午|一上午|大半个上午|(?:等|等了|花了)[^。！？\n]{0,3}(?:小半|半|[一二两三四五]|\d+)分钟|(?:一|两|三|四|五|六|几)个?小时|\d+\s*(?:毫升|ml|个?小时)|多少毫升)/i.test(body)&&!/实测记录|测试数据/.test(proof))issues.push('尿包稿含未提供的吸收量或使用时长');
   }
   if(rule?.task==='后会友期热梗'){
     if(!combine&&(/尿包/.test(title)||/(?:尿包.{0,14}(?:能装|能兜|能吸|吸满|鼓鼓|沉甸甸)|(?:晒|拍|称|量|吸满|能装能兜).{0,9}尿包)/.test(body)))issues.push('综艺热梗稿混入尿包种草方向');
@@ -2975,6 +3147,12 @@ function hfDecemberDraftIssues(copy,config,reference=''){
     if(!body.includes('黑金帮'))issues.push('正文缺少1v1对照款黑金帮');
     if(/一级帮|山茶花|皇室/.test(body))issues.push('正文在1v1范围外加入了其他竞品');
   }
+  if(rule?.task==='单品实测'){
+    const supplied=[config.requirementText,config.writerFeedback,config.background,reference].filter(Boolean).join('\n');
+    const concreteStock=body.match(/(?:[XSML]{1,4}|\d+)码|(?:囤|买|入手)[一二两三四五六七八九十\d]+(?:袋|包|箱)|(?:撑|够用|够撑)(?:不过|了|上)?[一二两三四五六七八九十\d]+(?:个多?|多)?(?:天|周|月)/gi)||[];
+    if(concreteStock.some(detail=>!supplied.includes(detail)))issues.push('正文：删去资料未提供的具体尺码、囤货数量或可用天数，保留自己的选款判断');
+  }
+  if(rule?.task!=='尿包种草'&&hfAoUrineDelayClaim(body))issues.push('正文：不能把吸收或防漏写成可以少换或延后换片的理由');
   if(!/我|自己/.test(body))issues.push('正文要从我自己的观察或选款视角写');
   if(/(?:帮|给|替|替着)[^。！？\n]{0,8}(?:亲戚|朋友|闺蜜|姐妹|同事|表[姐妹]|堂[姐妹])[^。！？\n]{0,8}(?:推荐|挑|选|备|寄|买|捎)|(?:亲戚|朋友|闺蜜|姐妹)托我/.test(body))issues.push('正文不要以帮亲友选购或推荐为主线');
   if(/(?:综上所述|总而言之|最后总结|接下来我来|第一[，、].{0,20}第二[，、])/.test(body))issues.push('正文去掉作文式铺垫和总结');
@@ -7330,7 +7508,7 @@ const HQ_LIVE={workspaces:{},items:[],confirmed:[],attachments:[],traces:[]};
 let HQ_LIVE_SAVE_TIMER=null;
 function hfLiveActor(){return collabActor()||{id:'local',name:'本机使用人',role:'writer'};}
 function hfLiveWorkspace(){const id=hfLiveActor().id,ws=HQ_LIVE.workspaces[id]||(HQ_LIVE.workspaces[id]={raw:'',preference:'',draftItems:[]});if(typeof ws.preference!=='string')ws.preference='';return ws;}
-function hfLiveLoad(){try{let saved=JSON.parse(localStorage.getItem(HQ_LIVE_STORAGE)||'{}');if(!saved.workspaces){const old=JSON.parse(localStorage.getItem('a3_haoqi_live_copy_requirements_v1')||'{}'),now=new Date().toISOString();saved={workspaces:{siyu:{raw:String(old.raw||''),draftItems:Array.isArray(old.draftItems)?old.draftItems:[]}},items:(Array.isArray(old.items)?old.items:[]).map((x,i)=>({...x,id:`legacy-${i}`,ownerId:'siyu',ownerName:'思雨',approvals:{},createdAt:x.publishedAt||now})),confirmed:[],attachments:[],traces:[]};}HQ_LIVE.workspaces=saved.workspaces&&typeof saved.workspaces==='object'?saved.workspaces:{};HQ_LIVE.items=Array.isArray(saved.items)?saved.items:[];HQ_LIVE.confirmed=Array.isArray(saved.confirmed)?saved.confirmed:[];HQ_LIVE.attachments=Array.isArray(saved.attachments)?saved.attachments:[];HQ_LIVE.traces=Array.isArray(saved.traces)?saved.traces.slice(-500):[];}catch{HQ_LIVE.workspaces={};HQ_LIVE.items=[];HQ_LIVE.confirmed=[];HQ_LIVE.attachments=[];HQ_LIVE.traces=[];}}
+function hfLiveLoad(){try{let saved=JSON.parse(localStorage.getItem(HQ_LIVE_STORAGE)||'{}');if(!saved.workspaces){const old=JSON.parse(localStorage.getItem('a3_haoqi_live_copy_requirements_v1')||'{}'),now=new Date().toISOString();saved={workspaces:{siyu:{raw:String(old.raw||''),draftItems:Array.isArray(old.draftItems)?old.draftItems:[]}},items:(Array.isArray(old.items)?old.items:[]).map((x,i)=>({...x,id:`legacy-${i}`,ownerId:'siyu',ownerName:'思雨',approvals:{},createdAt:x.publishedAt||now})),confirmed:[],attachments:[],traces:[]};}HQ_LIVE.workspaces=saved.workspaces&&typeof saved.workspaces==='object'?saved.workspaces:{};HQ_LIVE.items=Array.isArray(saved.items)?saved.items.filter(item=>collabVisibleAuthor(item.ownerId,item.ownerName)):[];HQ_LIVE.confirmed=Array.isArray(saved.confirmed)?saved.confirmed.filter(item=>collabVisibleAuthor(item.ownerId,item.ownerName)):[];HQ_LIVE.attachments=Array.isArray(saved.attachments)?saved.attachments.filter(item=>collabVisibleAuthor(item.ownerId,item.ownerName)):[];HQ_LIVE.traces=Array.isArray(saved.traces)?saved.traces.filter(item=>collabVisibleAuthor(item.ownerId,item.ownerName)).slice(-500):[];}catch{HQ_LIVE.workspaces={};HQ_LIVE.items=[];HQ_LIVE.confirmed=[];HQ_LIVE.attachments=[];HQ_LIVE.traces=[];}}
 function hfLiveSave(){
   localStorage.setItem(HQ_LIVE_STORAGE,JSON.stringify(HQ_LIVE));
   if(window.a3IsLocalPreview()||!collabActor())return;
@@ -7351,7 +7529,7 @@ async function hfLiveRemoteLoad(){
     workspace.raw=data.workspace.raw;
     workspace.draftItems=Array.isArray(data.workspace.draftItems)?data.workspace.draftItems:[];
   }
-  HQ_LIVE.items=Array.isArray(data.items)?data.items:[];
+  HQ_LIVE.items=Array.isArray(data.items)?data.items.filter(item=>collabVisibleAuthor(item.ownerId,item.ownerName)):[];
   HQ_LIVE.confirmed=HQ_LIVE.items.filter(x=>x.confirmed).map(x=>({...x,sourceId:x.id,confirmed:true}));
   localStorage.setItem(HQ_LIVE_STORAGE,JSON.stringify(HQ_LIVE));
   hfLiveRender();
@@ -7857,10 +8035,10 @@ function hfGramScore(left,right,size=5){
 function hfHasSharedRun(left,right,size=14){
   const a=hqHistoryNormalize(left),b=hqHistoryNormalize(right);if(a.length<size||b.length<size)return false;const grams=new Set();for(let i=0;i<=a.length-size;i++)grams.add(a.slice(i,i+size));for(let i=0;i<=b.length-size;i++)if(grams.has(b.slice(i,i+size)))return true;return false;
 }
-function hfCommentAudit(copy,natural=false){
+function hfCommentAudit(copy){
   const comments=hfCommentLines(copy),issues=[];if(comments.length!==3)return['评论必须正好三条'];
   if(comments.some(line=>/^(?:[（(]?\d+\s*(?:字|汉字)[）)]?[：:]?|字数[：:]|\d{2,3}\s+(?=\p{Script=Han}))/u.test(line)))issues.push('评论不要带字数标记');
-  const min=natural?6:20;
+  const min=20;
   comments.forEach((x,i)=>{const n=hqCommentLength(x);if(n<min||n>30)issues.push(`第${i+1}条评论需${min}—30字`);});
   if(comments.some(x=>/(?:^|[（(])(?:二胎|新手|高知|全职|职场|资深|理工|敏宝|胖宝).{0,4}(?:妈妈|宝妈)[）):：]?/.test(x)||/(?:爸爸|宝爸|月嫂|奶奶|医生|专家)[：:]/.test(x)))issues.push('评论不得添加身份标签或角色人设');
   if(comments.some(x=>/(?:建议|应该|需要|优先选择|确认清楚|先看自己|稳定一点|比较踏实|渠道更|确实会让人)/.test(x)))issues.push('评论不能分析作者选择或提出建议，要像宝妈刷到后顺手接话');
@@ -7911,19 +8089,27 @@ function hfHistoricalCommentAudit(copy){
 }
 let _hfArchiveReady=false;
 function hfEnsureArchiveLoaded(){if(_hfArchiveReady)return;_hfArchiveReady=true;try{const saved=JSON.parse(localStorage.getItem(hfStoreKey())||'{}');if(!HF.generatedDrafts?.length&&Array.isArray(saved.generatedDrafts))HF.generatedDrafts=saved.generatedDrafts.slice(0,120);}catch{}HF.generatedDrafts=Array.isArray(HF.generatedDrafts)?HF.generatedDrafts:[];}
+function hfAoTitleConcept(title){
+  return hqHistoryNormalize(title)
+    .replace(/(?:给)?(?:宝宝|娃儿|娃|孩子)/g,'娃')
+    .replace(/(?:更换|换)(?:纸尿裤|尿不湿|尿布|尿裤|新片)/g,'换片')
+    .replace(/(?:按停|按(?:下|了)暂停(?:键)?|暂停播放)/g,'暂停')
+    .replace(/动画片|卡通片/g,'动画');
+}
 function hfAoTitleConflict(copy,reference='',contrast=[],excludeCopy=''){
   hfEnsureArchiveLoaded();
   const title=hqHistoryTitle(copy),exact=hqHistoryNormalize(title);
   if(!exact)return '';
-  const structure=hfAoTitleStructure(title);
+  const structure=hfAoTitleStructure(title),concept=hfAoTitleConcept(title);
+  if(hfAoPlayfulTitle(title)&&contrast.some(old=>hfAoPlayfulTitle(hqHistoryTitle(old))))return '标题：同批已有一篇用梗，请改成家长的口语反应或动作';
   if(structure&&contrast.some(old=>hfAoTitleStructure(hqHistoryTitle(old))===structure))return '标题与同批稿沿用同一种句式，请换个起手和落点';
   const previous=[reference,...contrast,...HF.generatedDrafts.map(row=>typeof row==='string'?row:row.copy)]
     .filter(old=>old&&old!==excludeCopy).map(hqHistoryTitle);
   if(previous.some(old=>{
     const normalized=hqHistoryNormalize(old);
-    return normalized===exact||(Math.min(normalized.length,exact.length)>=5&&hfGramScore(title,old,3)>=.5)||hfHasSharedRun(title,old,Math.max(7,Math.floor(Math.min(normalized.length,exact.length)*.8)));
+    return normalized===exact||concept===hfAoTitleConcept(old)||(Math.min(normalized.length,exact.length)>=5&&hfGramScore(title,old,3)>=.5)||hfHasSharedRun(title,old,Math.max(7,Math.floor(Math.min(normalized.length,exact.length)*.8)));
   }))return '标题与参考、同批或近期标题相近，请用本篇独有细节重新拟题';
-  if(HF_AO_HISTORY_TITLE_EXACT.has(hqHash32(exact))||hqHistoricalSimilarity('标题：'+title).titleScore>=.5)return '标题与历史定稿高度相似，请借鉴写法后重新拟题';
+  if(HF_AO_FEEDBACK_TITLES.some(sample=>hqHistoryNormalize(sample)===exact||hfGramScore(sample,title,3)>=.55)||HF_AO_HISTORY_TITLE_EXACT.has(hqHash32(exact))||hqHistoricalSimilarity('标题：'+title).titleScore>=.5)return '标题与历史定稿高度相似，请借鉴写法后重新拟题';
   return '';
 }
 function hfAoTitleHistoryPrompt(product){
@@ -7946,6 +8132,7 @@ function hfAoWriteTitle(copy,title){
   return replaceDraftTitle(copy,title);
 }
 function hfAoTitleIssue(copy,context){
+  if(context.allowPlayfulTitle===false&&hfAoPlayfulTitle(hqHistoryTitle(copy)))return '标题：本篇用普通口语即可，保留真正有趣的生活细节';
   return hfAoTitleContentIssue(copy,context.config)||hfAoTitleConflict(copy,context.reference,context.contrast,context.excludeCopy);
 }
 async function hfAoFinalizeTitle(copy,context){
@@ -7967,7 +8154,43 @@ async function hfAoFinalizeTitle(copy,context){
     const candidate=hfAoWriteTitle(copy,title);
     if(!hfAoTitleIssue(candidate,context))return candidate;
   }
-  return hfAoWriteTitle(copy,'');
+  return copy;
+}
+function hfAoRecurringStory(copy){
+  const body=hfDraftBody(copy), opening=body.split(/[。！？\n]/,2).join('。');
+  if(/(?:暂停|按停)/.test(opening)&&/动画|儿歌|电视|综艺|节目|平板/.test(opening)&&/继续看|接着看|按回播放|又盯回|又接着看|打开播放|重新播放|按了播放|接着播|继续播放/.test(body))return '暂停节目换片后接着看';
+  if(/(?:端|扒|吃|盛|喝)[^。！？]{0,12}(?:饭|汤|碗)|(?:饭|筷子).{0,7}(?:一半|放下)/.test(opening)&&/接手|搭手|来换|他换|她换/.test(body)&&/吃完|趁热吃|饭还温|菜没凉|把饭吃/.test(body))return '家人接手换片后把饭吃完';
+  if(/刚醒|眯着眼|没醒透|半梦半醒/.test(opening)&&/没忍心逗|没舍得逗|没敢出声|怕吵醒|放轻动作|轻手轻脚|话又咽/.test(body))return '娃没醒透就放轻动作换片';
+  if(/出门|外出|玄关/.test(opening)&&/(?:换片|换尿裤)[^。！？]{0,11}(?:再|才)(?:给娃|给他)?(?:套|穿)外套/.test(body))return '出门前先换片再穿外套';
+  if(/(?:攥|抓|抱)[^。！？]{0,12}(?:布巾|手帕|玩偶|玩具|毛巾)/.test(opening)&&/没(?:硬)?抢|没(?:硬)?掰|随他|随娃|让他抓|由着他|攥就攥|愿意攥/.test(body))return '孩子抓着东西就顺势换片';
+  if(hfAoUrineLiftOpening(copy))return '掂旧片才发现尿包满或沉';
+  return '';
+}
+function hfAoRecentCopies(excludeCopy=''){
+  hfEnsureArchiveLoaded();
+  const exclude=hqHistoryNormalize(excludeCopy);
+  return HF.generatedDrafts.map(row=>typeof row==='string'?row:row.copy)
+    .filter(copy=>copy&&(!exclude||hqHistoryNormalize(copy)!==exclude));
+}
+function hfAoRecentCommentOverlap(line,old,near){
+  return hqHistoryNormalize(old)===hqHistoryNormalize(line)
+    ||hfHasSharedRun(old,line,12)||hfGramScore(old,line,3)>=.45
+    ||near&&hfAoCommentsOverlap(old,line);
+}
+function hfAoRecentIssues(copy,excludeCopy){
+  const body=hfDraftBody(copy), leading=body.split(/[。！？\n]/,1)[0];
+  const story=hfAoRecurringStory(copy), comments=hfCommentLines(copy), issues=[];
+  const history=hfAoRecentCopies(excludeCopy);
+  if(history.some((old,index)=>{
+    const oldBody=hfDraftBody(old);
+    if(!oldBody||!body)return false;
+    if(hfHasSharedRun(body,oldBody,14)||hfGramScore(body,oldBody,5)>=.23)return true;
+    const oldLead=oldBody.split(/[。！？\n]/,1)[0];
+    return (story&&hfAoRecurringStory(old)===story)
+      ||index<15&&hqHistoryNormalize(leading).length>=10&&hqHistoryNormalize(oldLead).length>=10&&hfGramScore(leading,oldLead,3)>=.47;
+  }))issues.push('正文与近期稿件表达或结构过于接近'+(story?'，避免重复「'+story+'」':'')+'，请更换切入与落点');
+  if(history.some((old,index)=>hfCommentLines(old).some(previous=>comments.some(line=>hfAoRecentCommentOverlap(line,previous,index<6)))))issues.push('互动参考与近期稿件过于相近，请换一个具体顾虑或决定');
+  return issues;
 }
 function hfRecentSimilarity(copy,excludeCopy=''){
   hfEnsureArchiveLoaded();const title=hqHistoryTitle(copy),body=hqHistoryBody(copy),comments=hfCommentLines(copy),excluded=hqHistoryNormalize(excludeCopy);for(const row of HF.generatedDrafts||[]){const old=typeof row==='string'?row:row.copy;if(!old||excluded&&hqHistoryNormalize(old)===excluded)continue;const oldTitle=hqHistoryTitle(old),oldBody=hqHistoryBody(old),oldComments=hfCommentLines(old);
@@ -8049,9 +8272,15 @@ function hfReferenceAudit(copy,ref,lengthOverridden=false){
   return issues;
 }
 // === 2026-09-02 参考稿强仿写链路 END ===
-function hfRememberDraft(copy){hfEnsureArchiveLoaded();HF.generatedDrafts.unshift({time:Date.now(),copy:String(copy||'').trim()});HF.generatedDrafts=HF.generatedDrafts.slice(0,120);}
+function hfRememberDraft(copy){
+  hfEnsureArchiveLoaded();
+  const value=String(copy||'').trim();
+  if(!value||HF.generatedDrafts.some(row=>(typeof row==='string'?row:row.copy)===value))return;
+  HF.generatedDrafts.unshift({time:Date.now(),copy:value});
+  HF.generatedDrafts=HF.generatedDrafts.slice(0,120);
+}
 function hfGenerationAudit(copy,cfg,ref=''){
-  if(cfg.december)return [...new Set([...hfDecemberDraftIssues(copy,cfg,ref),...([hfAoTitleConflict(copy,ref,[],cfg.resumeCopy),hfAoPublishedBodyIssue(copy)].filter(Boolean)),...hfRecentSimilarity(copy,cfg.resumeCopy||'').filter(issue=>!/^评论/.test(issue)),...hfStyleAudit(copy,.45).filter(issue=>!(cfg.noPoint&&/^产品或机制重点进入过晚/.test(issue))&&(!cfg.point?.perProduct||!/^动作链过密|^产品或机制重点进入过晚/.test(issue)))])];
+  if(cfg.december)return [...new Set([...hfDecemberDraftIssues(copy,cfg,ref),...([hfAoTitleConflict(copy,ref,[],cfg.resumeCopy),hfAoPublishedBodyIssue(copy)].filter(Boolean)),...hfAoRecentIssues(copy,cfg.resumeCopy||''),...hfStyleAudit(copy,.45).filter(issue=>!(cfg.noPoint&&/^产品或机制重点进入过晚/.test(issue))&&(!cfg.point?.perProduct||!/^动作链过密|^产品或机制重点进入过晚/.test(issue)))])];
   const noPoint=Boolean(cfg.noPoint),pointIssues=noPoint?hfNoSellingPointAudit(copy,cfg.product):hfSinglePointAudit(copy,cfg.product,cfg.point.key),issues=[...hqLocalAudit(copy,cfg,ref),...pointIssues,...hfCommentAudit(copy),...(ref?[]:hfTagAudit(copy,cfg.product,noPoint)),...hfReferenceAudit(copy,ref,Boolean(cfg.explicitLength)),...hfHistoricalCommentAudit(copy),...hfHistoricalEmotionCopyAudit(copy),...hfRecentSimilarity(copy),...hfStyleAudit(copy)];return[...new Set(issues)];
 }
 async function hfSelectedDirectionAudit(copy,cfg){
@@ -8218,12 +8447,20 @@ async function hfGenerate(){
   }catch(e){const message=e.message||'生成请求失败';if(buf.trim()&&e?.name!=='AbortError'){presentDraft(buf);status.textContent='生成完成';hfCommitDiversityPlan(plan);hfSaveState();}else if(e?.name==='AbortError'||/响应超时|已取消/.test(message)){if(!buf)out.innerHTML='<div class="hf-hint">本次生成已停止。</div>';status.textContent='本次生成已停止，不会继续占用页面。';}else{out.innerHTML=`<div class="hf-risk">${esc(message)}</div>`;status.textContent=`生成请求未完成：${message}`;}}finally{HF.generationController=null;btn.disabled=false;cancelBtn?.classList.add('hf-hidden');hfRefreshGenerationSearch();}
 }
 const HF_AO_BATCH_ROUTES=[
-  '从早上醒后本来就要换片起笔，落在我这次留意到的尿包样子，写一句轻的个人反应。别从掂旧片或猜孩子为什么哭起笔',
-  '从出门前新片没放手边写起，只说这次我怎么换顺手；尿包观察放在中间，最后只交代下次把新片放哪里。出门照常备片',
-  '从家里人已经拿着新片等我搭把手起笔，说清这回谁做哪一步，落在这次怎么分工。尿包观察只用一句，不编对白，不用旧片示范何时换',
-  '从原先判断和这回做法的反差开头，先写自己换片前怎么判断，再把换下后的实际样子写清楚，不从看见鼓包或感觉重起笔',
-  '从换片前手上正在忙的事写起，写为什么临时停下、怎样安排这一次换片；尿包是后面的简短观察，不扩写收拾旧片流程'
+  '从刚醒的娃还眯着眼这件事起笔。写自己本来想说句话，想到家里安安静静，换片时也没忍心逗他，最后还是被他一个表情逗笑。别写蹬腿、按住、抱走或用力调整身体，也别猜他醒来的原因',
+  '从准备出门时想先把外套穿好写起。只讲我这回临出门改了先穿外套还是先换片的顺序，交代一句为什么。别写找东西、包里收纳或带几片',
+  '从一起带娃的人主动来接手写起，我只说自己终于能把手头那口饭吃完了。把交接交代清楚，别写抬着娃的腿翻找新片，也别把感受写成事后才知道没道谢',
+  '从这回正好要拆新一包起笔。说自己挑的是哪款，为什么继续拿同一款，选款考虑只落在吸尿。写到换下的尿包什么样就收住，别编试了几包或实际测出的结论，不写怎么判断该不该换',
+  '从换片前手上正在忙的事写起，写为什么临时停下、怎样安排这一次换片；尿包是后面的简短观察，不扩写收拾旧片流程',
+  '娃已经会说短词时，写换片中听见娃学自己说话，自己忍不住笑；只写这一点有趣的反应，到换好为止。尿包只用一句做背景观察，不写备片、找新片、掂旧片或任何护理效果',
+  '从娃小手抓着布巾不松开写起，我本来着急，后来干脆让他抓着，换好时觉得自己用不着什么事都管。不要写蹬腿、哭醒、找片、搭手、暂停动画或打包出门'
 ];
+function hfAoUnusedUrineRoute(index,offset,otherDrafts,reserved){
+  const openings=otherDrafts.map(copy=>[hqHistoryTitle(copy),...hfParseReference(copy).body.split(/[。！？]/,2)].join(' '));
+  const themes=[/晨片|晨起|一早|早上|刚睡醒|刚醒|眯着眼/,/出门|玄关|妈咪包|母婴包/,/搭把手|搭手|分工|一人.{0,9}一人/,/(?:拆|开).{0,8}(?:新一包|另一包|包装)|(?:新一包|另一包)刚拆/,/叠衣|叠到|手上.{0,6}忙|饭勺|正吃/,/学我|学着说|学我说|学了句|跟着说|跟着学|学喊|学舌/,/(?:攥|抓|拽).{0,8}(?:布巾|手帕|小方巾)|(?:布巾|手帕|小方巾).{0,8}(?:松手|攥着|抓着)/];
+  return HF_AO_BATCH_ROUTES.map((_,step)=>(index+offset+step)%HF_AO_BATCH_ROUTES.length)
+    .filter(slot=>!reserved.has(HF_AO_BATCH_ROUTES[slot])&&!openings.some(opening=>themes[slot].test(opening))).map(slot=>HF_AO_BATCH_ROUTES[slot])[0];
+}
 const HF_AO_EDITORIAL_ROUTES=[
   '从一个具体发现直接写起，用当下反应带出下一步，以动作收住',
   '先抛一个我当时的真问题，再写怎么得到答案',
@@ -8238,8 +8475,15 @@ const HF_AO_SHOW_ROUTES=[
   '从一家人约着看合唱片段前的照顾交接写起，交代谁接手和用品放哪处，只交代已约好的看片安排',
   '从朋友发来关于能否重新做朋友的讨论写起，只把它当一次聊天缘由。若聊到见面，把用品的决定落在一个具体去处'
 ];
+const HF_AO_SINGLE_PRODUCT_ROUTES=[
+  '从我看纸尿裤侧边时最在意的一个地方写起，围绕孩子已经会动时的选款顾虑，只写我看到了什么和为何把这款留下比较',
+  '从我的日常开支取舍切入，写我愿意先拿一小包的原因，不编价格、优惠、用量、剩余库存或尺码变化',
+  '从白天和夜里对尿裤的要求不一样写起，只聊其中一个时段我看重什么，收在这次按哪个条件挑',
+  '从出门时换片不方便这一件事写起，照常更换，只写我挑裤型时如何考虑侧边和吸尿，不写群聊或下单',
+  '从我翻包装时先确认的一项产品信息起笔，解释它和我家的需要有什么关系，收在先放进备选'
+];
 function hfAoBatchRoute(config,index,offset=0){
-  const routes=config.rule?.task==='尿包种草'?HF_AO_BATCH_ROUTES:config.rule?.task==='后会友期热梗'?HF_AO_SHOW_ROUTES:HF_AO_EDITORIAL_ROUTES;
+  const routes=config.rule?.task==='尿包种草'?HF_AO_BATCH_ROUTES:config.rule?.task==='后会友期热梗'?HF_AO_SHOW_ROUTES:config.rule?.task==='单品实测'?HF_AO_SINGLE_PRODUCT_ROUTES:HF_AO_EDITORIAL_ROUTES;
   return routes[(offset+index)%routes.length];
 }
 const HF_AO_SHOW_MOTIFS=[
@@ -8282,6 +8526,13 @@ function hfAoUrineLiftOpening(copy){
   return /尿包|纸尿裤|尿裤|拉拉裤|尿不湿|那片|旧片|换下来的/.test(opening)
     && /吸(?:得|了)?(?:够|很|满|饱)|兜得满|尿满|满满|鼓(?:起|鼓|成|起来|了一大)|坠手|沉甸甸|压手|挺沉|蛮沉|有点沉|比.{0,9}沉|手里一沉/.test(observation);
 }
+function hfAoUrineRevealEnding(copy){
+  const body=hfDraftBody(copy);
+  const observation=body.search(/(?:才(?:发现|注意|留意|看到|见)|一看|低头.{0,4}(?:看|瞅|扫)|扫了眼|掂了下)[^。！？\n]{0,20}(?:尿包|旧片)[^。！？\n]{0,12}(?:鼓|沉|撑|满)/);
+  if(observation===-1)return false;
+  const ending=body.slice(observation);
+  return /(?:这下|这回|这次|一看|扫了一眼)[^。！？\n]{0,22}(?:选款|更有数|更笃定|踏实|确实能|才知道)|(?:反倒|终于|一下就)[^。！？\n]{0,16}(?:选款|认准|更有数|笃定)/.test(ending);
+}
 function hfAoOpeningScene(copy){
   const lead=hqHistoryTitle(copy)+' '+hfDraftBody(copy).split(/[。！？\n]/).find(Boolean);
   const opening=hfDraftBody(copy).split(/[。！？\n]/).filter(Boolean).slice(0,2).join(' ');
@@ -8296,36 +8547,82 @@ function hfAoOpeningScene(copy){
   return scenes.find(([,pattern])=>pattern.test(lead))?.[0]||'';
 }
 const HF_AO_AUDIT_UNAVAILABLE='内容核对暂未完成';
+function hfAoProviderUnavailable(error){
+  return /A3 上游模型暂时异常|A3 内容服务暂不可用|502 Bad Gateway|503 Service Unavailable/.test(String(error?.message||''));
+}
 const HF_AO_REPAIR_ROUNDS=3;
 async function hfAoBatchSemanticIssues(drafts,requirements,signal,options={}){
   const issues=drafts.map(()=>[]);
   const numbers=drafts.map((_,index)=>options.indices?.[index]??index+1);
-  const rows=drafts.flatMap((copy,index)=>copy?[{index:numbers[index],requirement:requirements[index],direction:options.directions?.[index],title:hqHistoryTitle(copy),body:hfDraftBody(copy),comments:hfCommentLines(copy),check:!options.accepted?.[index]}]:[]);
-  if(!rows.some(row=>row.check))return issues;
+  const rows=drafts.flatMap((copy,index)=>copy?[{index:numbers[index],requirement:requirements[index],direction:options.directions?.[index],selectedPoint:options.points?.[index],title:hqHistoryTitle(copy),playful:options.playful?.[index],body:hfDraftBody(copy),comments:hfCommentLines(copy),commentStages:hfCommentLines(copy).map(hfAoCommentStage),check:!options.accepted?.[index]}]:[]);
+  const toCheck=rows.filter(row=>row.check);
+  if(!toCheck.length)return issues;
+  const responseShape=JSON.stringify({
+    duplicates:[],titleDuplicates:[],
+    editorial:toCheck.map(({index,playful})=>({index,title:{pass:true,playful},body:{pass:true},reaction:{pass:true,quote:'正文短引文'},comments:{pass:true,anchors:['正文细节1','正文细节2','正文细节3']}}))
+  });
+  const allUrine=rows.every(row=>row.direction==='尿包种草'&&row.selectedPoint==='能装能兜（尿包）'&&!/后会友期/.test(row.requirement||''));
   try{
-    const result=await hfCallJson('你是好奇素人文案编辑。比较同批构思与叙事，并按输入要求检查明显内容错误。忽略共享的人工必写产品和方向。',[
+    const result=await hfCallJson('你是好奇素人文案编辑。比较同批构思与叙事，并按输入要求检查明显内容错误。共享产品、方向、所选卖点不构成雷同。',[
+      ...(allUrine?[
+        '本批只选吸尿，“能装”“能兜”是这一卖点的同义说法。正文可以写换下尿包鼓起，以及选款时自己在意吸尿。外观仅作观察。尿包外观不能说明防漏、吸收速度、能穿多久、排尿量或孩子为什么扭动。检查有没有把吸尿写成少换、晚换、防止弄脏、促进睡眠的理由，或写了做不到的单手操作。判断动作顺序、叙述者掌握的事实、备用片先后放在哪是否一致。',
+        '每篇只说一次生活情景。开头直说起因，中间带出产品，结尾写当下实际反应或做法。若主要在逐步写怎么翻用品、抬腿、贴好、扔掉，或在反复解释卖点，标 body。找正文里能看见妈妈的个人顾虑、反应或决定的一小段，作为 reaction 的证据。通用的“顺手换完”“松了口气”需有前面的具体事情支撑。',
+        '标题要像小红书妈妈随口分享，得能从正文找出和生活主线有关的依据。平铺动作或多篇同是“某场景 先做某事”的标题应调整，优先抓能指认的小反差、当时会说的话或自己的反应。标题可以只抓当时的动作、反应或决定，不需要提到吸尿。是否围绕吸尿选款由正文负责。不要按摘要或护理记录写，也不要同批换几个名词就套同一种起手及收束。核对同批正文是否重复同一种起因和落点，例如都是准备时忘了把新片放手边，或都是换片时孩子学说同一个人的话。仅仅都换片、都有尿包不算重复。正文重复要从两篇各摘至少8个字作为证据。',
+        '三条互动来自 AIPS 中不同的三种阶段。附带已识别阶段只作提示，核对原句实际意图和范围。泛兴趣可以讲自己选这一类用品的真实顾虑，随后问这款是否好用，仍算泛兴趣。只因问得宽就判为未覆盖阶段是错的。深度兴趣可追问选中的吸尿或基本用法。问纸尿裤怎样分前后、腰贴本来该怎么扣，是用法；问紧不紧、会不会勒或滑开，是性能问题。只按实际问句区分，不因为出现腰贴二字就判为未选卖点。购买可问渠道价格、比较或表达想买，分享可交流通用经验或说想把具体细节分享给谁。不要要求分享也必须问怎么买。拒绝反问、虚假亲测、空泛附和、重复的语气和理由，以及关于未选的防漏、面层干湿、贴合、闷热或未提供检测数据的提问。'
+      ]:[
       '尿包稿特别核对起因：随手拿、掂、拎起旧片才觉出吸得满、鼓或沉，换词、时间或谁拿，都算同一种开头。出门备片、当天换片的触发、交接和原先判断这些可以构成不同起因；共同写尿包卖点本身不算雷同。标出实质相同的开篇事件、叙事推进、生活细节组合，或等义改写的节目简介。一起追综艺、顺手换片、回去继续看，换家具或手机位置仍是同一种构思。特别核对不同道具下同样的“生活动作→想起节目→回头做事”，同样的收尾反应也应算重复。两篇都提到节目或都要照顾孩子本身不算重复。同样从刷手机转到产品、同样用节目类比购买决定、同样的删好友、投票、造句或同一个节目事件，即使换了叙事场景或说法，仍标作重复。如果用了不同的素材，生活事件与落点也有明显区别，应判为不同。每对引文分别逐字来自两篇正文，各至少8字。',
+      '同一产品的指定卖点可能每篇都要写。卖点组合相同、出现顺序相同、选到同款本身都不能作为重复判据。重复必须是具体事件、当下判断的缘由或处理方式相同。标题只抓这一篇最具体的顾虑、反应或决定即可，不必同时列出产品的全部卖点。',
       '标题读起来应像小红书上妈妈分享自己的事。若像提纲、改几个名词仍是同一条句式、或只是平直报动作，请用标题原文定位为 title。同批同一句式只标后篇，已通过稿可以作为对照。标题可用自然停顿、口语判断、实际反差或动作画面，不强求梗和标点，不能借网感捏造事件。',
+      '单品实测方向在没有实际使用记录时允许第一人称选款判断：我看到的包装设计、我重视什么、为何愿意尝试。不要因为没有实测过程就判不通过，也不要要求添加测试数据。只有确实虚构了亲测或将设计说成效果保证时才指出具体问题。',
       '按 direction 核对正文是否落实本次内容角度。若开头叫卖、连续报卖点、结尾硬夸，或全文只排动作看不出作者为何留意或改主意，引用具体原句并标 body。普通妈妈分享的情绪可以很轻，读者能从具体细节、一个停顿、判断或实际决定读出来即可。不要要求每篇都大惊小怪、用网络热词或硬来一次反转。',
-      '只写一个场景和一个切入点。若一篇逐条报时间或地点、罗列与最后决定无关的三个以上动作，或正文分成不相干的两段生活事件，指出该删的具体动作。围绕同一个决定的必要因果不算流水账。',
+      '只写一个场景和一个切入点。若一篇逐条报时间或地点、罗列与最后决定无关的三个以上动作，或正文分成不相干的两段生活事件，指出该删的具体动作。尿包稿特别逐句对照用品放哪里、何时决定放和后来从哪里拿，前后不一致要指出。家长的手是否够得着、谁正在扶娃、换下的尿包有没有被当成新片，要符合常理。选好的卖点只顺口提一次，发现鼓起本身没有证明性能。围绕同一个决定的必要因果不算流水账。',
       'check=false 的篇目已经通过，只作为对照；对于每个 check=true 的篇目都必须返回一个明确判定。核对标题能否由正文支撑，开头、动作和实际结尾是否回答同一件事。写备货或换码时，须说明能用的库存、当前尺码是否仍适合及可见依据、实际订什么或明确暂不订及触发条件。看包装只能确认号数，不能据此说需要换码。只在稿件实际涉及这些决定时检查。综艺须和同一次真实情境有具体关联，例如约见来由或看节目时被换片打断。节目感想之后继续库存计算、用谁先开口类比谁先下单，均不通过。看清观众自己的猜测和节目事实。只有明确归因给产品自身的参数、特点或效果才是卖点。产品名称、数量、常规换片、把备用品放在手边省事属于日常安排，请通过。若判断存在卖点，须指出具体是产品什么特性以及原文怎样把好处归给产品。三条互动围绕不同细节，担心买错和囤多闲置若都在说同一个备货风险，应视为重复。拒绝假体验、未经确认的品牌承诺，或互动里擅自补出某地点有母婴室等正文没有交代的条件。正文不能出现“已确认的线索”等写作过程用语。要逐项确认距离、数量、时序以及前后动作都说得通，例如楼下见面与从家去要坐两站地铁冲突。',
-      '标题即使有正文同字也要看整体是不是正文主线。若只取无关道具、扔垃圾等收尾，记为 title。评论能顺着同一育儿话题说家长的口语感受，允许没复述正文。反问、提问和需要博主补充信息的句子均属 comments；三条都要自然表达对这款产品的认可或考虑尝试，不能只聊日常，不冒充亲测，各条理由和措辞要有差别；若逐条重复正文、附和术语、伪装亲测，记为 comments。正文检查动作先后、人物为何能得知、婴儿日常以及新片与旧片；只报明确的现实错误或夸造，记为 body。',
-      '只返回 {"duplicates":[{"first":1,"second":2,"firstQuote":"第一篇正文原句","secondQuote":"第二篇正文原句","reason":"具体重复构思"}],"editorial":[{"index":1,"pass":true,"scope":"body","quote":"","reason":""}]}。判为不通过时提供至少一个具体原因和对应原文（标题、正文或互动均可），每篇最多一条判定。',
+      '标题即使有正文同字也要看整体是不是正文主线。若只取无关道具、扔垃圾等收尾，记为 title。评论能顺着同一育儿话题说家长的口语感受，允许没复述正文。允许实际品类、用法、对比或购买问题，拒绝反问和假互动。明确的品类疑问本身允许，不强求每条重复产品名；使用 selectedPoint 判断允许追问的功能，不可从 direction 或正文自行推断卖点未选。想把一个有意义的家庭使用经验介绍给朋友、讨论通用换片经验属于分享阶段；它无需提出购买问题。三条体现三种不同决策阶段，不能只聊无关日常，不冒充亲测，各条理由和措辞要有差别；若逐条重复正文、附和术语、伪装亲测，记为 comments。尿包方向的深问可问普通用法和吸尿相关使用感受，问吸完面层是否湿、会不会侧漏、是否移位、透不透气都涉及本篇未选功能，应指出。正文检查动作先后、人物为何能得知、婴儿日常以及新片与旧片；只报明确的现实错误或夸造，记为 body。',
+      '同批标题另做成对核对，若只是换掉名词、保留同一种起手与收束，请标出两篇标题原文并明确 duplicate=true。没有句式雷同则返回空数组，不能把不同的标题写进数组。不要因为同为短句或都说换片就判雷同。',
+      ]),
+      '每篇分别核对四项，不能只报最明显的一项：title 核对口语、正文依据；body 核对广告感、事实和现实；reaction 核对单一生活细节及由它引起的个人判断、情绪或决定，请摘出一小段正文作为依据，找不到则不通过；comments 核对三条评论，要像普通家长在聊天。指出短促附和、硬广告、模板捧场或说不清缘由的生硬表达。每项返回 {pass,quote,reason}，pass 必须是布尔值。通过只返 pass，reaction 通过还须摘录正文里连续的几个字作为证据。不通过每项只报一个最需修改的问题，reason 不超过45字，quote 不超过25字。不要编号或写长总结。正文重复项使用 first、second、firstQuote、secondQuote、reason 字段。标题重复项另加布尔值 duplicate。没有重复时保留空数组。可核对篇目的 index 原样使用，不得从1重新编号。引文逐字摘自稿件。下列结构仅示意，逐项按实际情况填写。'+responseShape,
+      '选购提纲标题一律不通过，例如选纸尿裤先看某项、挑尿裤先卡预算、选尿裤先捏软边。playful=true 的篇目要有正文带出来的轻玩笑、自嘲、双关或拟人，普通陈述或普通动作先后不算。title.playful 用布尔值如实判断。playful=false 的篇目用自然口语，不套网络梗。',
+      '评论三个阶段各回应一个本文读者关心的具体细节。评论说了正文未提的侧睡、出行、促销、娃乱动等，应指出。两条都担心漏尿，即使一条说整夜兜不住、另一条说侧睡漏，仍属于同一个顾虑。comments 通过时，anchors 按三条评论顺序各返回一个正文逐字短引文，不可只引用通用产品名。评论失败时 quote 写一条需修订的评论原文。',
+      '要检查所有字段。',
       JSON.stringify(rows)
-    ].join('\n'),{maxTokens:1200,timeoutMs:25000,signal,skipSharedExamples:true,stage:'核对正文及互动参考',reason:'核对第'+rows.filter(row=>row.check).map(row=>row.index).join('、')+'篇'});
+    ].join('\n'),{maxTokens:2200,timeoutMs:55000,reasoningEffort:'minimal',signal,skipSharedExamples:true,stage:'核对正文及互动参考',reason:'核对第'+toCheck.map(row=>row.index).join('、')+'篇'});
     if(!Array.isArray(result?.editorial)||!Array.isArray(result?.duplicates))throw new Error('核对结果缺失');
-    for(const row of rows.filter(row=>row.check)){
+    for(const row of toCheck){
       const verdicts=result.editorial.filter(item=>Number(item.index)===row.index);
-      const verdict=verdicts[0],reason=String(verdict?.reason||'').trim().slice(0,130);
-      if(verdicts.length!==1||typeof verdict?.pass!=='boolean'||(!verdict.pass&&!reason)){
-        issues[numbers.indexOf(row.index)].push(HF_AO_AUDIT_UNAVAILABLE);
-      }else if(!verdict.pass){
-        const quote=String(verdict.quote||'').trim();
-        const location=[row.title,row.body,...row.comments].some(text=>quote&&text.includes(quote))?'。位置：'+quote:'';
-        const verified=Boolean(location);
-        const scope=verified&&verdict.scope==='title'&&row.title.includes(quote)?'标题':verified&&verdict.scope==='comments'&&row.comments.some(comment=>comment.includes(quote))?'互动参考':verified&&verdict.scope==='body'&&row.body.includes(quote)?'正文':'';
-        issues[numbers.indexOf(row.index)].push((scope?scope+'：':'')+reason.replace(/[。！？]+$/,'')+location);
+      const verdict=verdicts[0],issuesForDraft=issues[numbers.indexOf(row.index)];
+      if(verdicts.length!==1||!['title','body','reaction','comments'].every(key=>Object.hasOwn(verdict,key))){
+        issuesForDraft.push(HF_AO_AUDIT_UNAVAILABLE);
+        continue;
       }
+      const fields=[['title','标题',[row.title]],['body','正文',[row.body]],['reaction','正文',[row.body]],['comments','互动参考',row.comments]];
+      for(const [key,scope,source] of fields){
+        const finding=verdict[key];
+        const quote=String(finding?.quote||'').trim();
+        const reason=String(finding?.reason||'').trim().slice(0,150);
+        const normalizedQuote=hqHistoryNormalize(quote);
+        const verified=quote.length>=2&&source.some(value=>value.includes(quote)||normalizedQuote.length>=6&&hqHistoryNormalize(value).includes(normalizedQuote));
+        if(finding?.pass===true){
+          if(key==='reaction'&&!verified)issuesForDraft.push(HF_AO_AUDIT_UNAVAILABLE);
+          if(key==='title'&&row.playful===true&&finding.playful!==true&&!hfAoPlayfulTitle(row.title))issuesForDraft.push('标题：本篇需要从正文的真实反差轻玩梗，当前标题还是平直陈述');
+          if(key==='title'&&row.playful===false&&finding.playful===true)issuesForDraft.push('标题：本批已为一篇安排玩梗，本篇请用自然口语');
+          if(key==='comments'&&(!Array.isArray(finding.anchors)||finding.anchors.length!==3||finding.anchors.some(anchor=>{
+            const detail=hqHistoryNormalize(anchor);
+            return detail.length<4||!hqHistoryNormalize(row.body).includes(detail)||/^(?:好奇|小森林|小黑洞|纸尿裤|尿不湿|小森林纸尿裤|小黑洞纸尿裤|好奇小森林纸尿裤|好奇速干小黑洞纸尿裤)$/.test(detail);
+          })))issuesForDraft.push('互动参考：请逐条回应正文里能核对的具体细节');
+        }else if(finding?.pass===false&&reason){
+          issuesForDraft.push(scope+'：'+reason.replace(/[。！？]+$/,'')+(verified?'。位置：'+quote:''));
+        }else{
+          issuesForDraft.push(HF_AO_AUDIT_UNAVAILABLE);
+        }
+      }
+    }
+    if(!Array.isArray(result.titleDuplicates))throw new Error('标题句式核对结果缺失');
+    for(const match of result.titleDuplicates){
+      const first=numbers.indexOf(Number(match.first)),second=numbers.indexOf(Number(match.second));
+      if(first<0||second<0||first===second||!drafts[first]||!drafts[second]||match.duplicate!==true||!match.reason||/无雷同|不雷同|不重复|均不同|未重复|没有重复/.test(match.reason))continue;
+      if(hqHistoryTitle(drafts[first])!==match.firstQuote||hqHistoryTitle(drafts[second])!==match.secondQuote)continue;
+      const reject=options.accepted?.[first]?second:options.accepted?.[second]?first:Math.max(first,second);
+      if(!options.accepted?.[reject])issues[reject].push('标题与第'+numbers[reject===first?second:first]+'篇句式雷同：'+String(match.reason).slice(0,100));
     }
     for(const match of (Array.isArray(result?.duplicates)?result.duplicates:[])){
       const first=numbers.indexOf(Number(match.first)),second=numbers.indexOf(Number(match.second));
@@ -8340,7 +8637,8 @@ async function hfAoBatchSemanticIssues(drafts,requirements,signal,options={}){
     }
   }catch(error){
     if(signal.aborted)throw error;
-    for(const row of rows.filter(row=>row.check))issues[numbers.indexOf(row.index)].push(HF_AO_AUDIT_UNAVAILABLE);
+    if(options.stopOnProviderFailure&&hfAoProviderUnavailable(error))throw new Error('模型服务暂时不可用，已保留本批草稿');
+    for(const row of toCheck)issues[numbers.indexOf(row.index)].push(HF_AO_AUDIT_UNAVAILABLE);
   }
   return issues;
 }
@@ -8353,6 +8651,34 @@ function hfBatchDifferenceIssues(drafts,references=[],december=false,options={})
     const titleScore=hfGramScore(hqHistoryTitle(drafts[i]),hqHistoryTitle(drafts[j]),3),bodyScore=hfGramScore(hqHistoryBody(drafts[i]),hqHistoryBody(drafts[j]),5),shared=hfHasSharedRun(hqHistoryBody(drafts[i]),hqHistoryBody(drafts[j]),14),sameReference=Boolean(references[i]&&references[i]===references[j]);
     if(titleScore>=.55||(december&&hqHistoryNormalize(hqHistoryTitle(drafts[i]))===hqHistoryNormalize(hqHistoryTitle(drafts[j]))))issues[j].push(`标题与第${i+1}篇过于相近`);
     if(december){
+      if(options.directions?.[i]==='尿包种草'&&options.directions?.[j]==='尿包种草'){
+        const pausedAnimation=copy=>/(?:暂停|按停|按了?暂停)[^。！？]{0,16}(?:动画|儿歌|视频|电视)|(?:动画|儿歌|视频|电视)[^。！？]{0,16}(?:暂停|按停)/.test(hfDraftBody(copy).split(/[。！？]/,2).join('。'));
+        if(pausedAnimation(drafts[i])&&pausedAnimation(drafts[j]))issues[j].push('与第'+(options.indices?.[i]??i+1)+'篇切入或叙事重复：都是暂停动画换片，请换一个生活起因和结尾');
+        if(hfAoUrineRevealEnding(drafts[i])&&hfAoUrineRevealEnding(drafts[j]))issues[j].push('与第'+(options.indices?.[i]??i+1)+'篇切入或叙事重复：都是看到旧尿包才得出选款判断，请改成不同的生活落点');
+        const sparePlacement=copy=>{
+          const body=hfDraftBody(copy);
+          const leaveAndPrepare=/(?:出门|准备走)/.test(body)&&/(?:下次|之后|以后)[^。！？]{0,25}(?:放|搁|塞)[^。！？]{0,12}(?:新片|侧袋|手边|换片垫|玄关|餐椅)/.test(body);
+          return leaveAndPrepare||/下次|之后|以后/.test(body)&&/(?:伸手|顺手|手边).{0,7}(?:拿|够|到)|(?:拿|够)得到|新片.{0,12}(?:侧袋|抽屉|手边)/.test(body)
+            &&/(?:不因为|照常|老习惯)[^。！？\n]{0,16}(?:少拿|备[够片]|减|够量)|备片还是按平时/.test(body);
+        };
+        if(sparePlacement(drafts[i])&&sparePlacement(drafts[j]))issues[j].push('与第'+(options.indices?.[i]??i+1)+'篇切入或叙事重复：都用提前把新片放顺手、备片数量照旧收尾，请换成不同的生活决定');
+        const holdsObject=copy=>{
+          const body=hfDraftBody(copy).split(/[。！？]/,2).join('。');
+          return /(?:攥|抓|捏|抱)[^。！？]{0,10}(?:布巾|手帕|玩偶|玩具|小恐龙|毛巾|不撒手|不松手)/.test(body);
+        };
+        if(holdsObject(drafts[i])&&holdsObject(drafts[j]))issues[j].push('与第'+(options.indices?.[i]??i+1)+'篇切入或叙事重复：都写娃抓着东西换片，换掉本次事件和落点');
+        const echoesParent=copy=>{
+          const body=hqHistoryTitle(copy)+' '+hfDraftBody(copy).split(/[。！？]/,2).join('。');
+          return /跟着.{0,4}(?:学|喊|说|冒)|(?:学舌|学我|学着说|学着喊)|奶声奶气.{0,10}(?:蹦|冒)|娃.{0,8}蹦出.{0,6}(?:句|字)/.test(body);
+        };
+        if(echoesParent(drafts[i])&&echoesParent(drafts[j]))issues[j].push('与第'+(options.indices?.[i]??i+1)+'篇切入或叙事重复：都是换片时娃学说一个词，请换不同的生活事件');
+        const morning=copy=>/晨片|晨起|早起|早上|今早|刚醒/.test(hfDraftBody(copy).split(/[。！？]/,1)[0]);
+        if(morning(drafts[i])&&morning(drafts[j]))issues[j].push('与第'+(options.indices?.[i]??i+1)+'篇切入或叙事重复：都是早上醒来换片，请更换生活起因');
+      }
+      const priorStory=hfAoRecurringStory(drafts[i]);
+      if(priorStory&&priorStory===hfAoRecurringStory(drafts[j]))issues[j].push('正文与第'+(options.indices?.[i]??i+1)+'篇切入或叙事重复：'+priorStory);
+      if(hfAoPlayfulTitle(hqHistoryTitle(drafts[i]))&&hfAoPlayfulTitle(hqHistoryTitle(drafts[j])))issues[j].push('标题同批已有一篇用梗，请写本篇独有的口语反应');
+      if(hfCommentLines(drafts[j]).some(line=>hfCommentLines(drafts[i]).some(old=>hfAoCommentsOverlap(line,old))))issues[j].push('互动参考与第'+(options.indices?.[i]??i+1)+'篇表达过近，保留决策阶段，换一个具体理由或分享对象');
       if(titleStructures[i]&&titleStructures[i]===titleStructures[j])issues[j].push('标题与第'+(options.indices?.[i]??i+1)+'篇都用「'+titleStructures[j]+'」，请换一种句式');
       if(liftOpenings[i]&&liftOpenings[j])issues[j].push('正文与第'+(options.indices?.[i]??i+1)+'篇都是拿起旧片才发现尿包满或沉，请换一个起因，保留尿包观察但放到后面');
       const transition=hfAoShowTransition(drafts[i]);
@@ -8630,7 +8956,7 @@ async function hfAoSearchDraft(draft,context,rows,search,index,signal,trend,othe
     '可以借用真实笔记的短梗或写法，但不能抄整句。借鉴必须能从最终正文中指出具体一句。保持产品事实，正文和评论只体现已选卖点。',
     namedShow?'好接法是让素材引出同一次生活安排，例如朋友转来一条讨论，顺便问能不能碰个面，家长确认赴约时间后才知道该怎么备片。也可以写一场原本就会发生的对话，用节目说明说话的人为什么想起这件事。只借事件关系，不复用这些句子。':'',
     namedShow?'起笔直接说当天要处理的事，或用一句真实自然的对话起笔，再在前半篇交代'+requiredProduct+'。允许把热点放开头或中段，它要让日常更好懂，不要用“想到节目”或同字类比硬切。只在接梗的那一句准确写《后会友期》，从同名笔记采用一个具体细节、网友的一种解读或可辨认的二创方式。观众意见按意见写，明确说是笔记作者的观察或说法。不要用嘉宾收入、医疗或网暴新闻；不用“还是太有内容”一类任何节目都能套用的感慨。不复述节目简介、分房推理或嘉宾争执经过。节目只占简短的一处。为了强行接梗套入生活类比、假聊天或节目感想都退回重写。新闻标题、网友猜测、评论区造句不能当成节目正片。来源出现“镜头都没了”不能写成节目角色说过这句话。只把好奇用在作者自己家，避免借用剧情人物的事或替亲友买纸尿裤。禁用厉娜体和称呼后缀。标题和结尾都回到本人用好奇、怎么备或怎么买的决定。':trend?'在正文实际使用笔记中的具体短梗、表达方法或网友讨论。禁止把别处背景冒充本次检索。':'',
-    '本篇切入：'+(plan?.route||hfAoBatchRoute(fresh,index,otherDrafts.length?2:0))+'。有冲突时以人工要求为准。正文写完再拟标题，本篇尝试'+HF_AO_TITLE_HOOKS[(index+(plan?.revision||0))%HF_AO_TITLE_HOOKS.length]+'。',
+    '本篇切入：'+(plan?.route||hfAoBatchRoute(fresh,index,otherDrafts.length?2:0))+'。有冲突时以人工要求为准。正文写完再拟标题，本篇尝试'+(context.titleHook||HF_AO_TITLE_HOOKS[(index+(plan?.revision||0))%HF_AO_TITLE_HOOKS.length])+'。',
     transitionGuide?'采用这一篇的转场方式：'+transitionGuide+'。不要固定写成“我刚刷到某节目，就想到产品”。':'',
     namedShow&&otherDrafts.some(copy=>hfAoShowTransition(copy)==='刷到节目再转回日常')?'已通过稿用了刷手机切节目。本篇凡是出现节目名的句子，禁止“刚刷到、刚看到、想起、忽然想到、翻到”等触发词。可以用“《后会友期》的笔记有人问……”直接开头，再接一个紧要的日常问题；也可以在本来就会发生的交接对话里轻提一句。不要用节目来解释或证明如何挑纸尿裤。':'',
     plan?.quote?'可结合这一条具体线索「'+plan.quote+'」，选能轻放进日常的一点。实际采用的细节必须有原文依据。':'',
@@ -8666,7 +8992,7 @@ async function hfAoSearchDraft(draft,context,rows,search,index,signal,trend,othe
       const data=await hfCallJson(system,rebuild+'\n\n'+selectedEvidence+'\n\n'+correction,{maxTokens:1850,timeoutMs:70000,signal,skipSharedExamples:true});
       stage='核对正文';
       let copy=hfAoApplyRequiredTags(hfBatchCopy(data),fresh);
-      const titleContext={config:fresh,reference:ref,requirement,contrast:[draft,...otherDrafts,...rows.map(row=>'标题：'+row.title)],signal};
+      const titleContext={config:fresh,reference:ref,requirement,titleHook:context.titleHook,allowPlayfulTitle:context.allowPlayfulTitle,contrast:[draft,...otherDrafts,...rows.map(row=>'标题：'+row.title)],signal};
       const audit=value=>[...new Set([...hfBatchLocalAudit([value],fresh,[ref])[0],...hfRewriteChangeAudit(value,draft,'full'),hfAoTitleIssue(value,titleContext)].filter(Boolean))];
       issues=copy?audit(copy):['未返回完整的正文'];
       if(copy){
@@ -8689,24 +9015,24 @@ async function hfAoSearchDraft(draft,context,rows,search,index,signal,trend,othe
         if(!await hfAoVerifySearchBasis(basis,signal,copy,issues,hfDecemberProductLabel(fresh.product),rows[basis.index]))issues.push('次稿引文未体现笔记中所提取的具体信息或写法，请实际融入并重新给出依据');
         if(issues.length)continue;
         stage='补齐互动参考';
-        let interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
+        let interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
         for(let repair=0;interactionIssues.length&&repair<2;repair++){
           try{
             const revised=await hfRepairGenerationDraft(copy,interactionIssues,{config:fresh,reference:ref,requirement,contrast:otherDrafts,signal});
             const violations=audit(revised);
             if(violations.length)continue;
             copy=revised;
-            interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
+            interactionIssues=[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
           }catch(error){if(signal.aborted)throw error;}
         }
         if(interactionIssues.length){
           const padded=await hfAoCompleteInteraction(copy,{config:fresh,reference:ref,signal,contrast:otherDrafts},interactionIssues);
-          const remaining=[...audit(padded),...hfAoCommentAngleIssues(padded),...hfCommentAudit(padded,true)];
+          const remaining=[...audit(padded),...hfAoCommentAngleIssues(padded),...hfCommentAudit(padded)];
           if(!remaining.length)copy=padded;
           else {issues=[...new Set(remaining)];continue;}
         }
         const finalBasis=hfAoSearchBasis({...basis,sourceIndex:basis.index+1},rows,copy);
-        const finalIssues=[...audit(copy),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
+        const finalIssues=[...audit(copy),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
         if(finalIssues.length||!finalBasis){issues=finalIssues.length?finalIssues:['最终正文与笔记依据不一致'];continue;}
         return {draft:copy,issues,basis:finalBasis,config:fresh};
       }
@@ -8755,12 +9081,12 @@ async function hfSearchRewriteBatch(refresh=false){
       if(contexts.some(context=>context.config.december)){HF.generationSearchNotice=(searchNotice||(trend&&material.rows.length?'读取到的笔记没有匹配「'+query+'」，未用于写作。':urine?'未找到同时包含小森林与尿包或换片观察的真实笔记。':'未读取到「'+query+'」的小红书笔记正文。'))+' 初稿已保留。';status.textContent=HF.generationSearchNotice;return;}
       searchNotice=(searchNotice||'小红书搜索未返回正文。')+'本轮按原要求补写。';
     }
-    const batchKey=JSON.stringify(['ao-search-replan-8',query,hfLiveRequirementText(),drafts,rows.map(({title,content,url})=>[title,content,String(url||'').split('?')[0]])]);
+    const batchKey=JSON.stringify(['ao-search-replan-23',query,hfLiveRequirementText(),drafts,rows.map(({title,content,url})=>[title,content,String(url||'').split('?')[0]])]);
     const pending=refresh?null:HF.pendingSearchDrafts;
     const reusable=pending?.key===batchKey?pending.drafts.map(result=>{
       if(!result)return null;
       const {basis,draft}=result;
-      return basis&&!hfCommentAudit(draft,true).length&&hfAoSearchBasis({...basis,sourceIndex:basis.index+1},rows,draft)?result:null;
+      return basis&&!hfCommentAudit(draft).length&&hfAoSearchBasis({...basis,sourceIndex:basis.index+1},rows,draft)?result:null;
     }):[];
     status.textContent=reusable.some(Boolean)?'正在补写 '+drafts.filter((_,index)=>!reusable[index]).length+' 篇，已通过的次稿会保留。':'正在重新生成 '+drafts.length+' 篇…';
     const plans=reusable.some(Boolean)?pending.plans||[]:await hfAoPlanSearchBatch(contexts,rows,controller.signal);
@@ -8817,7 +9143,7 @@ async function hfSearchRewriteBatch(refresh=false){
         const copies=results.map(result=>result.status==='fulfilled'?result.value.draft:'');
         const order=[...results.keys()].sort((a,b)=>Number(Boolean(accepted[b]))-Number(Boolean(accepted[a])));
         const ordered=order.map(index=>copies[index]);
-        const semantic=await hfAoBatchSemanticIssues(ordered,order.map(index=>requirements[index]),controller.signal,{accepted:order.map(index=>accepted[index]),indices:order.map(index=>index+1),directions:order.map(index=>editorial.directions[index])});
+        const semantic=await hfAoBatchSemanticIssues(ordered,order.map(index=>requirements[index]),controller.signal,{accepted:order.map(index=>accepted[index]),indices:order.map(index=>index+1),playful:order.map(index=>contexts[index].allowPlayfulTitle),directions:order.map(index=>editorial.directions[index]),points:order.map(index=>contexts[index].config.noPoint?'无卖点':contexts[index].config.point?.label)});
         const repeated=hfBatchDifferenceIssues(ordered,[],true,{directions:order.map(index=>editorial.directions[index]),indices:order.map(index=>index+1)});
         const redo=results.flatMap((result,index)=>{
           if(!contexts[index].config.december||accepted[index])return [];
@@ -8826,7 +9152,14 @@ async function hfSearchRewriteBatch(refresh=false){
           if(!reasons.length){accepted[index]=true;return [];}
           return [{index:index+1,reasons,usedSource:result.status==='fulfilled'?result.value.basis?.index+1:plans[index]?.sourceIndex}];
         });
-        if(!redo.length)break;
+        if(!redo.length){
+          const aoSlots=order.filter(index=>contexts[index].config.december&&accepted[index]);
+          const missing=hfAoMissingCommentStage(aoSlots.map(index=>copies[index]));
+          if(!missing)break;
+          const slot=aoSlots.at(-1);
+          accepted[slot]=false;
+          redo.push({index:slot+1,reasons:['互动参考请补上整批尚未覆盖的'+missing+'阶段'],usedSource:results[slot].value.basis?.index+1});
+        }
         const providerError=redo.flatMap(item=>item.reasons).find(reason=>/登录|无权限|欠费|余额不足|额度不足|缺少.*Key|无效.*Key|已过期/.test(reason));
         if(providerError)throw new Error(providerError);
         HF.pendingSearchDrafts={key:batchKey,plans,drafts:results.map((result,index)=>accepted[index]&&result.status==='fulfilled'?result.value:null)};
@@ -8944,16 +9277,16 @@ function hfRenderBatch(drafts,warnings=[]){
       if(!context?.config?.december||searchVersion.retained?.[index])return warnings[index]||[];
       const basis=searchVersion.bases?.[index];
       const supported=basis&&hfAoSearchBasis({...basis,sourceIndex:basis.index+1},HF.generationSearchEvidence.rows,copy);
-      return [...new Set([...(warnings[index]||[]),...hfDecemberDraftIssues(copy,context.config,context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true),...(!supported?['小红书依据需要重新核对']:[])])];
+      return [...new Set([...(warnings[index]||[]),...hfDecemberDraftIssues(copy,context.config,context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy),...(!supported?['小红书依据需要重新核对']:[])])];
     });
   }
-  const awaitingComments=drafts.map((copy,index)=>Boolean(copy&&HF.batchDraftContexts?.[index]?.config?.december&&hfCommentLines(copy).some(hfAoCommentNeedsReply)));
-  warnings=drafts.map((_,index)=>awaitingComments[index]?[...new Set([...(warnings[index]||[]),'互动参考含提问或反问，请改成无需回复的陈述句'])]:warnings[index]||[]);
+  const awaitingComments=drafts.map((copy,index)=>Boolean(copy&&HF.batchDraftContexts?.[index]?.config?.december&&hfCommentLines(copy).some(hfAoCommentHasInvalidQuestion)));
+  warnings=drafts.map((_,index)=>awaitingComments[index]?[...new Set([...(warnings[index]||[]),'互动参考含反问或没有明确信息需求的问题'])]:warnings[index]||[]);
   HF.batchWarnings=warnings;
   const retained=searchVersion?.retained||[];
   hfRefreshGenerationSearch();
   const out=document.getElementById('hf-gen-output');
-  out.innerHTML=drafts.map((copy,i)=>`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇</h3>${retained?.[i]?'<div class="hf-hint">本篇暂显示初稿，次稿待补'+(searchVersion?.failureReasons?.[i]?.length?' · '+esc(searchVersion.failureReasons[i].join('；')):'')+'</div>':''}${HQ_CONTENT_MODE==='ao'&&warnings[i]?.length?'<div class="hf-hint">'+esc(hfCompactIssueNotice(warnings[i]))+'</div>':''}${!copy?`<div class="hf-hint">本篇尚未返回草稿，可继续补写。</div>`:`${!hqHistoryTitle(copy)?'<div class="hf-hint">标题待补写</div>':''}<div>${hfHtml((awaitingComments[i]?hfAoReplaceInteraction(copy,[]):copy).replace(/^标题[：:][ \t]*\n+/m,''))}</div>${awaitingComments[i]?'<div class="hf-hint">互动参考待修订</div>':''}${retained?.[i]?'':`<div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview(${i})">审核第${i+1}篇</button></div>`}`}</article>`).join('');
+  out.innerHTML=drafts.map((copy,i)=>`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇</h3>${retained?.[i]?'<div class="hf-hint">本篇暂显示初稿，次稿待补'+(searchVersion?.failureReasons?.[i]?.length?' · '+esc(searchVersion.failureReasons[i].join('；')):'')+'</div>':''}${HQ_CONTENT_MODE==='ao'&&warnings[i]?.length?'<div class="hf-hint">'+esc(hfCompactIssueNotice(warnings[i]))+'</div>':''}${!copy?`<div class="hf-hint">本篇尚未返回草稿，可继续补写。</div>`:`${!hqHistoryTitle(copy)?'<div class="hf-hint">标题待补写</div>':''}<div>${hfHtml(copy.replace(/^标题[：:][ \t]*\n+/m,''))}</div>${retained?.[i]?'':`<div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview(${i})">审核第${i+1}篇</button></div>`}`}</article>`).join('');
 }
 function hfBatchPlans(count){
   const plans=[],keys=new Set();let guard=0;
@@ -8981,6 +9314,9 @@ function hfBatchCopy(row){
   const tags=Array.isArray(row.tags)?row.tags.map(tag=>'#'+String(tag).replace(/^#+/,'')).join(' '):String(row.tags||'');
   const comments=Array.isArray(row.comments)?row.comments.map((line,index)=>`${index+1}. ${hfAoCleanInteraction(line)}`).join('\n'):String(row.comments||'');
   return `标题：${row.title||''}\n\n正文：${body}\n\n${tags}\n\n评论：\n${comments}`;
+}
+function hfAoDraftHasAllFields(copy){
+  return Boolean(copy&&hqHistoryTitle(copy)&&hfParseReference(copy).bodyChars&&hfCommentLines(copy).length===3);
 }
 function hfBatchEntries(data,indices){
   const rows=Array.isArray(data)?data:Array.isArray(data?.drafts)?data.drafts:[],result=new Map();
@@ -9053,43 +9389,89 @@ function hfAoReplaceInteraction(copy,comments){
   const body=copy.split(marker,1)[0].trimEnd();
   return comments.length?body+'\n\n评论：\n'+comments.map((line,index)=>(index+1)+'. '+hfAoCleanInteraction(line)).join('\n'):body;
 }
+async function hfAoFillDraftFields(copy,context){
+  const {config,signal}=context;
+  let draft=copy;
+  for(let attempt=0;attempt<2&&!signal?.aborted;attempt++){
+    const missingTitle=!hqHistoryTitle(draft), existing=hfCommentLines(draft);
+    const missingComments=Math.max(0,3-existing.length);
+    if(!missingTitle&&!missingComments)break;
+    try{
+      const data=await hfCallJson('只补齐稿件缺少的字段，正文和已有评论由页面保留。',[
+        missingTitle?HF_AO_PUBLISHED_TITLE:'',
+        missingTitle?'为正文拟一个有具体动作、反差或真实反应的标题，18字以内。':'',
+        missingComments?HF_AO_INTERACTION_STYLE:'',
+        missingComments?'只补 '+missingComments+' 条评论。已有评论的角度不能重复：'+existing.join('／'):'',
+        missingComments?'本篇产品和所选卖点：'+hfDecemberProductLabel(config.product)+'／'+(config.noPoint?'不写功能或性能':config.point?.label||'仅本文范围'):'',
+        '正文：'+hfDraftBody(draft),
+        '只返回 JSON {"title":"需要时写标题","comments":["仅填需要补的评论"]}。'
+      ].filter(Boolean).join('\n'),{maxTokens:650,timeoutMs:28000,signal,skipSharedExamples:true,stage:'补齐缺失文案'});
+      const title=typeof data?.title==='string'?data.title.trim():'';
+      if(missingTitle&&title&&!/[\r\n]/.test(title)&&Array.from(title).length<=18)draft=hfAoWriteTitle(draft,title);
+      const lines=Array.isArray(data?.comments)?data.comments.filter(line=>typeof line==='string').map(hfAoCleanInteraction).filter(line=>line&&!/[\r\n]/.test(line)):[];
+      const additions=[...new Set(lines)].filter(line=>!existing.includes(line));
+      if(missingComments&&additions.length)draft=hfAoReplaceInteraction(draft,[...existing,...additions.slice(0,missingComments)]);
+    }catch(error){
+      if(signal?.aborted)throw error;
+      if(hfAoProviderUnavailable(error))throw error;
+    }
+  }
+  return draft;
+}
 async function hfAoCompleteInteraction(copy,context,issues){
   const {config,reference,signal,contrast=[]}=context;
-  const original=hfCommentLines(copy);
-  const flagged=issues.filter(issue=>/^互动参考：/.test(issue)).map(issue=>issue.split('。位置：')[1]).filter(Boolean);
+  const original=hfCommentLines(copy),body=hfDraftBody(copy);
+  const requiredStage=HF_AO_COMMENT_STAGES.find(stage=>issues.some(issue=>issue.includes('尚未覆盖的'+stage)));
+  const hasRequiredStage=revised=>!requiredStage||hfCommentLines(revised).some(line=>hfAoCommentStage(line)===requiredStage);
+  const changedInteraction=revised=>hfCommentLines(revised).some(line=>!original.includes(line));
+  const flagged=issues.filter(issue=>/^互动参考/.test(issue)).map(issue=>issue.split('。位置：')[1]).filter(Boolean);
   const pools=Array.from({length:3},(_,index)=>original.length===3&&original[index]&&!flagged.some(quote=>original[index].includes(quote))?[original[index]]:[]);
-  const commentAvoid=contrast.flatMap(hfCommentLines).join('\n');
+  const urineFocus=config.rule?.task==='尿包种草'&&config.point?.key==='urine_absorption'&&!config.noPoint;
+  const contrastComments=contrast.flatMap(hfCommentLines);
+  const recent=hfAoRecentCopies(context.excludeCopy).flatMap((old,index)=>hfCommentLines(old).map(line=>({line,near:index<6})));
+  const overlapsRecent=line=>recent.some(old=>hfAoRecentCommentOverlap(line,old.line,old.near));
+  const commentAvoid=[...new Set([...contrastComments,...recent.slice(0,12).map(old=>old.line)])].slice(0,24).join('\n');
+  const hasDistinctComments=revised=>!hfCommentLines(revised).some(line=>overlapsRecent(line)||contrastComments.some(old=>hfAoCommentsOverlap(line,old)));
   for(let attempt=0;attempt<2&&!signal?.aborted;attempt++){
     let data;
     try{
-      data=await hfCallJson('只改好奇稿的互动参考。每条像一个读者独立说出的正向印象，正文只用来确认产品和场景。',[
+      data=await hfCallJson('只改好奇稿的互动参考。每条选正文一个具体细节来接话，写出自己的顾虑、选择或打算。三条用不同决策阶段，也不要换口气重复问同一件事。',[
         HF_AO_INTERACTION_STYLE,
+        context.commentPlan?'本篇建议阶段：'+context.commentPlan:'',
         config.noPoint?'本篇不写产品卖点，认可只写个人偏好或试用意愿，不评价功能和效果。':'',
-        config.rule?.task==='尿包种草'?HF_AO_URINE_OBSERVATION:'',
-        '每个位置给四个自然候选，一条只说一个念头。可以分别写个人偏好、觉得合当下需求、想小范围试试。三个位置换起手，避免都复述正文的卖点词。',
-        '原互动及程序实测字数：'+original.map(line=>line+'（'+hqCommentLength(line)+'字）').join('；'),
-        '已有问题：'+issues.join('；')+'。禁用“建议”“应该”“需要”“优先选择”“先看自己”等指导写法。可接同一育儿话题的旁枝，不复述原句或编造亲测。',
-        '人工要求：'+(config.requirementText||''),
-        '原互动的问题：'+issues.join('；'),
+        urineFocus?'深度兴趣优先写用法：说自己想了解这款哪一处基本穿法，或直接说对这款的哪一个方面感兴趣，比如自己选款时本来就留意吸尿，所以想多了解换下来的样子。把兴趣写成一句话也行。不要每篇都问怎样分前后。选择一个明确问题即可。分享宜从家里换片顺手的生活习惯开口，或者说想交流哪件具体的事。购买各组可分别写看小包装、存购物车、等价格再决定等一件事。只谈家庭日常和选购计划，不发明品牌性能或亲身使用。':'',
+        '给三个备选组，每组对应一个决策阶段，三组的阶段不同。每组写三个用词和理由不同的口语候选。购买可以比较下单渠道或表达想试用的计划；分享要说想交流哪点或提供通用换片经验，少写空泛转发。每句只说或问一件事，不复述正文的卖点词。',
+        urineFocus?'本次生成新候选，保留其余稿件文字。每条口语20—30字，多出的字用来讲为什么有这个顾虑或打算。':'原互动及程序实测字数：'+original.map(line=>line+'（'+hqCommentLength(line)+'字）').join('；'),
+        (urineFocus?'':('已有问题：'+issues.join('；')+'。'))+'禁用“建议”“应该”“需要”“优先选择”“先看自己”等指导写法。可接同一育儿话题的旁枝，不复述原句或编造亲测。',
+        requiredStage?'至少给两条属于'+requiredStage+'阶段的候选，这轮必须补齐这个阶段。':'',
+      '人工要求：'+(config.requirementText||''),
         commentAvoid?'避开其他篇：'+commentAvoid:'',
-        '正文：'+hfDraftBody(copy),
+        '产品：'+hfDecemberProductLabel(config.product)+'。只回应下面正文已写到的场景、动作、选款理由或预算等细节，无关的夜用、出行、渠道活动和亲身使用经历不要自己补。\n正文：'+body,
         '只返回 {"options":[["回应一","回应二","回应三"],["感受一","感受二","感受三"],["补充一","补充二","补充三"]]}。'
       ].filter(Boolean).join('\n'),{maxTokens:850,timeoutMs:30000,signal,skipSharedExamples:true});
     }catch(error){if(signal?.aborted)throw error;continue;}
     pools.forEach((pool,index)=>{
       const lines=data?.options?.[index];
       if(Array.isArray(lines))pool.push(...lines.slice(0,4).filter(line=>typeof line==='string').map(hfAoCleanInteraction));
-      pools[index]=[...new Set(pool)].filter(line=>!/[\r\n]/.test(line)&&!hfAoCommentNeedsReply(line)&&!hfAoCommentClaimsExperience(line)&&!hfAoUrineDelayClaim(line)&&hfAoCommentShowsInterest(line)&&hqCommentLength(line)>=6&&hqCommentLength(line)<=30);
+      pools[index]=[...new Set(pool)].filter(line=>!/[\r\n]/.test(line)&&!hfAoCommentHasInvalidQuestion(line)&&!hfAoCommentClaimsExperience(line)&&!hfAoUrineDelayClaim(line)&&(!urineFocus||!hfAoUrineCommentOutOfScope(line))&&hfAoCommentStage(line)&&hqCommentLength(line)>=20&&hqCommentLength(line)<=30);
     });
-    for(const first of pools[0])for(const second of pools[1])for(const third of pools[2]){
-      const revised=hfAoReplaceInteraction(copy,[first,second,third]);
-      if(!flagged.some(quote=>hfCommentLines(revised).some(line=>line.includes(quote)))&&!hfCommentAudit(revised,true).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
+    const usable=line=>!flagged.some(quote=>line.includes(quote))&&!hfAoCommentContextIssue(line,body)&&!overlapsRecent(line)&&!contrastComments.some(old=>hfAoCommentsOverlap(line,old));
+    const available=[...new Set(pools.flat())].filter(usable);
+    const candidates=pools.map(pool=>[...new Set([...pool.filter(usable),...available])]);
+    const stageByLine=new Map(available.map(line=>[line,hfAoCommentStage(line)]));
+    for(const first of candidates[0])for(const second of candidates[1]){
+      if(stageByLine.get(first)===stageByLine.get(second))continue;
+      for(const third of candidates[2]){
+        if(stageByLine.get(third)===stageByLine.get(first)||stageByLine.get(third)===stageByLine.get(second))continue;
+        const revised=hfAoReplaceInteraction(copy,[first,second,third]);
+        if(changedInteraction(revised)&&hasRequiredStage(revised)&&!hfCommentAudit(revised).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
+      }
     }
   }
   if(signal?.aborted)return copy;
   try{
     const revised=await hfRepairGenerationDraft(copy,issues,context);
-    if(!flagged.some(quote=>hfCommentLines(revised).some(line=>line.includes(quote)))&&!hfCommentAudit(revised,true).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
+    if(changedInteraction(revised)&&hasRequiredStage(revised)&&hasDistinctComments(revised)&&!flagged.some(quote=>hfCommentLines(revised).some(line=>line.includes(quote)))&&!hfCommentAudit(revised).length&&!hfAoCommentAngleIssues(revised).length&&!hfDecemberDraftIssues(revised,config,reference).some(issue=>/不提任何卖点|未选卖点|成稿夹带/.test(issue)))return revised;
   }catch(error){if(signal?.aborted)throw error;}
   return copy;
 }
@@ -9102,17 +9484,18 @@ async function hfAoRepairFormat(copy,context,issues){
   const commentIssues=issues.filter(issue=>/^(?:第\d条评论|评论|留言|互动参考|三条评论)/.test(issue));
   if(!lengthIssue&&!paragraphIssue&&!commentIssues.length)return copy;
   if(lengthIssue||paragraphIssue){
-    const target=range?Math.round((range.min+range.max)/2):spec.bodyChars;
+    const target=range?Math.round(spec.bodyChars<range.min?range.min*.3+range.max*.7:(range.min+range.max)/2):spec.bodyChars;
     const action=target<spec.bodyChars?'删去约'+(spec.bodyChars-target)+'字，先删重复动作和同义句。':'补足约'+(target-spec.bodyChars)+'字，只解释同一事件的原因或动作。';
     const start=copy.indexOf('正文：')+'正文：'.length,end=copy.search(/\n[ \t]*(?:#|互动参考[：:]|评论[：:]|留言[：:])/);
     const before=new Set(hfDecemberDraftIssues(copy,config,reference));
     const apply=paragraphs=>{
       if(start<'正文：'.length||end<=start||!Array.isArray(paragraphs)||!paragraphs.length||paragraphs.some(part=>typeof part!=='string'||!part.trim()||/^#|^(?:正文|互动参考|评论|标题)[：:]/m.test(part)))return '';
-      const candidate=copy.slice(0,start)+paragraphs.map(part=>part.trim()).join('\n\n')+'\n'+copy.slice(end);
+      const separation=copy.slice(start,end).match(/\s*$/)[0];
+      const candidate=copy.slice(0,start)+paragraphs.map(part=>part.trim()).join('\n\n')+separation+copy.slice(end);
       const result=hfParseReference(candidate);
       if(range&&(result.bodyChars<range.min||result.bodyChars>range.max))return '';
       if(paragraphCount&&result.paragraphs.length!==paragraphCount)return '';
-      return hfDecemberDraftIssues(candidate,config,reference).some(issue=>!before.has(issue))?'':candidate;
+      return hfDecemberDraftIssues(candidate,config,reference).some(issue=>!issue.startsWith('标题')&&!before.has(issue))?'':candidate;
     };
     const compact=lengthIssue&&range&&spec.bodyChars>range.max?apply(spec.paragraphs.map(part=>part
       .replace(/的时候/g,'时').replace(/(?:忽然|突然)就/g,'就').replace(/最后我就/g,'我就')
@@ -9126,10 +9509,28 @@ async function hfAoRepairFormat(copy,context,issues){
     )):'';
     if(compact)copy=compact;
     else try{
+      const smallGap=lengthIssue&&!paragraphIssue&&range&&spec.bodyChars<range.min&&range.min-spec.bodyChars<=22;
+      if(smallGap){
+        const sentences=spec.body.match(/[^。！？\n]+[。！？]/g)||[];
+        const eligibleSentences=sentences.filter(sentence=>!/(?:好奇|尿包|#)/.test(sentence));
+        const anchor=eligibleSentences.find(sentence=>/(?:想|怕|担心|决定|没想到|只好|下次|本来|松了口气)/.test(sentence))
+          || eligibleSentences.at(-1);
+        if(anchor){
+          const patch=await hfCallJson('只改一处中文原句。保留原事件及结果，用一句口语补清原本就有的担心或决定，不新增人物、测评、时间或产品表现。',[
+            '原句：'+anchor,'上下文：'+spec.body,
+            '比原句多写 '+(range.min-spec.bodyChars+5)+' 至 '+(range.min-spec.bodyChars+16)+' 字，不改其他句子。只返回 JSON {"sentence":"扩写后的这一句"}。'
+          ].join('\n'),{signal,maxTokens:220,timeoutMs:22000,skipSharedExamples:true,stage:'只补正文短句'});
+          const line=String(patch?.sentence||'').trim();
+          if(line&&!/[\r\n]/.test(line)&&spec.body.split(anchor).length===2){
+            const expanded=apply(spec.paragraphs.map(part=>part.replace(anchor,line)));
+            if(expanded)return commentIssues.length?hfAoCompleteInteraction(expanded,context,commentIssues):expanded;
+          }
+        }
+      }
       const output=await hfCallJson('只编辑已有正文。保留原文涉及本次选择的人、地点、产品、节目事实和事情的结果。删除无关的前后行程和重复动作。不得添加原文没有的产品特性。',[
       '程序实测正文'+spec.bodyChars+'字。'+(range?'程序将检查'+range.min+'—'+range.max+'字，目标'+target+'字。'+action:''),
       paragraphIssue?'保持准确的'+paragraphCount+'个自然段。':'',
-      '返回 JSON {"body":"只含正文，多段以两个换行分隔"}。可以优先删去相同意思的那一句，避免改写其余句子。标题、话题和互动由页面保留。',
+      '给两个独立的长度候选，分别接近目标长度，一个略短，一个略长。正文只数含标点、不含空格的字符。保留一件事，用原有的原因、反应或结果补足，避免编造细节或用同义句灌水。返回 JSON {"variants":[["候选一正文段落"],["候选二正文段落"]]}。标题、话题和互动由页面保留。',
       '本篇要求：'+(config.requirementText||''),
       spec.body
     ].filter(Boolean).join('\n'),{signal,maxTokens:900,timeoutMs:30000,skipSharedExamples:true,stage:'调整正文格式'});
@@ -9161,14 +9562,19 @@ async function hfRepairGenerationDraft(copy,issues,context,attempt=0){
   const scopes=hfRepairScopes(issues),spec=hfParseReference(copy),ref=hfParseReference(context.reference),length=context.config.explicitLength;
   if(context.config.december&&scopes.length===1&&scopes[0]==='title'){
     const result=await hfCallJson(HF_AO_PUBLISHED_TITLE,[
+      HF_AO_TITLE_VOICE,
+      context.titleHook?'本篇按这一种写法拟题：'+context.titleHook+'。仍以正文为据，避开同批已用句式。':'',
+      context.allowPlayfulTitle===true?'四个候选都尝试轻玩梗，取原文的当下反差或妈妈自己的小纠结。候选不能是选购提纲或平直记录。':'',
       '只为现成正文重新拟题，18字以内。先找正文最值得讲的一件事，再围绕它拟四个标题。四个候选分别试口语反应、具体画面、当下决定和实际反差，哪种在正文里没有依据就换一种，不能都套同一句式。不把无关收尾当主题，不能增加正文没有的物件、情绪或经历。只返回 JSON {"titles":["标题一","标题二","标题三","标题四"]}。',
+      '把标题当成我发给熟人的一句话。遇到“先看这几个点”“只盯三个点”“心得记录”“选购流程”这类提纲，改用正文中可以指认的一个具体顾虑或选择。',
       '人工要求：'+(context.requirement||''),'核对项：'+issues.join('、'),
       hfAoTitleHistoryPrompt(context.config.product),
       '避开同批已用标题：'+(context.contrast||[]).map(hqHistoryTitle).join('、'),
       '正文：'+hfParseReference(copy).body
     ].join('\n'),{maxTokens:250,timeoutMs:25000,signal:context.signal,skipSharedExamples:true,stage:'只改标题'});
     const candidates=Array.isArray(result?.titles)?result.titles:[result?.title];
-    for(const label of candidates){
+    const ordered=context.allowPlayfulTitle===true?[...candidates].sort((a,b)=>Number(hfAoPlayfulTitle(String(b||'')))-Number(hfAoPlayfulTitle(String(a||'')))):candidates;
+    for(const label of ordered){
       const title=String(label||'').trim();
       if(!title||/[\r\n]/.test(title)||title.length>18||title===hqHistoryTitle(copy))continue;
       const candidate=hfAoWriteTitle(copy,title);
@@ -9190,7 +9596,7 @@ async function hfRepairGenerationDraft(copy,issues,context,attempt=0){
       '本篇人工要求：'+context.requirement,
       '同批其他稿如下。避开它们的切入事件、核心细节、表达方式及推进顺序。\n'+comparison,
       '需要解决：\n'+issues.join('\n'),
-      context.config.rule?.task==='尿包种草'?'本篇正文只数正文，写约150汉字。临场视角用“我”，换片后写尿包鼓起和能装能兜。不要写裤子没蹭到或大半天没换。互动参考执行三条口语陈述的规则，可从不同的日常需求表达认可或试用意愿。'+HF_AO_URINE_OBSERVATION:'',
+      context.config.rule?.task==='尿包种草'?'本篇正文只数正文，写约150汉字。用“我”讲当次生活小事，尿包外观一笔带过。互动参考来自不同 AIPS 阶段，可以提一个具体问题，也可以顺口回应；不能写反问。'+HF_AO_URINE_OBSERVATION:'',
       hfDecemberReferenceGuide(context.reference,context.config),
       '原稿只用来确认任务与已正确事实：\n'+copy,
       '返回一个完整JSON对象，字段为 title、paragraphs（正文数组）、tags（话题数组）、comments（三条评论数组）。'
@@ -9231,7 +9637,7 @@ async function hfGenerateBatch(){
   if(december)HF.generationSeq=(Number(HF.generationSeq)||0)+1;
   const aoRoute=index=>{
     const own=cfg.draftConfigs?.[index]||cfg;
-    const route=hfAoBatchRoute(own,index,aoRouteStart);
+    const route=initialRoutes.get(index)||hfAoBatchRoute(own,index,aoRouteStart);
     if(!december||own.rule?.task!=='后会友期热梗')return route;
     const slot=(index+aoRouteStart)%HF_AO_APPROVED_SHOW_ANGLES.length;
     return route+'。可用节目线索：'+HF_AO_APPROVED_SHOW_ANGLES[slot]+'。转场方式：'+HF_AO_SHOW_TRANSITION_GUIDES[slot];
@@ -9249,31 +9655,50 @@ async function hfGenerateBatch(){
     });
   }
   const manualPriority=humanText?`\n\n【本次人工输入】\n${humanText}\n可更新方向、场景、篇幅和表达方式，但不得覆盖已确认产品事实与合规边界；冲突或缺失事实不写进成稿，也不自动沉淀为团队知识。`:'';
-  const sys=december?hfCompactPrompt([hfDecemberSystem(cfg),background,batchRequirements.common?'【本批通用人工要求】\n'+batchRequirements.common:''].filter(Boolean).join('\n\n')):hfCompactPrompt(`${HQ_WRITE_SYS}\n\n${hfCompactProductContext(HF.product,point,noPoint)}\n\n${background}${hfGenerationSourcePriority(references[0]||'',requirementText)}${deliveryContract}${manualPriority}`);
+  const focusedUrine=december&&cfg.draftConfigs.every(config=>config.rule?.task==='尿包种草'&&config.point?.key==='urine_absorption'&&!config.noPoint&&!config.point?.manual&&!hfAoAllowUrineShowBlend(config));
+  const writingBackground=focusedUrine?background.split('\n').filter(line=>!/(?:后会友期|马天宇|张萌|青稚|白小纯|厉娜|许飞|节目|综艺|雪山谈话|旧友重聚)/.test(line)).join('\n'):background;
+  const sys=december?hfCompactPrompt([focusedUrine?hfAoUrineDraftSystem(cfg.product):hfDecemberSystem(cfg),writingBackground,batchRequirements.common?'【本批通用人工要求】\n'+batchRequirements.common:''].filter(Boolean).join('\n\n')):hfCompactPrompt(`${HQ_WRITE_SYS}\n\n${hfCompactProductContext(HF.product,point,noPoint)}\n\n${background}${hfGenerationSourcePriority(references[0]||'',requirementText)}${deliveryContract}${manualPriority}`);
   const defaultTarget=Math.round((rule.range[0]+rule.range[1])/2),aoBrief=december&&noPoint?'只按本次无卖点要求和所选方向写，不从模板恢复卖点。':HF.customDirection?`【本次临时新方向】\n${liveDirection}`:hfAoPrompt(rule,HF.angle,point,HF.product);
-  const sharedPrompt=december?HQ_DEC_ORIGINALITY+'\n'+aoBrief+'\n'+hfAoTitleHistoryPrompt(cfg.product)+(count>1?'\n各篇用不同开篇事件、核心细节和推进顺序。避免给同一场景换几个物件，或逐篇换词复述同一节目简介。两篇不能都围绕我边处理用品边刷节目展开。写一两个必要动作即可，正文要有具体观察和自己的反应。三条互动参考都自然肯定这款或表达试用意愿，角度和语气错开。人工要求优先，固定信息写到够用。':'')+(cfg.point?.key==='urine_absorption'?'\n输出前逐篇自查：标题有尿包或换片，正文是“我”的换片过程，写到尿包鼓起和确实能装能兜；尿包观察围绕这次换片的起因展开。同批不能都从拿起或掂旧片才发现尿包满或沉写起。':''):`所有稿件使用同一产品、卖点设置和人工输入，但必须是独立创作，不得互相改写或仅替换同义词。多篇参考稿只分别提供结构和语气范例，不得把多篇内容拼接进同一篇成稿。\n\n${aoBrief}\n\n【共同硬性配置】\n- 产品：好奇${HF.product}\n- ${noPoint?'本篇不带产品卖点，按系统中的“本篇无卖点合同”执行。':'唯一卖点按系统中的“本篇单卖点合同”执行，不在此重复定义。'}\n- 其他产品事实禁止出现：${otherFacts.join('、')||'无'}\n- 本品线禁用：${facts.bans.join('、')||'无'}${dynamicBans.length?`\n- 本次人工明确禁用：${dynamicBans.join('、')}`:''}\n- 标题必须来自正文，禁止出现“好奇”。\n- 稿件包含标题、正文、Tag和正好三条20—30字的自然宝妈留言。\n- ${noPoint?'产品名只作为讨论对象自然出现，不介绍功能或体验。':'产品在正文约30%—45%处通过动作或选择自然进入；产品前最多一个场景和一句动机。'}\n${references.length?'- 每篇首先贴合自己对应参考稿的内容组织、信息顺序和语气强度；同批差异只体现在原创措辞与可替换细节，不得为了差异化改成另一种文案。':'- 与同批其他稿件的标题功能、具体生活场景、首句、情绪推进、产品进入动作、段落节奏和收尾功能必须明显不同。'}${hfRecentAvoidanceBrief()}\n输出前在内部逐条检查人工要求、背景事实与参考稿布局，先修正不满足项再交付。人工说已收到奖品时，每篇正文都必须明确写出已收到或拆包，不能只写报名和等待。不要输出检查过程。`;
-  const fingerprint=JSON.stringify({format:december?"structured-ao-december-11":"structured-batch-v2",count,mode:HQ_CONTENT_MODE,product:HF.product,point:point?.key,angle:HF.angle,direction:rule.task,custom:HF.customDirection,requirements:requirementText,background,references});
+  const sharedPrompt=focusedUrine?HF_AO_PUBLISHED_TITLE+'\n按每篇写作任务使用各自的起因和处理方式。这次只写普通换片，历史工作的节目或热梗都不进入正文。第一句直接说这回自己的动作或想法，产品跟在开头，不用花一段交代前情。不管哪一篇，每次只写一处生活细节，正文按给定字数写。三篇可以有相同的吸尿卖点，但不能用相同的开头、停顿、称呼、情绪或收尾来拼成同一篇。没有材料支持，评论不问防漏、面层干湿、透气或数据。':december?HQ_DEC_ORIGINALITY+'\n'+aoBrief+'\n'+hfAoTitleHistoryPrompt(cfg.product)+(count>1?'\n各篇用不同开篇事件、核心细节和推进顺序。避免给同一场景换几个物件，或逐篇换词复述同一节目简介。两篇不能都围绕我边处理用品边刷节目展开。写一两个必要动作即可，正文要有具体观察和自己的反应。三条互动参考选不同的 AIPS 阶段，角度和语气错开。人工要求优先，固定信息写到够用。':'')+(cfg.point?.key==='urine_absorption'?'\n输出前逐篇自查：标题有尿包或换片，正文是“我”的换片过程，写到换下尿包的外观和自己的吸尿考虑；尿包观察围绕这次换片的起因展开。同批不能都从拿起或掂旧片才发现尿包满或沉写起。':''):`所有稿件使用同一产品、卖点设置和人工输入，但必须是独立创作，不得互相改写或仅替换同义词。多篇参考稿只分别提供结构和语气范例，不得把多篇内容拼接进同一篇成稿。\n\n${aoBrief}\n\n【共同硬性配置】\n- 产品：好奇${HF.product}\n- ${noPoint?'本篇不带产品卖点，按系统中的“本篇无卖点合同”执行。':'唯一卖点按系统中的“本篇单卖点合同”执行，不在此重复定义。'}\n- 其他产品事实禁止出现：${otherFacts.join('、')||'无'}\n- 本品线禁用：${facts.bans.join('、')||'无'}${dynamicBans.length?`\n- 本次人工明确禁用：${dynamicBans.join('、')}`:''}\n- 标题必须来自正文，禁止出现“好奇”。\n- 稿件包含标题、正文、Tag和正好三条20—30字的自然宝妈留言。\n- ${noPoint?'产品名只作为讨论对象自然出现，不介绍功能或体验。':'产品在正文约30%—45%处通过动作或选择自然进入；产品前最多一个场景和一句动机。'}\n${references.length?'- 每篇首先贴合自己对应参考稿的内容组织、信息顺序和语气强度；同批差异只体现在原创措辞与可替换细节，不得为了差异化改成另一种文案。':'- 与同批其他稿件的标题功能、具体生活场景、首句、情绪推进、产品进入动作、段落节奏和收尾功能必须明显不同。'}${hfRecentAvoidanceBrief()}\n输出前在内部逐条检查人工要求、背景事实与参考稿布局，先修正不满足项再交付。人工说已收到奖品时，每篇正文都必须明确写出已收到或拆包，不能只写报名和等待。不要输出检查过程。`;
+  const fingerprint=JSON.stringify({format:december?"structured-ao-december-12":"structured-batch-v2",count,mode:HQ_CONTENT_MODE,product:HF.product,point:point?.key,angle:HF.angle,direction:rule.task,custom:HF.customDirection,requirements:requirementText,background,references});
   const btn=document.getElementById('hf-gen-btn'),cancelBtn=document.getElementById('hf-cancel-btn'),out=document.getElementById('hf-gen-output'),status=document.getElementById('hf-gen-status');
   const saved=HF.pendingBatch?.fingerprint===fingerprint?HF.pendingBatch:null;
+  if(december&&!saved)HF.latestBatch.filter(hfAoDraftHasAllFields).forEach(hfRememberDraft);
+  const recentStories=december?[...new Set(hfAoRecentCopies().slice(0,12).map(hfAoRecurringStory).filter(Boolean))]:[];
+  const initialRoutes=new Map();
+  const archivedRoutes=december?hfAoRecentCopies():[];
+  const reservedRoutes=new Set();
+  const freshAngle='另找一个此前没有写过的具体生活起因和落点，一篇只讲这一件事。';
+  if(december&&count>1){
+    cfg.draftConfigs.forEach((own,index)=>{
+      if(own.rule?.task!=='尿包种草'||batchRequirements.each[index])return;
+      const route=hfAoUnusedUrineRoute(index,aoRouteStart,archivedRoutes,reservedRoutes);
+      if(route)reservedRoutes.add(route);
+      initialRoutes.set(index,route||freshAngle);
+    });
+  }
+  const recentStoryBrief=recentStories.length?'近期已写过这些构思，请另找起因或落点：'+recentStories.join('、')+'。明确的人工要求优先。':'';
   const drafts=saved?.drafts?.length===count?saved.drafts.slice():Array(count).fill('');
-  const approved=december&&saved?.reviewed===87?drafts.slice():Array(count).fill('');
+  const approved=december&&saved?.reviewed===151?drafts.slice():Array(count).fill('');
   if(december){
     cfg.resumeCopies=saved?.drafts?.length===count?saved.drafts.slice():approved.slice();
     saved?.candidates?.forEach((copy,index)=>{if(index<count&&!drafts[index]&&copy)drafts[index]=copy;});
   }
-  HF.pendingBatch=december?{fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:87}:{fingerprint,drafts};
+  HF.pendingBatch=december?{fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:151}:{fingerprint,drafts};
   btn.disabled=true;cancelBtn?.classList.remove('hf-hidden');HF.generationController=new AbortController();HF.reference=assignedReferences[0]||'';
   const generationController=HF.generationController;
   const auditCfg={...cfg,signal:generationController.signal,auditTimeoutMs:25000};
   const contexts=assignedReferences.map((reference,index)=>{
     const requirement=[batchRequirements.common,batchRequirements.each[index]].filter(Boolean).join('\n');
-    return {reference,rule,angle:HF.angle,writingBrief:aoBrief,config:cfg.draftConfigs?.[index]||{...cfg,requirementText:requirement},system:sys,requirement:cfg.draftConfigs?.[index]?.requirementText||requirement,background};
+    const titleHook=december?hfAoBatchTitleHook(index,count,aoRouteStart):'';
+    return {reference,rule,angle:HF.angle,titleHook,allowPlayfulTitle:count>=3?index===1:undefined,commentPlan:december?hfAoCommentPlan(index):'',writingBrief:aoBrief,config:cfg.draftConfigs?.[index]||{...cfg,requirementText:requirement},system:sys,requirement:cfg.draftConfigs?.[index]?.requirementText||requirement,background};
   });
   const finalizeTitles=async()=>{
     const contrast=approved.filter(Boolean);
     for(const index of drafts.keys()){
       if(approved[index]||!drafts[index])continue;
       const context={...contexts[index],contrast,excludeCopy:cfg.resumeCopies?.[index],signal:generationController.signal};
+      drafts[index]=await hfAoFillDraftFields(drafts[index],context);
       drafts[index]=await hfAoFinalizeTitle(drafts[index],context);
       if(hqHistoryTitle(drafts[index]))contrast.push(drafts[index]);
     }
@@ -9284,12 +9709,8 @@ async function hfGenerateBatch(){
       out.innerHTML=drafts.map((copy,index)=>`<article><h3>第${index+1}篇</h3>${copy?hfHtml(copy):'<div class="hf-hint">正在生成正文…</div>'}</article>`).join('');
       return;
     }
-    HF.pendingBatch={fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:87,issues:aoIssues};
-    HF.latestBatch=drafts.map((copy,index)=>{
-      if(!copy||approved[index])return copy;
-      const context={...contexts[index],excludeCopy:cfg.resumeCopies?.[index],contrast:drafts.slice(0,index).filter(Boolean)};
-      return hfAoTitleIssue(copy,context)?hfAoWriteTitle(copy,''):copy;
-    });
+    HF.pendingBatch={fingerprint,drafts:approved.slice(),candidates:drafts.slice(),reviewed:151,issues:aoIssues};
+    HF.latestBatch=drafts.slice();
     HF.latest=HF.latestBatch[0]||'';
     HF.batchDraftContexts=contexts;
     hfRenderBatch(HF.latestBatch,aoIssues.map((issues,index)=>approved[index]?[]:[label,...issues]));
@@ -9309,12 +9730,12 @@ async function hfGenerateBatch(){
     const requestDrafts=async(indices,repairIssues=null)=>{
       const specs=indices.map(i=>{
         const spec=referenceSpecs[i], draftConfig=cfg.draftConfigs?.[i]||cfg,aoLength=december?hfDecemberRange(draftConfig,assignedReferences[i]):null,length=aoLength?`${aoLength.min}—${aoLength.max}`:explicitLength?`${explicitLength.min}—${explicitLength.max}`:spec.bodyChars&&!december?`${spec.minChars}—${spec.maxChars}`:december?`${rule.range[0]}—${rule.range[1]}`:'按当前任务';
-        if(december)return [`【第${i+1}篇独立任务】正文${length}字${explicitParagraphs?'，'+explicitParagraphs+'段':''}。`,count>1?'本篇采用不同切入：'+aoRoute(i)+'。核心动作和用词跟其他篇错开。先写完正文，再为本篇'+HF_AO_TITLE_HOOKS[(i+aoRouteStart)%HF_AO_TITLE_HOOKS.length]+'，前提是正文真的写到了，同批也不要重复句式。':'',batchRequirements.each[i]?'本篇人工要求优先于本批通用要求：'+batchRequirements.each[i]+'。本篇有效卖点：'+draftConfig.point?.label:'',count>1&&draftConfig.rule?.task==='后会友期热梗'?'本篇官方线索「'+HF_AO_APPROVED_SHOW_ANGLES[(i+aoRouteStart)%HF_AO_APPROVED_SHOW_ANGLES.length]+'」，其他稿件各用自己的热点，不能交换或复用。本篇转场：'+HF_AO_SHOW_TRANSITION_GUIDES[(i+aoRouteStart)%HF_AO_SHOW_TRANSITION_GUIDES.length]+'。如果两件事没有因果，用人物正在做的事或对话自然连起来，禁止造一个类比。':'',hfDecemberReferenceGuide(assignedReferences[i],draftConfig),...drafts.flatMap((draft,j)=>j!==i&&draft?['同批第'+(j+1)+'篇已有开头及正文，避开其构思：'+hfDraftBody(draft).slice(0,220)]:[])].filter(Boolean).join('\n');
+        if(december)return [`【第${i+1}篇独立任务】正文${length}字${explicitParagraphs?'，'+explicitParagraphs+'段':''}。`,'本篇互动按这三个阶段写：'+contexts[i].commentPlan+'。',count>1?(batchRequirements.each[i]?'以本篇人工输入指定的生活事件为准，全文讲这一件事。':'本篇采用不同切入：'+aoRoute(i)+'。')+'核心动作和用词跟其他篇错开。先写完正文，再为本篇'+contexts[i].titleHook+'，前提是正文真的写到了，同批也不要重复句式。':'',batchRequirements.each[i]?'本篇人工要求优先于本批通用要求：'+batchRequirements.each[i]+'。本篇有效卖点：'+draftConfig.point?.label:'',count>1&&draftConfig.rule?.task==='后会友期热梗'?'本篇官方线索「'+HF_AO_APPROVED_SHOW_ANGLES[(i+aoRouteStart)%HF_AO_APPROVED_SHOW_ANGLES.length]+'」，其他稿件各用自己的热点，不能交换或复用。本篇转场：'+HF_AO_SHOW_TRANSITION_GUIDES[(i+aoRouteStart)%HF_AO_SHOW_TRANSITION_GUIDES.length]+'。如果两件事没有因果，用人物正在做的事或对话自然连起来，禁止造一个类比。':'',hfDecemberReferenceGuide(assignedReferences[i],draftConfig),...drafts.flatMap((draft,j)=>j!==i&&draft?['同批第'+(j+1)+'篇已有开头及正文，避开其构思：'+hfDraftBody(draft).slice(0,220)]:[])].filter(Boolean).join('\n');
         return `【第${i+1}篇独立任务】\n${assignedReferences[i]?`对应参考原文：\n${assignedReferences[i]}\n原文正文${spec.bodyChars}字、${spec.paragraphs.length||1}段，各段约${spec.lengths.join("、")}字；保持同位段落的内容重点、信息顺序、情绪力度和口吻，原创重述所有句子。正文必须${explicitParagraphs||spec.paragraphs.length||1}段、${length}字，人工明确要求覆盖冲突部分。`:''}\n正文篇幅：${length}字。${assignedReferences[i]?'先按对应参考稿展开，人工要求覆盖冲突部分。':hfDiversityInstruction(plans[i])}${repairIssues?`\n【本篇需修改项】\n${JSON.stringify(repairIssues[i])}\n当前正文实测${hfParseReference(drafts[i]).bodyChars}字。请以${explicitLength?Math.round((explicitLength.min+explicitLength.max)/2):spec.bodyChars||180}字为中心重写，保留对应参考段数。\n【当前稿件】\n${drafts[i]}\n保留已经正确的内容，修正所列问题。`:''}`;
       }).join('\n\n');
       const maxTokens=Math.min(4096,Math.max(1200,indices.reduce((sum,i)=>sum+Math.ceil((explicitLength?.max||referenceSpecs[i].maxChars||250)*2)+500,0)));
-      const schema=JSON.stringify({drafts:indices.map(i=>({index:i+1,title:'原创标题',paragraphs:Array(Math.max(1,explicitParagraphs||(december?Math.min(5,referenceSpecs[i].paragraphs?.length||2):referenceSpecs[i].paragraphs?.length||1))).fill('原创正文段落'),tags:Array((december?hfDecemberTags(cfg.product).length||3:referenceSpecs[i].tags?.length||1)).fill('相关话题'),comments:december?['一条口语感受','一条不同的带娃小烦恼','一条顺口感叹']:['相似经历','具体感叹','个人习惯']}))});
-      const data=await hfCallJson(sys,`${sharedPrompt}\n\n${specs}\n\n一次完整返回指定的${indices.length}篇稿件，各篇分别使用自己的参考稿。禁止缺篇、合篇或用“同上”代替。按下面完整结构填满每一篇，不得遗漏字段和条目，返回严格JSON ${schema}。index 必须对应本批原编号：${indices.map(i=>i+1).join('、')}。paragraphs 数组每项为一段有效正文，tags 不含正文，comments 恰好三条。`,{maxTokens,timeoutMs:december?70000:190000,reasoningEffort:'minimal',signal:generationController.signal,skipSharedExamples:true,stream:!december||!window.a3IsLocalPreview(),stage:indices.length===count?'首次生成':'补齐缺篇',reason:'生成第'+indices.map(i=>i+1).join('、')+'篇',isComplete:raw=>{try{return hfBatchEntries(hfLiveParseJson(raw),indices).size===indices.length;}catch{return false;}},onProgress:raw=>{const entries=hfBatchEntries({drafts:hfPartialBatchRows(raw)},indices);if(entries.size&&!december){for(const [index,copy] of entries)drafts[index]=copy;hfSaveState();showProgress();status.textContent=`已返回 ${drafts.filter(Boolean).length}/${count} 篇，正在完成稿件…`;}}});
+      const schema=JSON.stringify({drafts:indices.map(i=>({index:i+1,title:'原创标题',paragraphs:Array(Math.max(1,explicitParagraphs||(december?Math.min(5,referenceSpecs[i].paragraphs?.length||2):referenceSpecs[i].paragraphs?.length||1))).fill('原创正文段落'),tags:Array((december?hfDecemberTags(cfg.product).length||3:referenceSpecs[i].tags?.length||1)).fill('相关话题'),comments:december?['本篇第一阶段','本篇第二阶段','本篇第三阶段']:['相似经历','具体感叹','个人习惯']}))});
+      const data=await hfCallJson(sys,`${sharedPrompt}\n${recentStoryBrief}\n\n${specs}\n\n一次完整返回指定的${indices.length}篇稿件，各篇分别使用自己的参考稿。禁止缺篇、合篇或用“同上”代替。按下面完整结构填满每一篇，不得遗漏字段和条目，返回严格JSON ${schema}。index 必须对应本批原编号：${indices.map(i=>i+1).join('、')}。paragraphs 数组每项为一段有效正文，tags 不含正文，comments 恰好三条。`,{maxTokens,timeoutMs:december?70000:190000,reasoningEffort:'minimal',signal:generationController.signal,skipSharedExamples:true,stream:!december||!window.a3IsLocalPreview(),stage:indices.length===count?'首次生成':'补齐缺篇',reason:'生成第'+indices.map(i=>i+1).join('、')+'篇',isComplete:raw=>{try{return hfBatchEntries(hfLiveParseJson(raw),indices).size===indices.length;}catch{return false;}},onProgress:raw=>{const entries=hfBatchEntries({drafts:hfPartialBatchRows(raw)},indices);if(entries.size&&!december){for(const [index,copy] of entries)drafts[index]=copy;hfSaveState();showProgress();status.textContent=`已返回 ${drafts.filter(Boolean).length}/${count} 篇，正在完成稿件…`;}}});
       if(generationController.signal.aborted)throw new DOMException('已停止','AbortError');
       return hfBatchEntries(data,indices);
     };
@@ -9324,6 +9745,7 @@ async function hfGenerateBatch(){
       try{entries=await requestDrafts(indices);}
       catch(error){
         if(generationController.signal.aborted||/登录|无权限|欠费|余额不足|额度不足|缺少.*Key|无效.*Key|已过期/.test(String(error?.message||'')))throw error;
+        if(december&&hfAoProviderUnavailable(error))throw new Error('模型服务暂时不可用，已保留本批草稿');
         HF.pendingBatch.lastError=String(error?.message||'生成连接未完成');completed=drafts.filter(Boolean).length;hfSaveState();return indices.filter(index=>!drafts[index]);
       }
       for(const [index,copy] of entries)drafts[index]=copy;completed=drafts.filter(Boolean).length;
@@ -9352,7 +9774,8 @@ async function hfGenerateBatch(){
         const local=hfBatchLocalAudit(drafts,cfg,assignedReferences);
         for(const index of pendingSlots){
           const own=cfg.draftConfigs[index];
-          aoIssues[index]=drafts[index]?[...new Set([...local[index],...hfAoCommentAngleIssues(drafts[index]),...hfCommentAudit(drafts[index],true),...hfHumanKnowledgeConflictAudit(requirements[index],facts,own.point,own.noPoint)])]:['尚未返回完整稿件'];
+          const restrictedTitle=contexts[index].allowPlayfulTitle===false&&hfAoPlayfulTitle(hqHistoryTitle(drafts[index]));
+          aoIssues[index]=drafts[index]?[...new Set([...local[index],...(restrictedTitle?['标题：同批只留一篇玩梗，本篇改成日常口语']:[]),...hfAoCommentAngleIssues(drafts[index]),...hfCommentAudit(drafts[index]),...hfHumanKnowledgeConflictAudit(requirements[index],facts,own.point,own.noPoint)])]:['尚未返回完整稿件'];
         }
         const eligible=index=>aoIssues[index].every(issue=>issue.startsWith('标题')||isCommentIssue(issue));
         const comparisonOrder=[...approved.keys()].filter(index=>approved[index]).concat(pendingSlots.filter(index=>drafts[index]&&eligible(index)),pendingSlots.filter(index=>drafts[index]&&!eligible(index)));
@@ -9364,13 +9787,18 @@ async function hfGenerateBatch(){
           const kept=order.map(index=>Boolean(approved[index]));
           status.textContent=`已返回 ${drafts.filter(Boolean).length}/${count} 篇草稿，正在核对正文及互动参考…`;
           showProgress('正在核对正文及互动参考');
-          const checked=await hfAoBatchSemanticIssues(copies,order.map(index=>requirements[index]),signal,{accepted:kept,indices:order.map(index=>index+1),directions:order.map(index=>directions[index])});
+          const checked=await hfAoBatchSemanticIssues(copies,order.map(index=>requirements[index]),signal,{accepted:kept,indices:order.map(index=>index+1),stopOnProviderFailure:true,playful:order.map(index=>contexts[index].allowPlayfulTitle),directions:order.map(index=>directions[index]),points:order.map(index=>cfg.draftConfigs[index].noPoint?'无卖点':cfg.draftConfigs[index].point?.label)});
           if(signal.aborted)throw new DOMException('已停止','AbortError');
           order.forEach((index,position)=>{
             if(approved[index])return;
             aoIssues[index]=[...new Set([...aoIssues[index],...checked[position]])];
-            if(!aoIssues[index].length){approved[index]=drafts[index];hfRememberDraft(approved[index]);}
           });
+          const ready=order.filter(index=>!approved[index]&&!aoIssues[index].length);
+          if(count>1&&ready.length&&ready.length+readyCount()===count){
+            const missing=hfAoMissingCommentStage(drafts);
+            if(missing)aoIssues[ready.pop()].push('互动参考请补上整批尚未覆盖的'+missing+'阶段');
+          }
+          ready.forEach(index=>{approved[index]=drafts[index];hfRememberDraft(approved[index]);});
         }
       };
       for(let round=0;round<=HF_AO_REPAIR_ROUNDS;round++){
@@ -9383,22 +9811,67 @@ async function hfGenerateBatch(){
             const stage='正在补写第 '+repairSlots.map(index=>index+1).join('、')+' 篇';
             status.textContent=`已返回 ${drafts.filter(Boolean).length}/${count} 篇草稿，${readyCount()} 篇已核对，${stage}…`;
             showProgress(stage);
+            const reservedUrineRoutes=new Set();
+            const replacementRoutes=new Map();
+            for(const index of repairSlots){
+              if(directions[index]!=='尿包种草'||batchRequirements.each[index]||!aoIssues[index].some(issue=>/切入或叙事重复|都是拿起旧片|近期稿件表达或结构过于接近/.test(issue)))continue;
+              const neighbors=drafts.filter((draft,slot)=>slot!==index&&draft);
+              const route=hfAoUnusedUrineRoute(index,aoRouteStart+round,[...neighbors,...archivedRoutes],reservedUrineRoutes);
+              if(route)reservedUrineRoutes.add(route);
+              replacementRoutes.set(index,route||freshAngle);
+            }
             const repairs=await Promise.allSettled(repairSlots.map(async index=>{
               const own=cfg.draftConfigs[index],reference=assignedReferences[index],issues=aoIssues[index],copy=drafts[index];
-              const contrast=approved.filter(Boolean),context={config:own,reference,requirement:requirements[index],contrast,signal};
+              const contrast=approved.filter(Boolean),context={...contexts[index],config:own,reference,requirement:requirements[index],contrast,excludeCopy:cfg.resumeCopies?.[index],signal};
               const titleIssues=issues.filter(issue=>/^标题/.test(issue));
               const otherIssues=issues.filter(issue=>!/^标题/.test(issue));
               const formatOnly=copy&&otherIssues.every(issue=>/^(?:正文需为|人工要求正文)\d+—\d+字|^人工要求正文\d+段|^(?:第\d条评论|评论|留言|互动参考|三条评论)/.test(issue));
               if(formatOnly){
                 const edited=otherIssues.length?await hfAoRepairFormat(copy,context,otherIssues):copy;
-                return titleIssues.length?hfRepairGenerationDraft(edited,titleIssues,context):edited;
+                const titleContext=round>1&&!otherIssues.length
+                  ?{...context,titleHook:hfAoBatchTitleHook(index,count,aoRouteStart+round-1)}
+                  :context;
+                const revised=titleIssues.length?await hfRepairGenerationDraft(edited,titleIssues,titleContext):edited;
+                if(revised!==copy||otherIssues.every(isCommentIssue)||round===1)return revised;
+                // A field repair that made no progress must not consume every retry.
               }
               const range=hfDecemberRange(own,reference);
-              const bodyIssues=otherIssues.filter(issue=>/^(?:正文|单品正文)/.test(issue));
-              const canEditBody=copy&&bodyIssues.length&&otherIssues.every(issue=>/^正文(?:：|需为|热点抢了主线|要从我自己的观察|缺少小森林产品名)|^单品正文缺少产品名|^(?:互动参考|评论|第\d条评论)/.test(issue));
-              if(canEditBody){
+              const bodyIssues=otherIssues.filter(issue=>/^(?:正文|单品正文|产品或机制重点|动作链过密)/.test(issue));
+              const canEditBody=copy&&bodyIssues.length&&otherIssues.every(issue=>/^正文(?:：|需为|要写到换下来的尿包|没有明确体现|热点抢了主线|要从我自己的观察|缺少小森林产品名|出现未选卖点)|^单品正文缺少产品名|^产品或机制重点进入过晚|^动作链过密|^(?:互动参考|评论|第\d条评论)/.test(issue));
+              if(canEditBody&&(!formatOnly||round===1)){
+                if(own.rule?.task==='尿包种草'&&bodyIssues.some(issue=>issue.startsWith('正文：删去推迟换片'))){
+                  const anchor=hfParseReference(copy).body.match(/(?:能吸|能兜|吸尿稳)[，、](?:夜里不用摸黑折腾|夜里不用总惦记着摸潮不潮|换片慢点也稳当|不用怕动作慢了出状况|没那么多糟心状况)(?=[，。！？])/);
+                  if(anchor&&copy.split(anchor[0]).length===2){
+                    const trimmed=copy.replace(anchor[0],anchor[0].split(/[，、]/,1)[0]);
+                    const checks=hfDecemberDraftIssues(trimmed,own,reference);
+                    if(checks.every(issue=>/^(?:标题|互动参考|评论|正文需为)/.test(issue))){
+                      const resized=checks.some(issue=>/^正文需为/.test(issue))?await hfAoRepairFormat(trimmed,context,checks.filter(issue=>/^正文需为/.test(issue))):trimmed;
+                      if(!hfDecemberDraftIssues(resized,own,reference).some(issue=>!(/^(?:标题|互动参考|评论)/.test(issue))))return resized;
+                    }
+                  }
+                }
+                if(own.rule?.task==='尿包种草'&&bodyIssues.length===1&&bodyIssues[0]==='正文要写到换下来的尿包及对应观察'){
+                  const anchor=hfParseReference(copy).body.match(/(?:换下来的(?:那|这一)片|(?:摘|换)下来的旧片)(?=[，、 ]*(?:鼓|沉|撑|圆))/)?.[0];
+                  if(anchor&&copy.split(anchor).length===2){
+                    const clarified=copy.replace(anchor,'换下来的尿包');
+                    if(!hfDecemberDraftIssues(clarified,own,reference).some(issue=>!issue.startsWith('标题')))return clarified;
+                  }
+                }
+                if(bodyIssues.length===1&&bodyIssues[0].startsWith('产品或机制重点进入过晚')){
+                  const shorter=hfAoShortenProductLead(copy,own.product);
+                  const entryIsEarly=value=>!hfStyleAudit(value,.45).some(issue=>issue.startsWith('产品或机制重点进入过晚'));
+                  if(shorter!==copy&&entryIsEarly(shorter)){
+                    const shortenedIssues=hfDecemberDraftIssues(shorter,own,reference).filter(issue=>!issue.startsWith('标题'));
+                    if(!shortenedIssues.length)return shorter;
+                    if(shortenedIssues.every(issue=>/^正文需为/.test(issue))){
+                      const resized=await hfAoRepairFormat(shorter,context,shortenedIssues);
+                      if(resized!==shorter&&entryIsEarly(resized)&&!hfDecemberDraftIssues(resized,own,reference).some(issue=>!issue.startsWith('标题')))return resized;
+                    }
+                  }
+                }
                 const edit=await hfCallJson('你只编辑现有中文好奇素人稿的正文。沿用同一次日常和用户指定的切角，把不合实际的动作删掉或改清楚。其余字段由页面保留。',[
                   HF_AO_PUBLISHED_BODY,
+                  HF_AO_BODY_VOICE,
                   HF_AO_REALITY_GUIDE,
                   own.rule?.task==='尿包种草'?HF_AO_URINE_OBSERVATION:'',
                   '不要换场景或增添新人物；别补具体用时、用品效果或小孩为什么闹。开头一短句交代本次起因，正文前三分之一带出产品。像家长对熟人说，保留原场景中一处具体反应或心思。节目只占一句。',
@@ -9406,26 +9879,38 @@ async function hfGenerateBatch(){
                   '要处理的问题：'+bodyIssues.join('；'),
                   '本篇人工要求：'+requirements[index],
                   '原正文：'+hfParseReference(copy).body,
-                  '只返回 JSON {"body":"修改后的正文"}。'
+                  '保留其余句子。每一处只选要修改的原句或半句，逐字放进 target，replacement 写改后的文字。不要返回整个正文。只返回 JSON {"patches":[{"scope":"body","target":"唯一的原文字段","replacement":"局部修改后的文字"}]}。'
                 ].filter(Boolean).join('\n'),{maxTokens:500,timeoutMs:28000,signal,skipSharedExamples:true,stage:'定点修正文'});
-                const text=String(edit?.body||'').trim();
-                if(text){
-                  let revised=hfBatchCopy({title:hqHistoryTitle(copy),body:text,tags:hfDraftTags(copy),comments:hfCommentLines(copy)});
+                let revised=copy;
+                if(Array.isArray(edit?.patches)&&edit.patches.length<=4){
+                  try{revised=hfApplyGenerationPatches(copy,edit.patches,['body']);}
+                  catch(error){if(signal.aborted)throw error;}
+                }
+                if(revised!==copy){
                   const revisedIssues=hfDecemberDraftIssues(revised,own,reference);
                   const priorIssues=hfDecemberDraftIssues(copy,own,reference);
-                  const newBodyIssues=revisedIssues.filter(issue=>!/^标题/.test(issue)&&!priorIssues.includes(issue)&&!/^正文需为/.test(issue));
-                  if(!newBodyIssues.length){
-                    const commentIssues=[...hfCommentAudit(revised,true),...hfAoCommentAngleIssues(revised)];
+                  const newBodyIssues=revisedIssues.filter(issue=>!/^标题/.test(issue)&&!priorIssues.includes(issue));
+                  if(newBodyIssues.every(issue=>/^(?:正文需为|互动参考|评论)/.test(issue))&&bodyIssues.every(issue=>!revisedIssues.includes(issue))&&!hfStyleAudit(revised,.45).some(issue=>bodyIssues.includes(issue))){
+                    const lengthIssues=revisedIssues.filter(issue=>/^正文需为/.test(issue));
+                    if(lengthIssues.length)revised=await hfAoRepairFormat(revised,context,lengthIssues);
+                    const commentIssues=[...hfCommentAudit(revised),...hfAoCommentAngleIssues(revised)];
                     if(commentIssues.length)revised=await hfAoCompleteInteraction(revised,context,commentIssues);
                     return titleIssues.length?hfRepairGenerationDraft(revised,titleIssues,context):revised;
                   }
                 }
               }
               const show=own.rule?.task==='后会友期热梗';
-              const route=hfAoBatchRoute(own,index,aoRouteStart+round);
+              const otherSlots=drafts.map((draft,slot)=>draft&&slot!==index?slot:-1).filter(slot=>slot>=0);
+              const otherDrafts=otherSlots.map(slot=>drafts[slot]);
+              const redoAngle=issues.some(issue=>/切入或叙事重复|都是拿起旧片|近期稿件表达或结构过于接近/.test(issue));
+              const route=batchRequirements.each[index]||replacementRoutes.get(index)||initialRoutes.get(index)||hfAoBatchRoute(own,index,aoRouteStart);
+              const freshUrineBody=copy&&redoAngle&&own.rule?.task==='尿包种草';
+              const keepInteraction=freshUrineBody&&!issues.some(isCommentIssue);
+              const otherOpenings=otherDrafts.map(draft=>hqHistoryTitle(draft)+'／'+hfParseReference(draft).body.split(/[。！？]/,1)[0]);
               const showReference=show?HF_AO_SHOW_REFERENCES[(aoRouteStart+round+index)%HF_AO_SHOW_REFERENCES.length]:'';
               const label=hfDecemberProductLabel(own.product);
-              const system=show?[
+              const focusedUrine=own.rule?.task==='尿包种草'&&own.point?.key==='urine_absorption'&&!own.noPoint;
+              const system=focusedUrine?hfAoUrineDraftSystem(own.product):show?[
                 '写中文小红书素人稿，语气像家长跟熟人讲刚做的一件小事，直接说这次遇到的变化或做的决定。顺着关键动作自然带到'+label+'。',
                 own.noPoint?'产品只出现品名，全文不写产品功能、尺码效果、性能、材料、价格和使用评价。':'仅写本篇所选卖点：'+own.point.label+'。使用措辞：'+(own.point.checks||[]).map(terms=>terms[0]).join('、'),
                 '标题18字以内，只取正文里的具体动作或结果，不写综艺、老友、品牌名、抽象感想。只提一次《后会友期》，该句像正常说话。稿件内禁止出现“已确认”“节目线索”或其它创作提示。不编剧情或台词。不要用类比把节目和纸尿裤拼接。最后一句写纸尿裤怎么处理。'
@@ -9433,29 +9918,52 @@ async function hfGenerateBatch(){
               const data=await hfCallJson(system,[
                 HF_AO_ONE_SCENE,
                 HF_AO_PUBLISHED_BODY,
+                HF_AO_BODY_VOICE,
                 HF_AO_REALITY_GUIDE,
                 HF_AO_INTERACTION_STYLE,
+                '本篇建议评论阶段：'+context.commentPlan+'。',
                 '本篇人工要求：'+requirements[index],
                 '上轮未通过：'+issues.join('；'),
+                '正文明确用一次第一人称“我”。开头直接写这一次的事，随后用一句带出产品。',
+                own.rule?.task==='单品实测'?'没有实测资料时，写我选款时在意什么，不编自己用过的结果、具体尺码、购物数量、库存可用时长。':'',
                 '本篇构思（只参考信息关系，自己写句子）：'+route,
+                freshUrineBody?'先定稿末真实顺口的一念或一件事，再倒推开场起因。与旧稿不同的生活结果必须原样写进正文。正文最后两句不要出现尿包、鼓、兜尿、吸收、选款或垃圾桶，也不能只写换得快、按点换、孩子没醒。标题钩住人的这个反应或安排，也要能看出在说换片。':'',
+                !own.noPoint&&own.point?.checks?.length?'保留已选的全部维度，每项在正文写一次。可落地的短语：'+own.point.checks.map(terms=>terms.slice(0,3).join('或')).join('、')+'。围绕同一个选择自然带出，不写成产品清单。':'',
                 showReference?'只采用可核对的节目线索：'+showReference+'。'+HF_AO_SHOW_SOURCE_GUIDE:'',
                 range?'正文写在 '+range.min+'—'+range.max+' 字之间，目标 '+Math.round((range.min*0.35+range.max*0.65))+' 字，除去标题、互动和标签。'+(range.min>=130&&range.max<=170?'字数靠写清同一个选择的原因和结果。句子长短自然，不按固定句数拆动作。':'按指定长度安排句子和段落。'):'',
-                issues.some(issue=>issue.includes('都是拿起旧片'))?'起笔交代本次换片的具体触发、照顾交接或原先判断，不能用拾起、掂重或捏旧片来揭晓卖点。尿包观察放在正文后面。':'',
+                own.rule?.task==='尿包种草'&&issues.some(issue=>/都是拿起旧片|切入或叙事重复/.test(issue))?'这轮换掉原来的叙事。别写拎、掂、摸、捏旧片或由外观得出吸收结论。开头与收尾都落实本篇的具体生活选择，中段仅用一句写换下的尿包外观。选用和场景搭得上的口语提一笔吸尿或兜尿。从看尿包之后到结尾不能再评价功效；回到开头的生活难处与人的反应。':'',
                 own.rule?.task==='尿包种草'?HF_AO_URINE_OBSERVATION:'',
                 hfDecemberReferenceGuide(reference,own),
                 issues.some(issue=>/近期稿件/.test(issue))?hfRecentAvoidanceBrief():'',
                 hfAoTitleHistoryPrompt(own.product),
+                otherOpenings.length?'同批其他草稿的标题和开场，仅用来避开相同切入：'+otherOpenings.join('\n'):'',
                 contrast.length?'避开已通过稿件的生活事件、节目素材、转场和落点：'+contrast.map(hfDraftBody).join('\n'):'',
-                '返回 JSON {"title":"标题","paragraphs":["正文"],"tags":["话题"],"comments":["口语认可","另一角度的认可","尝试意愿或认可"]}。'
-              ].filter(Boolean).join('\n'),{maxTokens:1450,timeoutMs:50000,signal,skipSharedExamples:true,stage:'补写初稿',reason:'第'+(index+1)+'篇：'+issues.join('；')});
-              const next=hfBatchCopy(data);
-              if(!next)throw new Error('内容服务未返回完整稿件');
-              return hfAoApplyRequiredTags(next,own);
+                round>=2?'给同一切入点下的两份独立候选，一份先说我在意的细节，一份先说我的决定。两份都写足正文，三条评论按本篇 AIPS 阶段，避免整组都是泛泛的产品问法或礼貌捧场。返回 JSON {"variants":[{"title":"标题","paragraphs":["正文"],"tags":["话题"],"comments":["认可","偏好","试用意愿"]}]}，variants 中有两项。':'返回 JSON {"title":"标题","paragraphs":["正文"],"tags":["话题"],"comments":["口语认可","另一角度的认可","尝试意愿或认可"]}。'
+              ].filter(Boolean).join('\n'),{maxTokens:round>=2?2300:1450,timeoutMs:55000,signal,skipSharedExamples:true,stage:'补写初稿',reason:'第'+(index+1)+'篇：'+issues.join('；')});
+              const candidates=(Array.isArray(data?.variants)?data.variants:[data]).slice(0,2)
+                .map(row=>keepInteraction&&row&&typeof row==='object'?{...row,comments:hfCommentLines(copy)}:row)
+                .map(hfBatchCopy).filter(Boolean).map(value=>hfAoApplyRequiredTags(value,own));
+              if(!candidates.length)throw new Error('内容服务未返回完整稿件');
+              const score=value=>{
+                const checks=hfGenerationAudit(value,{...own,resumeCopy:cfg.resumeCopies?.[index]},reference);
+                const body=checks.filter(issue=>!issue.startsWith('标题')&&!isCommentIssue(issue)).length;
+                const localContext={...context,excludeCopy:cfg.resumeCopies?.[index],contrast:otherDrafts};
+                const duplicate=hfBatchDifferenceIssues([...otherDrafts,value],[],true,{directions:[...otherSlots,index].map(slot=>directions[slot])}).at(-1).length;
+                return body*4+duplicate*3+Number(Boolean(hfAoTitleIssue(value,localContext)))+hfAoCommentAngleIssues(value).length+hfCommentAudit(value).length;
+              };
+              const needsNewAngle=issues.some(issue=>/切入或叙事重复|都是拿起旧片/.test(issue));
+              const alternatives=needsNewAngle?candidates.filter(value=>hfDraftBody(value)!==hfDraftBody(copy)):candidates;
+              const closingIsIndependent=value=>!/(?:尿包|鼓|兜尿|吸收|选款|垃圾桶)/.test(hfParseReference(value).body.split(/[。！？\n]+/).filter(Boolean).slice(-2).join(''));
+              if(copy&&(!needsNewAngle||!alternatives.length))alternatives.push(copy);
+              const outstandingBody=otherIssues.filter(issue=>/^正文：/.test(issue)).length;
+              return alternatives.map(value=>({value,score:score(value)+(freshUrineBody&&!closingIsIndependent(value)?3:0)+(value===copy?outstandingBody*3:0)}))
+                .sort((a,b)=>a.score-b.score)[0]?.value||copy;
             }));
             if(signal.aborted)throw new DOMException('已停止','AbortError');
             repairs.forEach((result,offset)=>{
               const index=repairSlots[offset];
               if(result.status==='fulfilled')drafts[index]=result.value;
+              else if(hfAoProviderUnavailable(result.reason))throw new Error('模型服务暂时不可用，已保留本批草稿');
               else if(/登录|无权限|欠费|余额不足|额度不足|缺少.*Key|无效.*Key|已过期/.test(result.reason?.message||''))throw result.reason;
             });
           }
@@ -9467,13 +9975,13 @@ async function hfGenerateBatch(){
         if(pendingSlots.every(index=>approved[index]||aoIssues[index].every(issue=>issue===HF_AO_AUDIT_UNAVAILABLE))&&round>=1)break;
       }
       // Once the body rounds finish, repair remaining interactions without asking for another draft.
-      const commentProblems=copy=>[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
+      const commentProblems=copy=>[...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
       const finalInteractions=drafts.map((copy,index)=>copy&&!approved[index]?[...new Set([...commentProblems(copy),...aoIssues[index].filter(isCommentIssue)])]:[]);
       if(finalInteractions.some(issues=>issues.length)){
         status.textContent='正文草稿已返回，正在修订互动参考…';
         const repairs=await Promise.allSettled(finalInteractions.map(async(issues,index)=>{
           if(!issues.length)return;
-          const copy=drafts[index],context={...contexts[index],contrast:approved.filter(Boolean),signal};
+          const copy=drafts[index],context={...contexts[index],contrast:approved.filter(Boolean),excludeCopy:cfg.resumeCopies?.[index],signal};
           const revised=await hfAoCompleteInteraction(copy,context,issues);
           if(revised===copy||commentProblems(revised).length)return;
           drafts[index]=revised;
@@ -9485,10 +9993,13 @@ async function hfGenerateBatch(){
         showProgress('待核对');
       }
       const completed=readyCount();
+      const completeDrafts=drafts.filter(hfAoDraftHasAllFields).length;
       hfRenderBatch(HF.latestBatch,aoIssues);
       if(completed===count)HF.pendingBatch=null;
       hfSaveState();
-      status.textContent=completed===count?`已生成 ${count} 篇。`:`已生成 ${drafts.filter(Boolean).length}/${count} 篇草稿，${completed} 篇已核对。其余草稿可送审，也可继续补写。`;
+      status.textContent=completed===count?`已生成 ${count} 篇。`:completeDrafts===count
+        ?`已生成 ${count} 篇完整草稿，${completed} 篇已核对。`
+        :`已返回 ${completeDrafts}/${count} 篇完整草稿，${completed} 篇已核对。缺项草稿可继续补写。`;
       return;
     }
     let perDraft=hfBatchLocalAudit(drafts,cfg,assignedReferences),difference=hfBatchDifferenceIssues(drafts,assignedReferences,false),needsRepair=perDraft.some(x=>x.length)||difference.some(x=>x.length);
@@ -9619,7 +10130,7 @@ function hfKnowledgeReviewFindings(draft,product,requirement=''){
   if(titleChars>18)add('title',cleanTitle,`标题共${titleChars}字，超过知识库18字硬上限`,'知识库标题规则：18字为硬上限',`压缩到18字以内，并保留正文真实依据`);
   if(cleanTitle.includes('好奇'))add('title',cleanTitle,'标题出现品牌名“好奇”','知识库标题规则：标题不出现“好奇”','从正文真实场景或结果重新提炼标题');
   if(comments.length!==3)add('comments','',`识别到${comments.length}条评论，完整稿必须正好三条`,'知识库三条评论规则','补齐或合并为三条自然评论');
-  else comments.forEach((comment,i)=>{const n=hqCommentLength(comment);if(n<6||n>30)add('comments',comment,`第${i+1}条评论共${n}字，不在6—30字范围`,'互动参考口语长度',`按自然口语调整，不要凑字`);});
+  else comments.forEach((comment,i)=>{const n=hqCommentLength(comment);if(n<20||n>30)add('comments',comment,`第${i+1}条评论共${n}字，不在20—30字范围`,'互动参考口语长度',`按自然口语调整，不要凑字`);});
   const ascii=(cleanTitle+'\n'+body+'\n'+comments.join('\n')).match(/[!?;,]/);if(ascii)add('body',ascii[0],'标题、正文或评论出现半角标点','知识库要求使用中文全角标点','替换为对应中文全角标点');
   if(HQ_CONTENT_MODE==='ao')hfTagAudit(text,product).forEach(problem=>add('tags','',problem,'当前好奇任务的基础Tag规则',problem.replace('缺少Tag：','补充Tag：')));
   const noPoint=HQ_CONTENT_MODE==='opinion'&&HF.sellingPoint==='__none__';(noPoint?hfNoSellingPointAudit(text,product):hfAnyPointAudit(text)).forEach(problem=>add('body','',problem,noPoint?'本次选择不带产品卖点':'知识库默认一篇只写一个核心卖点',noPoint?'删除产品功能、参数、利益点与体验功效':`保留与本篇选择一致的一个核心卖点，其余删除`));
@@ -9628,7 +10139,7 @@ function hfKnowledgeReviewFindings(draft,product,requirement=''){
 function hfKnowledgeReviewMessages(draft,product,requirement='',sellingPointOnly=false){return(sellingPointOnly?hfSellingPointReviewFindings(draft,product):hfKnowledgeReviewFindings(draft,product,requirement)).map(x=>x.problem);}
 async function hfDeterministicReviewLedger(draft,product,requirement='',sellingPointOnly=false){return(sellingPointOnly?hfSellingPointReviewFindings(draft,product):hfKnowledgeReviewFindings(draft,product,requirement)).map((x,i)=>({id:`E${i+1}`,...x}));}
 function hfDecemberAuditLedger(copy,context){
-  const issues=[...hfDecemberDraftIssues(copy,{...context.config,search:context.search},context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy,true)];
+  const issues=[...hfDecemberDraftIssues(copy,{...context.config,search:context.search},context.reference),...hfAoCommentAngleIssues(copy),...hfCommentAudit(copy)];
   return [...new Set(issues)].map(problem=>({
     scope:problem.startsWith('标题')?'title':problem.startsWith('缺少Tag')?'tags':/^(?:互动参考|评论|第\d+条评论|三条评论)/.test(problem)?'comments':'body',
     sourceQuote:'',problem,basis:'本篇所选产品、卖点、写作资料与方向',requiredChange:problem.startsWith('缺少Tag')?problem.replace('缺少','补充'):problem
@@ -9925,13 +10436,13 @@ async function hfRewrite(mode){
           const result=await hfCallJson(rewriteSystem,focusedRequest+retry,{maxTokens:1400,timeoutMs:90000,skipSharedExamples:true});
           buf=hfAoApplyRequiredTags(hfBatchCopy(result),revisedConfig);
           buf=await hfAoFinalizeTitle(buf,{config:revisedConfig,reference:ref,requirement:humanRequirements,contrast:[draft,batchOrigin].filter(Boolean)});
-          const interactionIssues=buf?[...hfAoCommentAngleIssues(buf),...hfCommentAudit(buf,true)]:[];
+          const interactionIssues=buf?[...hfAoCommentAngleIssues(buf),...hfCommentAudit(buf)]:[];
           if(buf&&interactionIssues.length)buf=await hfAoCompleteInteraction(buf,{config:revisedConfig,reference:ref,contrast:[draft]},interactionIssues);
         }catch(error){
           if(usable){buf=usable;break;}
           throw error;
         }
-        problems=buf?[...checkChange(buf),...hfDecemberDraftIssues(buf,revisedConfig,ref),...hfAoCommentAngleIssues(buf),...hfCommentAudit(buf,true),...[hfAoPublishedBodyIssue(buf)].filter(Boolean),...hfAoLatestRewriteIssues(buf,writerFeedback)]:['模型未返回完整标题、正文、话题及三条评论'];
+        problems=buf?[...checkChange(buf),...hfDecemberDraftIssues(buf,revisedConfig,ref),...hfAoCommentAngleIssues(buf),...hfCommentAudit(buf),...[hfAoPublishedBodyIssue(buf)].filter(Boolean),...hfAoLatestRewriteIssues(buf,writerFeedback)]:['模型未返回完整标题、正文、话题及三条评论'];
         if((styleFeedback||switchedPoint)&&buf)problems.push(...hfAoStyleRewriteIssues(buf,draft));
         const substantive=problems.filter(issue=>!hfAoDefaultRewriteLengthIssue(issue,revisedConfig,ref));
         if(!substantive.length){
