@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="a3-service-url" content="https://a3-brand-tools.pages.dev">
-<meta name="a3-build" content="20261211-ao-173">
+<meta name="a3-build" content="20261214-ao-174">
 <script>
 (()=>{
-  const BUILD='20261211-ao-173',VERSION_PARAM='__a3v';
+  const BUILD='20261214-ao-174',VERSION_PARAM='__a3v';
   window.A3_BUILD_ID=BUILD;
   const current=new URL(location.href),requestedBuild=current.searchParams.get(VERSION_PARAM)||'';
   let cleanUrl=false;
@@ -7960,7 +7960,12 @@ function hfNavigate(page){
   HF.page=page;hfSaveState();
   document.querySelectorAll('#hq-full-host .hf-page').forEach(x=>x.classList.toggle('on',x.id===`hf-page-${page}`));
   document.querySelectorAll('#hq-full-sidebar-nav [data-hf-page]').forEach(x=>x.classList.toggle('active',x.dataset.hfPage===page));
-  if(page==='generate'&&HF.latestBatch?.length&&!document.querySelector('#hf-gen-output article')&&!HF.generationController)hfRenderBatch(HF.latestBatch,HF.batchWarnings);
+  if(page==='generate'&&HF.latestBatch?.length&&!document.querySelector('#hf-gen-output article')&&!HF.generationController){
+    hfRenderBatch(HF.latestBatch,HF.batchWarnings);
+    if(HF.pendingBatch?.reviewed===151&&HF.generationVersions?.active!=='search'){
+      document.getElementById('hf-gen-status').textContent=hfAoBatchResultStatus(hfAoBatchDisplay(HF.latestBatch,HF.pendingBatch.candidates));
+    }
+  }
   if(page==='generate'){HF.referenceSamples=hfLoadSavedReferences();hfRenderReferenceSamples();}
   if(page==='review')hfRenderReviewBatch();
   if(page==='human')hfPrepareHuman();if(page==='briefs')hfLiveRender();if(page==='kb'||page==='trends'||page==='human')hfRefreshAll();
@@ -9660,6 +9665,26 @@ async function hfSearchRewriteBatch(refresh=false){
     }
   }
 }
+function hfAoBatchDisplay(drafts,candidates=[]){
+  const seen=new Set(drafts.filter(Boolean).map(copy=>hqHistoryNormalize(hfParseReference(copy).body)));
+  return drafts.map((draft,index)=>{
+    if(draft)return {draft,complete:true};
+    const candidate=candidates[index];
+    const body=hqHistoryNormalize(hfParseReference(candidate).body);
+    if(!body||seen.has(body))return {draft:'',complete:false};
+    seen.add(body);
+    return {draft:candidate,complete:false};
+  });
+}
+function hfAoBatchResultStatus(rows,paused=false){
+  const complete=rows.filter(row=>row.complete).length, visible=rows.filter(row=>row.draft).length;
+  if(complete===rows.length&&rows.length)return `已生成 ${complete} 篇。`;
+  const parts=[];
+  if(complete)parts.push(`已生成 ${complete} 篇`);
+  if(visible>complete)parts.push(`已保留 ${visible-complete} 篇草稿`);
+  const next=paused?'点击生成可继续':'可继续生成';
+  return parts.length?parts.join('，')+'，'+next+'。':'暂未收到稿件，'+next+'。';
+}
 function hfRenderBatch(drafts,warnings=[]){
   warnings=Array.isArray(warnings)?warnings:[];
   const searchVersion=HF.generationVersions?.active==='search'?HF.generationVersions.search:null;
@@ -9675,7 +9700,10 @@ function hfRenderBatch(drafts,warnings=[]){
   HF.batchWarnings=warnings;
   hfRefreshGenerationSearch();
   const out=document.getElementById('hf-gen-output');
-  out.innerHTML=drafts.flatMap((copy,i)=>copy?[`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇</h3><div>${hfHtml(hfAoCleanDeliveryCopy(copy).replace(/^标题[：:][ \t]*\n+/m,''))}</div><div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview(${i})">审核第${i+1}篇</button></div></article>`]:[]).join('');
+  const pending=!searchVersion&&drafts===HF.latestBatch&&HF.pendingBatch?.reviewed===151?HF.pendingBatch.candidates:[];
+  const rows=hfAoBatchDisplay(drafts,pending);
+  out.innerHTML=rows.flatMap(({draft,complete},i)=>draft?[`<article style="padding:${i?'18px 0 0':'0'};margin-top:${i?'18px':'0'};border-top:${i?'1px solid var(--hfborder)':'0'}"><h3 style="margin:0 0 10px">第${i+1}篇${complete?'':' · 草稿'}</h3><div>${hfHtml(hfAoCleanDeliveryCopy(draft).replace(/^标题[：:][ \t]*\n+/m,''))}</div>${complete?'<div class="hf-actions"><button class="hf-btn ghost" onclick="hfSendReview('+i+')">审核第'+(i+1)+'篇</button></div>':''}</article>`]:[]).join('')||'<p class="hf-hint">稿件会显示在这里。</p>';
+
 }
 function hfBatchPlans(count){
   const plans=[],keys=new Set();let guard=0;
@@ -10137,7 +10165,7 @@ async function hfGenerateBatch(){
       }).join('\n\n');
       const maxTokens=Math.min(4096,Math.max(1200,indices.reduce((sum,i)=>sum+Math.ceil((explicitLength?.max||referenceSpecs[i].maxChars||250)*2)+500,0)));
       const schema=JSON.stringify({drafts:indices.map(i=>({index:i+1,title:'原创标题',paragraphs:Array(Math.max(1,explicitParagraphs||(december?Math.min(5,referenceSpecs[i].paragraphs?.length||2):referenceSpecs[i].paragraphs?.length||1))).fill('原创正文段落'),tags:Array((december?hfDecemberTags(cfg.product).length||3:referenceSpecs[i].tags?.length||1)).fill('相关话题'),comments:december?['本篇第一阶段','本篇第二阶段','本篇第三阶段']:['相似经历','具体感叹','个人习惯']}))});
-      const data=await hfCallJson(sys,`${sharedPrompt}\n${recentStoryBrief}\n\n${specs}\n\n一次完整返回指定的${indices.length}篇稿件，各篇分别使用自己的参考稿。禁止缺篇、合篇或用“同上”代替。按下面完整结构填满每一篇，不得遗漏字段和条目，返回严格JSON ${schema}。index 必须对应本批原编号：${indices.map(i=>i+1).join('、')}。paragraphs 数组每项为一段有效正文，tags 不含正文，comments 恰好三条。`,{maxTokens,timeoutMs:december?70000:190000,reasoningEffort:'minimal',signal:generationController.signal,skipSharedExamples:true,stream:!december||!window.a3IsLocalPreview(),stage:indices.length===count?'首次生成':'补齐缺篇',reason:'生成第'+indices.map(i=>i+1).join('、')+'篇',isComplete:raw=>{try{return hfBatchEntries(hfLiveParseJson(raw),indices).size===indices.length;}catch{return false;}},onProgress:raw=>{const entries=hfBatchEntries({drafts:hfPartialBatchRows(raw)},indices);if(entries.size&&!december){for(const [index,copy] of entries)drafts[index]=copy;hfSaveState();showProgress();status.textContent=`已返回 ${drafts.filter(Boolean).length}/${count} 篇，正在完成稿件…`;}}});
+      const data=await hfCallJson(sys,`${sharedPrompt}\n${recentStoryBrief}\n\n${specs}\n\n一次完整返回指定的${indices.length}篇稿件，各篇分别使用自己的参考稿。禁止缺篇、合篇或用“同上”代替。按下面完整结构填满每一篇，不得遗漏字段和条目，返回严格JSON ${schema}。index 必须对应本批原编号：${indices.map(i=>i+1).join('、')}。paragraphs 数组每项为一段有效正文，tags 不含正文，comments 恰好三条。`,{maxTokens,timeoutMs:december?70000:190000,reasoningEffort:'minimal',signal:generationController.signal,skipSharedExamples:true,stream:!december||!window.a3IsLocalPreview(),stage:indices.length===count?'首次生成':'补齐缺篇',reason:'生成第'+indices.map(i=>i+1).join('、')+'篇',isComplete:raw=>{try{return hfBatchEntries(hfLiveParseJson(raw),indices).size===indices.length;}catch{return false;}},onProgress:raw=>{const entries=hfBatchEntries({drafts:hfPartialBatchRows(raw)},indices);if(entries.size&&!generationController.signal.aborted){for(const [index,copy] of entries)drafts[index]=copy;if(!december)hfSaveState();showProgress();status.textContent='正在完成稿件…';}}});
       if(generationController.signal.aborted)throw new DOMException('已停止','AbortError');
       return hfBatchEntries(data,indices);
     };
@@ -10151,12 +10179,16 @@ async function hfGenerateBatch(){
         HF.pendingBatch.lastError=String(error?.message||'生成连接未完成');completed=drafts.filter(Boolean).length;hfSaveState();return indices.filter(index=>!drafts[index]);
       }
       for(const [index,copy] of entries)drafts[index]=copy;completed=drafts.filter(Boolean).length;
-      if(!december){hfSaveState();showProgress();}
+      if(!december)hfSaveState();
+      showProgress();
       status.textContent='正在生成文案…';
       return indices.filter(index=>!drafts[index]);
     };
     if(completed)showProgress();
     let pending=await runIndices(drafts.map((copy,index)=>copy?-1:index).filter(index=>index>=0));
+    if(december&&pending.length&&!generationController.signal.aborted){
+      pending=await runIndices(pending);
+    }
     let retry=0;
     while(!december&&pending.length&&!generationController.signal.aborted){
       status.textContent=`已返回 ${completed}/${count} 篇，正在补齐第 ${pending.map(i=>i+1).join('、')} 篇…`;
@@ -10407,7 +10439,7 @@ async function hfGenerateBatch(){
       hfRenderBatch(HF.latestBatch,aoIssues);
       if(completed===count)HF.pendingBatch=null;
       hfSaveState();
-      status.textContent=completed===count?`已生成 ${count} 篇。`:`已生成 ${completed}/${count} 篇，可继续生成其余篇目。`;
+      status.textContent=hfAoBatchResultStatus(hfAoBatchDisplay(approved,drafts));
       return;
     }
     let perDraft=hfBatchLocalAudit(drafts,cfg,assignedReferences),difference=hfBatchDifferenceIssues(drafts,assignedReferences,false),needsRepair=perDraft.some(x=>x.length)||difference.some(x=>x.length);
@@ -10436,7 +10468,12 @@ async function hfGenerateBatch(){
     hfResetGenerationVersions();hfRenderBatch(drafts,reviewWarnings);hfSaveState();
     status.textContent=hasHumanConflict?`已生成 ${count} 篇；本次要求有知识库冲突。`:`已生成 ${count} 篇。`;
   }catch(e){
-    const returned=(december?approved:drafts).filter(Boolean).length;
+    if(december){
+      showProgress();
+      status.textContent=hfAoBatchResultStatus(hfAoBatchDisplay(approved,drafts),e?.name==='AbortError');
+      return;
+    }
+    const returned=drafts.filter(Boolean).length;
     showProgress(e?.name==='AbortError'?'已暂停，可继续补写':'待补写');
     hfSaveState();
     status.textContent=e?.name==='AbortError'?`生成已暂停，已保留 ${returned}/${count} 篇；再次点击生成会继续补齐。`:`本批尚未完成（${returned}/${count} 篇）：${e?.message||'连接暂时不可用'}。可再次点击继续补齐。`;
